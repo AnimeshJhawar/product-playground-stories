@@ -52,15 +52,15 @@ const PMResources = () => {
       description: "Build the foundation with structured programs and practical learning:",
       resources: [
         { 
-          name: "The PM School", 
+          name: "Nextleap: PM Interview Questions", 
           description: "structured modules that introduce product fundamentals",
-          link: "#",
+          link: "https://nextleap.app/interview-preparation/product-management/questions",
           hoverTooltip: "Comprehensive PM education with structured modules covering discovery, delivery, and growth frameworks."
         },
         { 
-          name: "ProductMonk", 
-          description: "blog & case studies explaining frameworks in real-world Indian context",
-          link: "#",
+          name: "ProductMonk Archives", 
+          description: "blog & case studies explaining frameworks in real-world context",
+          link: "https://www.productmonk.io/",
           hoverTooltip: "Indian PM community with practical case studies and frameworks tailored for the Indian market context."
         },
         { 
@@ -92,7 +92,7 @@ const PMResources = () => {
             { 
               name: "Flipkart", 
               description: "Made for campus recruitment",
-              link: "https://drive.google.com/file/d/1yY9feLpPM6FsWUZGxvlGUb8QgxQY6zX/view?usp=sharing",
+              link: "https://drive.google.com/file/d/1yY9feLpPM6FsWUZGxvlGUb8QgxwQY6zX/view?usp=sharing",
               logo: "/lovable-uploads/a107b915-9823-4083-b5d1-a5e562f21aa4.png",
               hoverTooltip: "Solve a problem of 2030."
             },
