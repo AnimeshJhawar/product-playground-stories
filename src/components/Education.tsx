@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import MobileSheet from './MobileSheet';
 
-const educationData = [
+export const educationData = [
   {
     institution: "IIT Delhi",
     degree: "B.Tech in Electrical Engineering",

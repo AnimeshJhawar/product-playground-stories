@@ -3,36 +3,8 @@ import { motion } from 'framer-motion';
 import { Calendar, Users, TrendingUp, Target, Lightbulb, ChevronRight, Megaphone, PhoneCall, Search } from 'lucide-react';
 import MobileSheet from './MobileSheet';
 
-const PMPlayground = () => {
-  const [selectedProject, setSelectedProject] = useState(0);
-  // Phone: which card of the swipe deck is centred, and whether its story sheet is open
-  const [deckIndex, setDeckIndex] = useState(0);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const deckRef = useRef<HTMLDivElement>(null);
-
-  const handleDeckScroll = () => {
-    const deck = deckRef.current;
-    if (!deck) return;
-    const centre = deck.scrollLeft + deck.clientWidth / 2;
-    let nearest = 0;
-    let best = Infinity;
-    Array.from(deck.children).forEach((child, i) => {
-      const el = child as HTMLElement;
-      const distance = Math.abs(el.offsetLeft + el.offsetWidth / 2 - centre);
-      if (distance < best) {
-        best = distance;
-        nearest = i;
-      }
-    });
-    if (nearest !== deckIndex) setDeckIndex(nearest);
-  };
-
-  const goToCard = (i: number) => {
-    const el = deckRef.current?.children[i] as HTMLElement | undefined;
-    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-  };
-
-  const projects = [
+// Shared with the redesigned home page, which imports it from here.
+export const projects = [
     {
       id: 5,
       title: "Gushwork Ads: Managed Meta Ads for B2B",
@@ -125,6 +97,36 @@ const PMPlayground = () => {
       details: "Conducted user interviews, market analysis, and prototype testing to explore inventory tracking at rural pharmacies. Built lightweight POS thesis leveraging existing tools and identified opportunities for scalable digitization."
     }
   ];
+
+const PMPlayground = () => {
+  const [selectedProject, setSelectedProject] = useState(0);
+  // Phone: which card of the swipe deck is centred, and whether its story sheet is open
+  const [deckIndex, setDeckIndex] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const deckRef = useRef<HTMLDivElement>(null);
+
+  const handleDeckScroll = () => {
+    const deck = deckRef.current;
+    if (!deck) return;
+    const centre = deck.scrollLeft + deck.clientWidth / 2;
+    let nearest = 0;
+    let best = Infinity;
+    Array.from(deck.children).forEach((child, i) => {
+      const el = child as HTMLElement;
+      const distance = Math.abs(el.offsetLeft + el.offsetWidth / 2 - centre);
+      if (distance < best) {
+        best = distance;
+        nearest = i;
+      }
+    });
+    if (nearest !== deckIndex) setDeckIndex(nearest);
+  };
+
+  const goToCard = (i: number) => {
+    const el = deckRef.current?.children[i] as HTMLElement | undefined;
+    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  };
+
 
   return (
     <section id="playground" className="py-20 relative">

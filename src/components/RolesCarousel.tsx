@@ -4,7 +4,7 @@ import SectionCarousel from "./SectionCarousel";
 import RoleDetailModal from "./RoleDetailModal";
 import { motion, AnimatePresence } from "framer-motion";
 
-const roles = [
+export const roles = [
   {
     title: "Product Manager @ Gushwork",
     logo: "/gushwork-symbol.svg",

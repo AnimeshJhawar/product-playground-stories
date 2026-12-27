@@ -5,7 +5,7 @@ import linkedinLogo from '@/assets/linkedin-logo.png';
 import behanceLogo from '@/assets/behance-logo.png';
 import githubLogo from '@/assets/github-logo.png';
 
-const socialPlatforms = [
+export const socialPlatforms = [
   {
     name: 'LinkedIn',
     description: 'Professional updates and industry insights',

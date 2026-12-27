@@ -3,7 +3,7 @@ import { motion, useScroll, useSpring } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import MobileSheet from "./MobileSheet";
 
-interface Experience {
+export interface Experience {
   company: string;
   logo: string;
   title: string;
@@ -16,7 +16,7 @@ interface Experience {
   link?: string;
 }
 
-const experiences: Experience[] = [
+export const experiences: Experience[] = [
   {
     company: "Tata 1mg",
     logo: "/lovable-uploads/45b571f1-3160-4a68-b4e0-25bd8d7fcb56.png",

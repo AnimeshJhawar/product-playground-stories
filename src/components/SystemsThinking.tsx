@@ -2,10 +2,8 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FlaskConical, Bot, Scale, MessagesSquare, ArrowRight, Check, X } from 'lucide-react';
 
-const SystemsThinking = () => {
-  const [activeSystem, setActiveSystem] = useState(0);
-
-  const systems = [
+// Shared with the redesigned home page, which imports it from here.
+export const systems = [
     {
       title: "Test Before Deciding",
       short: "Test first",
@@ -39,6 +37,10 @@ const SystemsThinking = () => {
       metrics: ["A name", "A number", "A date"]
     }
   ];
+
+const SystemsThinking = () => {
+  const [activeSystem, setActiveSystem] = useState(0);
+
 
   const diagrams = {
     "test-first": (

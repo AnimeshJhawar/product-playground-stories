@@ -15,7 +15,7 @@ type Project = {
   caseStudyLink?: string;
 };
 
-const technicalProjects: Project[] = [
+export const technicalProjects: Project[] = [
   {
     name: "DawaDaar: Voice-first Pharmacy Billing",
     impact: "A point of sale for small Indian pharmacies where the person at the counter just talks, in Hindi, English or a mix, to bill, take in stock and track credit. The grown-up version of the Meditally idea.",
@@ -37,7 +37,7 @@ const technicalProjects: Project[] = [
   },
 ];
 
-const caseStudies: Project[] = [
+export const caseStudies: Project[] = [
   {
     name: "Tata 1mg Personalization",
     impact: "Enhanced personalization for users on the 1mg app to improve user experience and engagement.",

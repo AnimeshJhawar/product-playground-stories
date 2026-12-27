@@ -3,7 +3,7 @@ import SectionCarousel from "./SectionCarousel";
 import { motion } from "framer-motion";
 import mckLogo from "@/assets/mck.png";
 
-const awards = [
+export const awards = [
   {
     name: "Thinking Competition - First Runner Up",
     detail: "Issued by Indian Network For Impact",

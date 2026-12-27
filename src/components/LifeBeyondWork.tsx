@@ -3,18 +3,8 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { motion } from 'framer-motion';
 import { Film, BookOpen, Gamepad2, Lightbulb, Coffee } from 'lucide-react';
 
-const LifeBeyondWork = () => {
-  const [activeTab, setActiveTab] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const isMobile = useIsMobile();
-
-  const goToTab = (next: number, count: number) => {
-    if (next < 0 || next >= count || next === activeTab) return;
-    setDirection(next > activeTab ? 1 : -1);
-    setActiveTab(next);
-  };
-
-  const tabs = [
+// Shared with the redesigned home page, which imports it from here.
+export const tabs = [
     {
       title: "🎥 Cinema Love",
       icon: <Film className="w-6 h-6" />,
@@ -68,6 +58,18 @@ const LifeBeyondWork = () => {
       }
     }
   ];
+
+const LifeBeyondWork = () => {
+  const [activeTab, setActiveTab] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const isMobile = useIsMobile();
+
+  const goToTab = (next: number, count: number) => {
+    if (next < 0 || next >= count || next === activeTab) return;
+    setDirection(next > activeTab ? 1 : -1);
+    setActiveTab(next);
+  };
+
 
   return (
     <section id="life" className="py-20">
