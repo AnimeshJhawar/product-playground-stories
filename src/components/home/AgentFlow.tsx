@@ -13,50 +13,57 @@ const FLOWS: Flow[] = [
     id: "ads",
     tab: "Ads",
     name: "Gushwork Ads",
-    about: "Runs Meta ads for industrial businesses, with the owner signing off before anything goes out.",
+    about: "Runs Meta ads for industrial businesses. Agents do the research and the making; people sign off at the points that matter.",
     steps: [
-      { who: "agent", title: "Research the business", does: "Reads the company's site and works out what it sells, and to whom." },
-      { who: "agent", title: "Draft the ads", does: "Writes the copy and makes the creative." },
+      { who: "agent", title: "Research the business", does: "Several agents study the client's site, its buyers and its competitors." },
+      { who: "person", title: "Our team checks it", does: "Someone on our team confirms the research before anything is made." },
+      { who: "agent", title: "Plan the angles", does: "Proposes more angles than are needed, so a person can pick the strongest." },
+      { who: "agent", title: "Make the ads", does: "Writes the copy and makes the picture. A second agent critiques each ad and sends weak ones back." },
       {
         who: "person",
-        title: "Owner approves",
-        does: "Nothing runs until the owner says yes.",
-        ask: "You are the owner. Happy with the ad?",
-        choices: [{ label: "Approve it" }, { label: "Ask for changes", ends: "Sent back. The agent redrafts and asks again." }],
+        title: "Client approves",
+        does: "Nothing goes out until the client says yes.",
+        ask: "You are the client. Happy with the ad?",
+        choices: [{ label: "Approve it" }, { label: "Ask for changes", ends: "Sent back with your notes. The agent redrafts and asks again." }],
       },
-      { who: "agent", title: "Go live", does: "Launches the campaign." },
     ],
-    done: "The ad is live.",
+    done: "Approved. The ads are drafted and ready to launch.",
   },
   {
     id: "sales",
     tab: "Sales rep",
     name: "An AI sales rep",
-    about: "Follows up every new lead in the client's name, and passes on the ones who are interested.",
+    about: "Follows up every lead a client gets, by phone and email, in the client's own name.",
     steps: [
-      { who: "agent", title: "New lead comes in", does: "An enquiry lands for the client." },
-      { who: "agent", title: "Reach out", does: "Calls or emails the lead, speaking as the client." },
+      { who: "agent", title: "A lead arrives", does: "Checks the enquiry is real and reachable, and works out the lead's time zone." },
+      { who: "agent", title: "Call", does: "Rings in the lead's own morning or evening, speaking as the client." },
+      { who: "agent", title: "Email if no answer", does: "Follows up by email while calls are not connecting, and reads the replies." },
       {
         who: "person",
-        title: "Lead replies",
-        does: "The agent reads the reply and decides what to do next.",
+        title: "The lead answers",
+        does: "What they say decides how the thread ends.",
         ask: "You are the lead. What do you say?",
-        choices: [{ label: "Send me a quote" }, { label: "Not interested", ends: "Marked as not interested. The agent stops there." }],
+        choices: [
+          { label: "Tuesday 3pm works" },
+          { label: "Not interested", ends: "Closed politely. The agent stops there." },
+          { label: "Stop contacting me", ends: "Opted out. That number and email are not contacted again." },
+        ],
       },
-      { who: "agent", title: "Hand over", does: "Passes the lead to the owner with the conversation so far." },
+      { who: "agent", title: "Hand over", does: "Confirms the time and passes the lead to the client with the full record." },
     ],
-    done: "The owner has a warm lead and the full conversation.",
+    done: "The client has a warm lead, a time, and everything that was said.",
   },
   {
     id: "keywords",
     tab: "Keyword research",
     name: "Keyword research that plans itself",
-    about: "Works out which searches a client's pages should go after.",
+    about: "Works out which searches a client's pages should go after, with no person in the run.",
     steps: [
-      { who: "agent", title: "Understand the business", does: "Learns what the client makes and who buys it." },
-      { who: "agent", title: "Collect searches", does: "Gathers what those buyers type into search." },
-      { who: "agent", title: "Pick the ones worth it", does: "Keeps the searches the client can realistically win." },
-      { who: "agent", title: "Plan the pages", does: "Decides which page should target which search." },
+      { who: "agent", title: "Ground in the business", does: "Learns what the client sells and who buys it, from its site and what it has told us." },
+      { who: "agent", title: "Plan the research", does: "A planner agent splits the work into lanes, each chasing a different angle." },
+      { who: "agent", title: "Discover in parallel", does: "The lanes hunt at once, from seed ideas, live search results and competitors, sharing one memory." },
+      { who: "agent", title: "Grade every keyword", does: "Keeps what is relevant and winnable. If the run falls short, it goes round again." },
+      { who: "agent", title: "Turn keywords into pages", does: "Groups what is left into the pages the client should build." },
     ],
     done: "A plan of which page goes after which search.",
   },
@@ -95,6 +102,7 @@ export default function AgentFlow() {
   };
   const choose = (choice: Choice) => {
     if (choice.ends) setResult(choice.ends);
+    else if (at === flow.steps.length - 1) setResult(flow.done); // the decision was the last step
     else setAt(at + 1);
   };
 
@@ -135,7 +143,7 @@ export default function AgentFlow() {
                 {state === "done" ? <Check size={18} /> : entry.who === "person" ? <User size={18} /> : <Bot size={18} />}
               </span>
               <span className="v4-node-body">
-                <span className="v4-node-who">{entry.who === "person" ? "A person decides" : "The agent"}</span>
+                <span className="v4-node-who">{entry.who === "person" ? "A person" : "The agent"}</span>
                 <span className="v4-node-title">{entry.title}</span>
                 <span className="v4-node-does">{entry.does}</span>
               </span>
