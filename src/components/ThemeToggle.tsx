@@ -21,7 +21,7 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ isDark, setIsDark }) => {
       transition={{ duration: 0.5, delay: 0.8 }}
       whileHover={{ scale: 1.1 }}
       whileTap={{ scale: 0.9 }}
-      className="fixed bottom-4 right-4 z-40 p-3 glass-card rounded-full shadow-lg transition-colors duration-300"
+      className="fixed top-2.5 right-16 z-[60] lg:top-auto lg:bottom-4 lg:right-4 lg:z-40 p-2.5 lg:p-3 glass-card rounded-full shadow-lg transition-colors duration-300"
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       <motion.div

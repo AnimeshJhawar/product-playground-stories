@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import MobileSheet from './MobileSheet';
 import { X, ExternalLink, Calendar, MapPin } from 'lucide-react';
 
 interface RoleDetailModalProps {
@@ -23,38 +23,22 @@ const RoleDetailModal: React.FC<RoleDetailModalProps> = ({ role, isOpen, onClose
   if (!role) return null;
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-          onClick={onClose}
-        >
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.8, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-            onClick={e => e.stopPropagation()}
-          >
+    <MobileSheet open={isOpen} onClose={onClose}>
             {/* Header */}
-            <div className="flex items-start justify-between p-6 border-b border-slate-200 dark:border-slate-700">
+            <div className="flex items-start justify-between pb-5 border-b border-slate-200 dark:border-slate-700">
               <div className="flex items-center gap-4">
                 {role.logo ? (
-                  <img src={role.logo} alt="logo" className="w-16 h-16 rounded-xl shadow-md" />
+                  <img src={role.logo} alt="logo" className={role.logo.endsWith(".svg") ? "w-14 h-14 sm:w-16 sm:h-16 flex-shrink-0 object-contain" : "w-14 h-14 sm:w-16 sm:h-16 rounded-xl shadow-md flex-shrink-0"} />
                 ) : (
-                  <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900/30 dark:to-purple-900/30 flex items-center justify-center text-2xl font-bold">
-                    {role.title[0]}
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 flex-shrink-0 rounded-xl bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900/30 dark:to-purple-900/30 flex items-center justify-center text-2xl font-bold">
+                    {role.title.split("@ ")[1]?.[0] ?? role.title[0]}
                   </div>
                 )}
                 <div>
-                  <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
                     {role.title}
                   </h2>
-                  <div className="flex items-center gap-2 mt-2">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
                     <span className="flex items-center gap-1 text-sm text-slate-600 dark:text-slate-400">
                       <Calendar size={14} />
                       {role.period}
@@ -70,14 +54,15 @@ const RoleDetailModal: React.FC<RoleDetailModalProps> = ({ role, isOpen, onClose
               </div>
               <button
                 onClick={onClose}
-                className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                aria-label="Close"
+                className="hidden md:block p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <X size={20} />
               </button>
             </div>
 
             {/* Content */}
-            <div className="p-6 space-y-6">
+            <div className="pt-5 space-y-6">
               {/* Status Badge */}
               <div className="flex gap-2">
                 <span className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 px-3 py-1 rounded-full text-sm font-medium">
@@ -146,10 +131,7 @@ const RoleDetailModal: React.FC<RoleDetailModalProps> = ({ role, isOpen, onClose
                 </div>
               )}
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    </MobileSheet>
   );
 };
 

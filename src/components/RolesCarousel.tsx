@@ -6,41 +6,22 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const roles = [
   {
-    title: "APM @ Tata 1mg",
-    logo: "/lovable-uploads/45b571f1-3160-4a68-b4e0-25bd8d7fcb56.png",
-    summary: "Redefining healthtech, one product at a time.",
-    period: "2024–Now",
+    title: "Product Manager @ Gushwork",
+    logo: "/gushwork-symbol.svg",
+    summary: "Building AI agents that do real marketing and sales work for small businesses.",
+    period: "Apr 2026 – Now",
     status: "Full Time",
-    location: "Gurugram, India",
-    fullDescription: "Leading the complete desktop web experience revamp for lab test bookings, impacting 5M+ users. I'm focused on reimagining how users discover, book, and access their health reports while working on internal order management systems to optimize our supply chain efficiency.",
+    location: "Bengaluru, India",
+    fullDescription: "Gushwork helps industrial small businesses get found and win customers. I work on its AI products end to end: talking to customers, writing the PRD, building the first prototype myself with coding agents, and then shipping alongside engineers.",
     achievements: [
-      "Spearheaded lab test booking flow redesign affecting 5M+ monthly users",
-      "Enhanced internal order management systems improving supply chain efficiency by 25%",
-      "Implemented strategic communication triggers across order journey reducing support tickets by 30%",
-      "Built comprehensive dashboards for monitoring communication performance and supply chain metrics",
-      "Conducted A/B testing across multiple product features improving conversion rates",
-      "Led cross-functional teams including engineering, design, and operations for seamless product delivery"
+      "Took Gushwork Ads, a managed Meta ads product for B2B firms, from idea to live clients",
+      "Designed and built an AI sales rep that calls and emails each client's new leads and hands over the interested ones",
+      "Lead contributor on the agentic keyword research pipeline that plans what a client's pages should target",
+      "Built internal tools along the way: an AI cost dashboard, a delivery tracker and an in-house support desk",
+      "Work test-first: replays on real cases, blind comparisons and human-labelled sets before a change ships"
     ],
-    skills: ["Product Strategy", "User Research", "A/B Testing", "Supply Chain Optimization", "Healthcare UX", "Cross-functional Leadership"],
-    link: "https://www.1mg.com/labs"
-  },
-  {
-    title: "Fellow @ Indian Network for Impact",
-    logo: "/lovable-uploads/f464991b-15e7-4982-ac64-a80948474c26.png",
-    summary: "Bridging healthcare & technology for social impact.",
-    period: "2025–Now",
-    status: "Research Fellow",
-    location: "Remote",
-    fullDescription: "Developing Meditally, a comprehensive POS application designed specifically for rural pharmacies to revolutionize inventory management in underserved healthcare markets. This solution addresses critical gaps in pharmaceutical supply chain management in rural India.",
-    achievements: [
-      "Designed and developed Meditally POS system for rural pharmacy inventory management",
-      "Conducted extensive field research in rural pharmacy operations across 3 states",
-      "Built user-friendly interface considering low digital literacy constraints",
-      "Implemented offline-first architecture for areas with poor connectivity",
-      "Established partnerships with 50+ rural pharmacies for pilot deployment"
-    ],
-    skills: ["Social Impact", "Rural Healthcare", "POS Systems", "Inventory Management", "User Research", "Product Development"],
-    link: "https://meditally.lovable.app"
+    skills: ["AI Agents", "0 → 1 Product", "Evals", "Prototyping", "Customer Discovery", "Cost Optimisation"],
+    link: "https://www.gushwork.ai"
   }
 ];
 
@@ -62,13 +43,13 @@ export default function RolesCarousel() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-10 lg:mb-16"
         >
           <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-slate-900 to-blue-800 dark:from-slate-100 dark:to-blue-200 bg-clip-text text-transparent">
             Current Roles
           </h2>
           <p className="text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
-            Actively shaping products and communities across healthtech and social impact
+            What I am building right now
           </p>
         </motion.div>
 
@@ -81,17 +62,22 @@ export default function RolesCarousel() {
               transition={{ duration: 0.6, delay: index * 0.2 }}
               viewport={{ once: true }}
               whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => handleRoleClick(role)}
               className="glass-card rounded-2xl p-6 cursor-pointer transition-all duration-300 hover:shadow-xl"
             >
               <div className="flex items-start gap-4 mb-4">
-                {role.logo && (
+                {role.logo ? (
                   <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 bg-slate-100 dark:bg-slate-700">
                     <img 
                       src={role.logo} 
                       alt={`${role.title} logo`}
-                      className="w-full h-full object-cover"
+                      className={role.logo.endsWith(".svg") ? "w-full h-full object-contain p-2" : "w-full h-full object-cover"}
                     />
+                  </div>
+                ) : (
+                  <div className="w-12 h-12 rounded-xl flex-shrink-0 bg-gradient-to-br from-blue-500 to-purple-500 text-white text-lg font-bold flex items-center justify-center">
+                    {role.title.split("@ ")[1]?.[0] ?? role.title[0]}
                   </div>
                 )}
                 <div className="flex-1 min-w-0">

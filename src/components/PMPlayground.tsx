@@ -1,11 +1,77 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, Users, TrendingUp, Target, Lightbulb, ChevronRight } from 'lucide-react';
+import { Calendar, Users, TrendingUp, Target, Lightbulb, ChevronRight, Megaphone, PhoneCall, Search } from 'lucide-react';
+import MobileSheet from './MobileSheet';
 
 const PMPlayground = () => {
   const [selectedProject, setSelectedProject] = useState(0);
+  // Phone: which card of the swipe deck is centred, and whether its story sheet is open
+  const [deckIndex, setDeckIndex] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const deckRef = useRef<HTMLDivElement>(null);
+
+  const handleDeckScroll = () => {
+    const deck = deckRef.current;
+    if (!deck) return;
+    const centre = deck.scrollLeft + deck.clientWidth / 2;
+    let nearest = 0;
+    let best = Infinity;
+    Array.from(deck.children).forEach((child, i) => {
+      const el = child as HTMLElement;
+      const distance = Math.abs(el.offsetLeft + el.offsetWidth / 2 - centre);
+      if (distance < best) {
+        best = distance;
+        nearest = i;
+      }
+    });
+    if (nearest !== deckIndex) setDeckIndex(nearest);
+  };
+
+  const goToCard = (i: number) => {
+    const el = deckRef.current?.children[i] as HTMLElement | undefined;
+    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  };
 
   const projects = [
+    {
+      id: 5,
+      title: "Gushwork Ads: Managed Meta Ads for B2B",
+      company: "Gushwork",
+      companyLink: "https://www.gushwork.ai",
+      companyLogo: "/gushwork-symbol.svg",
+      period: "2026",
+      impact: ["0 → 1", "Research → creative → launch", "Client approval built in"],
+      description: "A managed ads product for industrial businesses: AI researches the company, drafts the creative, the client approves, and it goes live.",
+      tags: ["0 → 1 Product", "AI Agents", "PRD Writing", "Prototyping", "Creative Review", "Go-to-Market"],
+      icon: <Megaphone className="w-6 h-6" />,
+      details: "Set the product direction, wrote the PRDs, and built the lab and first prototype myself before working alongside engineers in the production codebase. The hard part was taste: getting AI-made ad creative to a standard a real business owner would approve, and keeping a human sign-off in the loop at the right moment."
+    },
+    {
+      id: 6,
+      title: "AI SDR: Lead Follow-up on Autopilot",
+      company: "Gushwork",
+      companyLink: "https://www.gushwork.ai",
+      companyLogo: "/gushwork-symbol.svg",
+      period: "2026",
+      impact: ["Calls + emails", "Speaks as the client", "Hands over warm leads"],
+      description: "An AI sales rep that calls and emails every new lead in the client's name, handles the replies, and passes on the interested ones.",
+      tags: ["Voice AI", "Agent Design", "Conversation Design", "Evals", "Rollout"],
+      icon: <PhoneCall className="w-6 h-6" />,
+      details: "Small businesses lose leads because nobody follows up fast enough. I designed and built this from the first prototype through rollout: what the agent says, when it calls versus emails, how it handles replies, and when it steps back and hands the lead to a human."
+    },
+    {
+      id: 7,
+      title: "Agentic Keyword Research",
+      company: "Gushwork",
+      companyLink: "https://www.gushwork.ai",
+      companyLogo: "/gushwork-symbol.svg",
+      period: "2026",
+      impact: ["Multi-agent pipeline", "Eval-driven", "Faster runs"],
+      description: "An AI pipeline that decides which search topics a client's pages should go after, replacing slow manual research.",
+      tags: ["Multi-agent Systems", "Evals", "Cost Optimisation", "SEO", "Explainer Design"],
+      icon: <Search className="w-6 h-6" />,
+      details: "A lead contributor and reviewer on a team project. My part was making quality measurable: replays on real cases, blind comparisons, and judging every model choice on quality and cost together. I also built a scroll-driven visual explainer so the whole company could see how it works."
+    },
     {
       id: 1,
       title: "D-Web Diagnostics Website Revamp",
@@ -51,7 +117,7 @@ const PMPlayground = () => {
       company: "Indian Network for Impact",
       companyLink: "https://indianetworkforimpact.com/",
       companyLogo: "/lovable-uploads/f464991b-15e7-4982-ac64-a80948474c26.png",
-      period: "2024 (Ongoing)",
+      period: "2024",
       impact: ["Market research", "Prototyping", "Digitization thesis"],
       description: "Defined product thesis for rural POS solution through research, prototyping, and interviews.",
       tags: ["User Research", "Market Discovery", "Product Prototyping", "Design Thinking"],
@@ -68,17 +134,149 @@ const PMPlayground = () => {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-10 lg:mb-16"
         >
           <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-slate-900 to-blue-800 dark:from-slate-100 dark:to-blue-200 bg-clip-text text-transparent text-center">
             My PM Playground
           </h2>
           <p className="text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
-            Interactive timeline of product stories - from user research insights to business impact
+            Product stories, from AI agents at Gushwork to healthtech at Tata 1mg
           </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
+        {/* Phone and tablet: a swipe deck. Tap a card to pull up its story. */}
+        <div className="lg:hidden -mx-4 sm:-mx-6">
+          <div
+            ref={deckRef}
+            onScroll={handleDeckScroll}
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory px-[9vw] pb-4 no-scrollbar"
+            aria-label="Product stories"
+          >
+            {projects.map((project, index) => {
+              const isCentre = deckIndex === index;
+              return (
+                <motion.button
+                  type="button"
+                  key={project.id}
+                  onClick={() => {
+                    if (!isCentre) {
+                      goToCard(index);
+                      return;
+                    }
+                    setSheetOpen(true);
+                  }}
+                  animate={{ scale: isCentre ? 1 : 0.93, opacity: isCentre ? 1 : 0.6 }}
+                  whileTap={{ scale: isCentre ? 0.97 : 0.9 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+                  className={`snap-center shrink-0 w-[82vw] max-w-sm text-left rounded-3xl p-6 backdrop-blur-sm border ${
+                    isCentre
+                      ? 'bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/30 dark:to-purple-900/30 border-blue-200 dark:border-blue-700 shadow-xl'
+                      : 'bg-white/70 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 shadow'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="p-3 rounded-2xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400">
+                      {project.icon}
+                    </div>
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      {String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400 mb-1">
+                    {project.company} · {project.period}
+                  </p>
+                  <h3 className="text-xl font-bold leading-snug text-slate-900 dark:text-slate-100 mb-3">
+                    {project.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
+                    {project.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2 mb-5">
+                    {project.impact.map((item) => (
+                      <span
+                        key={item}
+                        className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full text-xs font-medium"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400">
+                    Read the story
+                    <ChevronRight size={16} />
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {/* Deck position */}
+          <div className="flex justify-center items-center gap-2 mt-2" role="tablist" aria-label="Choose a story">
+            {projects.map((project, index) => (
+              <button
+                key={project.id}
+                type="button"
+                role="tab"
+                aria-selected={deckIndex === index}
+                aria-label={project.title}
+                onClick={() => goToCard(index)}
+                className="py-3"
+              >
+                <motion.span
+                  animate={{ width: deckIndex === index ? 24 : 8 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                  className={`block h-2 rounded-full ${
+                    deckIndex === index
+                      ? 'bg-gradient-to-r from-blue-500 to-purple-500'
+                      : 'bg-slate-300 dark:bg-slate-600'
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+
+          <MobileSheet open={sheetOpen} onClose={() => setSheetOpen(false)}>
+            <div className="flex items-center gap-4 mb-5">
+              <div className="p-4 bg-gradient-to-r from-blue-100 to-purple-100 dark:from-blue-900/30 dark:to-purple-900/30 rounded-2xl text-blue-600 dark:text-blue-400">
+                {projects[deckIndex].icon}
+              </div>
+              <div>
+                <h3 className="text-xl font-bold leading-snug text-slate-900 dark:text-slate-100">
+                  {projects[deckIndex].title}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  {projects[deckIndex].company} · {projects[deckIndex].period}
+                </p>
+              </div>
+            </div>
+            <div className="mb-5 flex flex-wrap gap-2">
+              {projects[deckIndex].impact.map((item) => (
+                <span
+                  key={item}
+                  className="px-3 py-1 bg-green-100 dark:bg-green-900/30 rounded-full text-green-700 dark:text-green-400 text-xs font-medium"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+            <p className="text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
+              {projects[deckIndex].details}
+            </p>
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">Key Skills Applied</h4>
+            <div className="flex flex-wrap gap-2">
+              {projects[deckIndex].tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full text-sm font-medium"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </MobileSheet>
+        </div>
+
+        <div className="hidden lg:grid lg:grid-cols-2 gap-12 items-start">
           {/* Project Timeline */}
           <div className="space-y-4">
             {projects.map((project, index) => (
@@ -115,7 +313,7 @@ const PMPlayground = () => {
                           {project.companyLogo ? (
                             <img src={project.companyLogo} alt={project.company} className="w-4 h-4 rounded" />
                           ) : (
-                            <div className="w-4 h-4 bg-slate-200 dark:bg-slate-700 rounded"></div>
+                            <div className="w-4 h-4 rounded bg-gradient-to-br from-blue-500 to-purple-500 text-white text-[9px] font-bold flex items-center justify-center">{project.company[0]}</div>
                           )}
                           <a 
                             href={project.companyLink}

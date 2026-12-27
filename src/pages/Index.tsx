@@ -15,6 +15,7 @@ import Footer from "../components/Footer";
 import ThemeToggle from "../components/ThemeToggle";
 import SocialLinks from "../components/SocialLinks";
 import WebsiteInfoButton from "../components/WebsiteInfoButton";
+import MobileDock from "../components/MobileDock";
 
 const Index = () => {
   const [isDark, setIsDark] = useState(false);
@@ -29,7 +30,7 @@ const Index = () => {
   }, [isDark]);
 
   return (
-    <div className="min-h-screen font-sora bg-gradient-to-b from-blue-50 via-white to-purple-100 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 w-full overflow-x-hidden">
+    <div className="min-h-screen font-sora bg-gradient-to-b from-blue-50 via-white to-purple-100 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 w-full overflow-x-hidden pb-24 lg:pb-0">
       <Header />
       <SocialLinks />
       <WebsiteInfoButton />
@@ -51,6 +52,7 @@ const Index = () => {
       </main>
       
       <Footer />
+      <MobileDock />
     </div>
   );
 };

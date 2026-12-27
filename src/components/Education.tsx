@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
+import MobileSheet from './MobileSheet';
 
 const educationData = [
   {
@@ -81,6 +83,10 @@ const educationData = [
 
 export default function Education() {
   const [selectedEducation, setSelectedEducation] = useState<typeof educationData[0] | null>(null);
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+
+  const highlights = (edu: typeof educationData[0]) =>
+    (edu.details.achievements ?? edu.details.leadership ?? []).slice(0, 3);
 
   return (
     <section id="education" className="py-20 relative">
@@ -90,14 +96,81 @@ export default function Education() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-10 md:mb-16"
         >
           <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-slate-900 to-blue-800 dark:from-slate-100 dark:to-blue-200 bg-clip-text text-transparent">
             Education
           </h2>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto">
+        {/* Phone: rows that open in place, newest first */}
+        <div className="md:hidden space-y-3">
+          {educationData.map((edu, i) => {
+            const open = openIdx === i;
+            return (
+              <div
+                key={edu.institution + edu.duration}
+                className={`rounded-2xl border transition-colors ${
+                  open
+                    ? 'bg-white/90 dark:bg-slate-900/90 border-blue-200 dark:border-blue-700 shadow-lg'
+                    : 'bg-white/60 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'
+                }`}
+              >
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setOpenIdx(open ? null : i)}
+                  className="w-full flex items-center gap-3 p-4 text-left"
+                >
+                  <img src={edu.logo} alt="" className="w-10 h-10 rounded-lg flex-shrink-0" />
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold text-slate-900 dark:text-slate-100 leading-tight">{edu.institution}</span>
+                    <span className="block text-xs text-slate-600 dark:text-slate-400">{edu.degree} · {edu.duration}</span>
+                  </span>
+                  <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-slate-400">
+                    <ChevronDown size={20} />
+                  </motion.span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-4 pb-4">
+                        {edu.details.grade && (
+                          <span className="inline-block mb-3 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-semibold">
+                            {edu.details.grade}
+                          </span>
+                        )}
+                        <ul className="space-y-2 mb-3">
+                          {highlights(edu).map((item) => (
+                            <li key={item} className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
+                              <span className="w-1.5 h-1.5 mt-2 rounded-full bg-blue-500 flex-shrink-0" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedEducation(edu)}
+                          className="text-sm font-semibold text-blue-600 dark:text-blue-400 py-1"
+                        >
+                          See everything
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto">
           {educationData.map((edu, i) => (
             <motion.div
               key={edu.institution + edu.duration}
@@ -122,22 +195,9 @@ export default function Education() {
         </div>
 
         {/* Education Modal */}
-        <AnimatePresence>
+        <MobileSheet open={!!selectedEducation} onClose={() => setSelectedEducation(null)} maxWidth="max-w-2xl">
           {selectedEducation && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-              onClick={() => setSelectedEducation(null)}
-            >
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                className="bg-white dark:bg-slate-800 p-8 rounded-3xl max-w-2xl w-full max-h-[80vh] overflow-y-auto border border-slate-200 dark:border-slate-700"
-                onClick={(e) => e.stopPropagation()}
-              >
+          <>
                 <div className="flex items-center gap-4 mb-6">
                   <img src={selectedEducation.logo} alt={selectedEducation.institution} className="w-16 h-16 rounded-xl" />
                   <div>
@@ -204,10 +264,9 @@ export default function Education() {
                     </div>
                   )}
                 </div>
-              </motion.div>
-            </motion.div>
+          </>
           )}
-        </AnimatePresence>
+        </MobileSheet>
       </div>
     </section>
   );

@@ -1,9 +1,18 @@
 import React, { useState } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { motion } from 'framer-motion';
 import { Film, BookOpen, Gamepad2, Lightbulb, Coffee } from 'lucide-react';
 
 const LifeBeyondWork = () => {
   const [activeTab, setActiveTab] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const isMobile = useIsMobile();
+
+  const goToTab = (next: number, count: number) => {
+    if (next < 0 || next >= count || next === activeTab) return;
+    setDirection(next > activeTab ? 1 : -1);
+    setActiveTab(next);
+  };
 
   const tabs = [
     {
@@ -68,7 +77,7 @@ const LifeBeyondWork = () => {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-10 md:mb-16"
         >
           <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-slate-900 to-orange-600 dark:from-slate-100 dark:to-orange-400 bg-clip-text text-transparent">
             🎥 Life Beyond Work
@@ -80,7 +89,37 @@ const LifeBeyondWork = () => {
 
         <div className="max-w-4xl mx-auto">
           {/* Tab Navigation */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+          {/* Phone: a chip row; the card below also swipes left and right */}
+          <div className="md:hidden -mx-4 sm:-mx-6 mb-5">
+            <div className="flex gap-2 overflow-x-auto px-4 sm:px-6 no-scrollbar" role="tablist" aria-label="Topics">
+              {tabs.map((tab, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === index}
+                  onClick={(event) => {
+                    goToTab(index, tabs.length);
+                    event.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                  }}
+                  className="relative shrink-0 px-4 py-2.5 rounded-full text-sm font-semibold"
+                >
+                  {activeTab === index && (
+                    <motion.span
+                      layoutId="life-chip"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-orange-500 to-pink-500 shadow"
+                    />
+                  )}
+                  <span className={`relative ${activeTab === index ? 'text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+                    {tab.title}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
             {tabs.map((tab, index) => (
               <motion.button
                 key={index}
@@ -104,12 +143,20 @@ const LifeBeyondWork = () => {
           {/* Tab Content */}
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-3xl p-8 border border-slate-200 dark:border-slate-700 shadow-xl"
+            initial={isMobile ? { opacity: 0, x: direction * 60 } : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ duration: isMobile ? 0.3 : 0.6 }}
+            drag={isMobile ? 'x' : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.25}
+            dragSnapToOrigin
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -70 || info.velocity.x < -500) goToTab(activeTab + 1, tabs.length);
+              else if (info.offset.x > 70 || info.velocity.x > 500) goToTab(activeTab - 1, tabs.length);
+            }}
+            className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-3xl p-5 md:p-8 border border-slate-200 dark:border-slate-700 shadow-xl touch-pan-y"
           >
-            <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-8 text-center">
+            <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-slate-100 mb-5 md:mb-8 text-center">
               {tabs[activeTab].content.title}
             </h3>
 
@@ -121,7 +168,7 @@ const LifeBeyondWork = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                   whileHover={{ scale: 1.02 }}
-                  className="p-6 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-700 dark:to-slate-600 rounded-2xl"
+                  className="p-4 md:p-6 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-700 dark:to-slate-600 rounded-2xl"
                 >
                   <h4 className="font-bold text-slate-900 dark:text-slate-100 mb-2">
                     {item.name}
@@ -155,6 +202,17 @@ const LifeBeyondWork = () => {
               </div>
             </motion.div>
           </motion.div>
+
+          <div className="md:hidden flex justify-center gap-2 mt-4" aria-hidden="true">
+            {tabs.map((_, index) => (
+              <span
+                key={index}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  activeTab === index ? 'w-6 bg-gradient-to-r from-orange-500 to-pink-500' : 'w-2 bg-slate-300 dark:bg-slate-600'
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>

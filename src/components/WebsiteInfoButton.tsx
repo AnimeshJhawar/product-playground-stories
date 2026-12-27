@@ -23,7 +23,7 @@ const WebsiteInfoButton = () => {
         transition={{ duration: 0.6, delay: 1.0 }}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-20 right-4 z-40 glass-card p-3 rounded-full text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-lg"
+        className="hidden lg:block fixed bottom-20 right-4 z-40 glass-card p-3 rounded-full text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-lg"
         title="How this website was made"
       >
         <Code size={20} />

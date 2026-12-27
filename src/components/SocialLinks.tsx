@@ -26,7 +26,7 @@ const SocialLinks = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: 0.8 }}
-      className="fixed top-20 right-4 z-40 flex flex-col gap-3"
+      className="hidden lg:flex fixed top-20 right-4 z-40 flex-col gap-3"
     >
       {socialLinks.map((link, index) => (
         <motion.a

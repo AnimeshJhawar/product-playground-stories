@@ -1,5 +1,7 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useRef, useState } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
+import { ChevronRight } from "lucide-react";
+import MobileSheet from "./MobileSheet";
 
 interface Experience {
   company: string;
@@ -15,6 +17,42 @@ interface Experience {
 }
 
 const experiences: Experience[] = [
+  {
+    company: "Tata 1mg",
+    logo: "/lovable-uploads/45b571f1-3160-4a68-b4e0-25bd8d7fcb56.png",
+    title: "Associate Product Manager",
+    duration: "Jul 2024 – Mar 2026",
+    summary: "Lab test booking, health reports and order communications for millions of users.",
+    location: "Gurugram, India",
+    fullDescription: "Led the complete desktop web revamp for lab test bookings, impacting 5M+ users. Reimagined how users discover, book and access their health reports, and worked on internal order management systems to make the supply chain more efficient.",
+    achievements: [
+      "Spearheaded lab test booking flow redesign affecting 5M+ monthly users",
+      "Released automated partial reports and critical callouts, saving 20,000 CX hours a year",
+      "Redesigned quick commerce communications, cutting messages by 55% and saving ₹10L annually",
+      "Built dashboards for monitoring communication performance and supply chain metrics",
+      "Ran A/B tests across product features with engineering, design and operations"
+    ],
+    skills: ["Product Strategy", "User Research", "A/B Testing", "Supply Chain Optimization", "Healthcare UX", "Cross-functional Leadership"],
+    link: "https://www.1mg.com/labs"
+  },
+  {
+    company: "Indian Network for Impact",
+    logo: "/lovable-uploads/f464991b-15e7-4982-ac64-a80948474c26.png",
+    title: "Fellow",
+    duration: "2025",
+    summary: "Bridging healthcare & technology for social impact.",
+    location: "Remote",
+    fullDescription: "Developed Meditally, a POS application designed for rural pharmacies to improve inventory management in underserved healthcare markets. It addresses gaps in pharmaceutical supply chain management in rural India.",
+    achievements: [
+      "Designed and developed Meditally POS system for rural pharmacy inventory management",
+      "Conducted extensive field research in rural pharmacy operations across 3 states",
+      "Built user-friendly interface considering low digital literacy constraints",
+      "Implemented offline-first architecture for areas with poor connectivity",
+      "Established partnerships with 50+ rural pharmacies for pilot deployment"
+    ],
+    skills: ["Social Impact", "Rural Healthcare", "POS Systems", "Inventory Management", "User Research", "Product Development"],
+    link: "https://meditally.lovable.app"
+  },
   {
     company: "Crackle Technologies",
     logo: "/lovable-uploads/8afa878a-8e32-45d5-922d-5826f7ae39b2.png",
@@ -53,6 +91,10 @@ export default function ExperienceCarousel() {
   const [selectedExperience, setSelectedExperience] = useState<Experience | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  const railRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: railRef, offset: ["start 75%", "end 55%"] });
+  const railFill = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+
   const handleExperienceClick = (experience: Experience) => {
     setSelectedExperience(experience);
     setIsModalOpen(true);
@@ -66,17 +108,59 @@ export default function ExperienceCarousel() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-10 lg:mb-16"
         >
           <h2 className="text-4xl sm:text-5xl font-bold mb-6 bg-gradient-to-r from-slate-900 to-blue-800 dark:from-slate-100 dark:to-blue-200 bg-clip-text text-transparent">
             Past Experience
           </h2>
           <p className="text-lg text-slate-600 dark:text-slate-300 max-w-3xl mx-auto">
-            Previous internships and roles that shaped my product journey
+            The roles and internships that shaped my product journey
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        {/* Phone: a timeline whose line fills in as you scroll through it */}
+        <div ref={railRef} className="md:hidden relative pl-16">
+          <div className="absolute left-[23px] top-3 bottom-3 w-0.5 rounded-full bg-slate-200 dark:bg-slate-700" />
+          <motion.div
+            style={{ scaleY: railFill }}
+            className="absolute left-[23px] top-3 bottom-3 w-0.5 origin-top rounded-full bg-gradient-to-b from-blue-500 to-purple-500"
+          />
+          {experiences.map((experience) => (
+            <motion.button
+              type="button"
+              key={experience.company}
+              initial={{ opacity: 0, x: 28 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+              transition={{ type: "spring", stiffness: 220, damping: 26 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => handleExperienceClick(experience)}
+              className="relative block w-full text-left glass-card rounded-2xl p-4 mb-5 last:mb-0"
+            >
+              <span className="absolute -left-16 top-3 w-12 h-12 rounded-xl overflow-hidden bg-white dark:bg-slate-700 shadow-md">
+                <img src={experience.logo} alt="" className="w-full h-full object-contain" />
+              </span>
+              <span className="block text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400 mb-1">
+                {experience.duration}
+              </span>
+              <span className="block font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                {experience.title}
+              </span>
+              <span className="block text-sm text-slate-500 dark:text-slate-400 mb-2">
+                {experience.company}
+              </span>
+              <span className="block text-sm text-slate-600 dark:text-slate-300 mb-3">
+                {experience.summary}
+              </span>
+              <span className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 dark:text-blue-400">
+                What I did
+                <ChevronRight size={16} />
+              </span>
+            </motion.button>
+          ))}
+        </div>
+
+        <div className="hidden md:grid md:grid-cols-2 gap-5 md:gap-8 max-w-4xl mx-auto">
           {experiences.map((experience, index) => (
             <motion.div
               key={experience.company}
@@ -85,6 +169,7 @@ export default function ExperienceCarousel() {
               transition={{ duration: 0.6, delay: index * 0.2 }}
               viewport={{ once: true }}
               whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => handleExperienceClick(experience)}
               className="glass-card rounded-2xl p-6 cursor-pointer transition-all duration-300 hover:shadow-xl"
             >
@@ -119,22 +204,9 @@ export default function ExperienceCarousel() {
       </div>
 
       {/* Experience Detail Modal */}
-      <AnimatePresence>
-        {isModalOpen && selectedExperience && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-            onClick={() => setIsModalOpen(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white dark:bg-slate-800 p-8 rounded-3xl max-w-2xl w-full max-h-[80vh] overflow-y-auto border border-slate-200 dark:border-slate-700"
-              onClick={(e) => e.stopPropagation()}
-            >
+      <MobileSheet open={isModalOpen && !!selectedExperience} onClose={() => setIsModalOpen(false)} maxWidth="max-w-2xl">
+        {selectedExperience && (
+        <>
               <div className="flex items-center gap-4 mb-6">
                 <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-700">
                   <img 
@@ -206,10 +278,9 @@ export default function ExperienceCarousel() {
                   </div>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
+        </>
         )}
-      </AnimatePresence>
+      </MobileSheet>
     </section>
   );
 }
