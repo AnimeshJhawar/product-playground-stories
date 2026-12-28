@@ -7,23 +7,23 @@ export default function CounterToy() {
   const { bill, total, text, setText, heard, listening, take, toggleMic, micAvailable } = useCounter();
 
   return (
-    <div className="v2-pad">
-      <div className="v2-pad-head">
-        <span className="v2-pad-title">Pharmacy counter</span>
-        <span className="v2-pad-meta">Bill no. 0142</span>
+    <div className="till-pad">
+      <div className="till-pad-head">
+        <span className="till-pad-title">Pharmacy counter</span>
+        <span className="till-pad-meta">Bill no. 0142</span>
       </div>
 
       <form
-        className="v2-say"
+        className="till-say"
         onSubmit={(event) => {
           event.preventDefault();
           take(text);
         }}
       >
-        <label htmlFor="v2-order">Tell the counter what the customer wants</label>
-        <div className="v2-say-row">
+        <label htmlFor="till-order">Tell the counter what the customer wants</label>
+        <div className="till-say-row">
           <input
-            id="v2-order"
+            id="till-order"
             value={text}
             onChange={(event) => setText(event.target.value)}
             placeholder="do Crocin aur ek Dolo"
@@ -33,7 +33,7 @@ export default function CounterToy() {
           {micAvailable && (
             <button
               type="button"
-              className="v2-btn v2-btn-mic"
+              className="till-btn till-btn-mic"
               aria-pressed={listening}
               aria-label={listening ? "Stop listening" : "Speak the order"}
               onClick={toggleMic}
@@ -41,16 +41,16 @@ export default function CounterToy() {
               <Mic size={20} />
             </button>
           )}
-          <button type="submit" className="v2-btn">Add to bill</button>
+          <button type="submit" className="till-btn">Add to bill</button>
         </div>
-        <div className="v2-chips">
+        <div className="till-chips">
           {EXAMPLES.map((example) => (
-            <button key={example} type="button" className="v2-chip" onClick={() => take(example)}>
+            <button key={example} type="button" className="till-chip" onClick={() => take(example)}>
               {example}
             </button>
           ))}
         </div>
-        <p className="v2-heard" aria-live="polite">
+        <p className="till-heard" aria-live="polite">
           {listening
             ? "Listening…"
             : heard && (
@@ -62,7 +62,7 @@ export default function CounterToy() {
         </p>
       </form>
 
-      <table className="v2-bill">
+      <table className="till-bill">
         <thead>
           <tr>
             <th scope="col">Item</th>
@@ -89,23 +89,23 @@ export default function CounterToy() {
             ))}
           </AnimatePresence>
           {bill.length === 0 && (
-            <tr className="v2-bill-empty">
+            <tr className="till-bill-empty">
               <td colSpan={4}>Nothing billed yet. Tap an order above, or type your own.</td>
             </tr>
           )}
         </tbody>
       </table>
 
-      <div className="v2-total">
+      <div className="till-total">
         <span>Total</span>
         <span>{rupees(total)}</span>
       </div>
 
-      <div className="v2-pad-foot">
-        <button type="button" className="v2-link-btn" onClick={() => take("naya bill")} disabled={bill.length === 0}>
+      <div className="till-pad-foot">
+        <button type="button" className="till-link-btn" onClick={() => take("naya bill")} disabled={bill.length === 0}>
           New bill
         </button>
-        <span className="v2-quiet">Sample prices</span>
+        <span className="till-quiet">Sample prices</span>
       </div>
     </div>
   );

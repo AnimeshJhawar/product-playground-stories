@@ -4,15 +4,14 @@ import React, { useEffect, useState } from "react";
 // and a floating dock under the thumb on phones. The link for the section on screen is marked.
 
 const LINKS = [
-  { id: "agents", label: "Agents" },
-  { id: "work", label: "Work" },
-  { id: "journey", label: "Journey" },
-  { id: "built", label: "Built" },
+  { id: "agents", label: "Hello" },
+  { id: "built", label: "Builds" },
+  { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ];
 
 // Sections without their own link light up the nearest link before them.
-const OWNER: Record<string, string> = { how: "work", learning: "built", life: "built" };
+const OWNER: Record<string, string> = { more: "about", learning: "about", life: "about" };
 
 export default function SiteNav() {
   const [current, setCurrent] = useState("agents");
