@@ -80,13 +80,14 @@ export default function AgentFlow() {
     };
   }, [count, index]);
 
-  // If the graph is wider than the screen, keep whoever holds the work in the middle of it.
+  // If the graph is larger than its box, keep whoever holds the work in the middle of it.
   useEffect(() => {
     const row = track.current;
-    if (!row || row.scrollWidth <= row.clientWidth) return;
+    if (!row || (row.scrollWidth <= row.clientWidth && row.scrollHeight <= row.clientHeight)) return;
     const card = row.querySelector<HTMLElement>('[data-holder="true"]');
     const left = card ? card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2 : finished ? row.scrollWidth : 0;
-    row.scrollTo({ left, behavior: calm ? "auto" : "smooth" });
+    const top = card ? card.offsetTop - (row.clientHeight - card.offsetHeight) / 2 : finished ? row.scrollHeight : 0;
+    row.scrollTo({ left, top, behavior: calm ? "auto" : "smooth" });
   }, [tick, finished, index, calm, scale]);
 
   // Scroll the page to the start or the end of the run.
@@ -107,8 +108,8 @@ export default function AgentFlow() {
   return (
     <>
       <div className="agents-head">
-        <h2 className="v4-h2">Agents that do the whole job.</h2>
-        <p className="v4-lede">Each of these is a team of AI agents I have worked on at Gushwork. Hand one a client and it comes back with finished work.</p>
+        <h2 className="v4-h2">What I build at work.</h2>
+        <p className="v4-lede">Four teams of AI agents at Gushwork. Give one a client and it comes back with finished work, checked before a person sees it.</p>
       </div>
 
       <ul className="caps">
@@ -123,8 +124,8 @@ export default function AgentFlow() {
             transition={{ duration: 0.65, ease: [0.2, 0.7, 0.2, 1] }}
           >
             <div className="cap-say">
-              <p className="cap-give v4-display">{entry.give}</p>
-              <h3 className="cap-get v4-display">{entry.get}</h3>
+              <p className="cap-give v4-display">{entry.name}</p>
+              <h3 className="cap-get v4-display">{entry.promise}</h3>
             </div>
             <div className="cap-side">
               <ul className="cap-features">

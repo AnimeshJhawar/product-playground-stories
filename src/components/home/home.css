@@ -22,8 +22,7 @@
 }
 .v4[data-theme="dark"] {
   --bg: #0a0a0a; --fg: #fff; --muted: #a8a8a8; --rule: #2f2f2f; --card: #181818; --hi: var(--lime);
-  /* Night is night all the way down: the flipped sections become a raised black, not white. */
-  --ibg: #131313; --ifg: #fff; --imuted: #a8a8a8; --irule: #333; --icard: #1f1f1f; --ihi: var(--lime);
+  --ibg: #fff; --ifg: #0a0a0a; --imuted: #5b5b5b; --irule: #dadada; --icard: #f1f1ee; --ihi: #0a0a0a;
 }
 .v4[data-theme="dark"] .hero .build { color: var(--lime); }
 /* A section that flips against the page: black on a white page, white on a black one. */
@@ -88,6 +87,7 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .v4-nav-links { display: flex; align-items: center; gap: 0.15rem; }
 .v4 .v4-nav-links a { padding: 0.45rem 0.9rem; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
 .v4 .v4-nav-links a[aria-current="true"] { background: var(--fg); color: var(--bg); }
+.v4 .v4-nav-links a:not([aria-current="true"]):hover { background: var(--card); }
 .theme-flip {
   --w: 4.25rem; --h: 2.4rem; --gap: 4px; --spring: cubic-bezier(0.34, 1.45, 0.5, 1);
   position: relative; flex: none; width: var(--w); height: var(--h); margin-left: 0.5rem; padding: 0; border: 0; border-radius: 999px;
@@ -167,7 +167,10 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 /* ---------- The opening and the floor where the agents work ---------- */
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 1.5rem; padding-bottom: 3rem; overflow: hidden; }
 .hero-caps { display: flex; justify-content: space-between; gap: 1rem; margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
-.hero-title { font-size: clamp(3.6rem, 17.5vw, 13.5rem); line-height: 0.86; }
+.hero-title { font-size: clamp(3.3rem, 15.5vw, 12rem); line-height: 0.86; }
+.hero-what { margin-top: 0.22em; min-height: 2.5em; font-size: clamp(1.25rem, 5.6vw, 2.7rem); line-height: 1.1; letter-spacing: -0.03em; }
+.hero-what-chip { display: inline-block; padding: 0.22em 0.5em 0.28em; border-radius: 0.4em; background: var(--lime); color: var(--on-lime); rotate: -1.2deg; }
+.wall-feature-title { scroll-margin-top: 6rem; }
 .hero-title > span { display: block; }
 .hero-art { position: relative; justify-self: center; width: min(74vw, 19rem); margin: 0.5rem 0 2.5rem; }
 .hero-photo { aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; rotate: 3deg; filter: grayscale(1) contrast(1.05); box-shadow: 0 0 0 1.5px var(--fg); }
@@ -176,9 +179,8 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .hero-cards .agent-card { position: absolute; width: 9.25rem; min-height: 0; gap: 0.2rem; padding: 0.75rem 0.8rem; box-shadow: 0 0 0 1.5px var(--fg), 0 14px 30px rgba(0, 0, 0, 0.18); }
 .hero-cards .agent-card-name { font-size: 0.95rem; }
 .hero-cards .agent-card-foot { padding-top: 0.2rem; }
-.hero-cards li:nth-child(1) { top: 8%; left: -9%; rotate: -8deg; }
-.hero-cards li:nth-child(2) { bottom: 16%; right: -9%; rotate: 6deg; }
-.hero-cards li:nth-child(3) { bottom: -9%; left: -5%; rotate: 4deg; }
+.hero-cards li:nth-child(1) { bottom: -7%; left: -9%; rotate: -5deg; }
+.hero-cards li:nth-child(2) { top: 7%; right: -9%; rotate: 5deg; }
 .hero-foot { display: grid; gap: 1.25rem; }
 .hero-does { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1.5px solid var(--fg); }
 .v4 .hero-does a { display: grid; gap: 0.2rem; padding: 0.9rem 0; border-bottom: 1.5px solid var(--rule); text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
@@ -191,7 +193,8 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 @media (min-width: 1200px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); grid-template-rows: auto auto auto auto; column-gap: 3rem; row-gap: 1.75rem; padding-bottom: 2.5rem; }
   .hero-caps { grid-column: 1 / -1; }
-  .hero-title { grid-column: 1; grid-row: 2; font-size: clamp(6rem, 11.5vw, 11.5rem); }
+  .hero-title { grid-column: 1; grid-row: 2; font-size: clamp(5.2rem, 9.8vw, 9.8rem); }
+  .hero-what { min-height: 1.7em; }
   .hero-art { grid-column: 2; grid-row: 2 / span 2; align-self: start; justify-self: center; width: min(100%, 22rem); margin: 0.5rem 0 1.5rem; }
   .hero-foot { grid-column: 1; grid-row: 3; align-self: start; max-width: 40rem; }
   .hero-does { grid-column: 1 / -1; grid-row: 4; margin-top: 0.5rem; }
@@ -199,7 +202,6 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .hero-cards .agent-card { width: 10.5rem; }
   .hero-cards li:nth-child(1) { left: -24%; }
   .hero-cards li:nth-child(2) { right: -18%; }
-  .hero-cards li:nth-child(3) { left: -12%; }
 }
 
 /* ---------- The systems, and the floor where their agents work ---------- */
@@ -263,8 +265,8 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .caps { list-style: none; margin: 0 0 4rem; padding: 0; display: grid; gap: 0.9rem; }
 .cap { display: grid; gap: 1.75rem; padding: 1.5rem 1.25rem 1.75rem; border-radius: var(--r); background: var(--card); }
 .cap[data-tone="lime"] { --fg: var(--on-lime); --muted: #3d4a12; --rule: rgba(10, 10, 10, 0.28); background: var(--lime); color: var(--on-lime); }
-.cap-give { margin: 0; font-size: clamp(1.15rem, 3.4vw, 1.9rem); line-height: 1.05; color: var(--muted); }
-.cap-get { margin: 0.35rem 0 0; font-size: clamp(2.2rem, 5.6vw, 4.5rem); line-height: 0.95; letter-spacing: -0.02em; color: var(--fg); text-wrap: balance; }
+.cap-give { margin: 0; font-size: clamp(1rem, 2.6vw, 1.35rem); line-height: 1.05; color: var(--muted); }
+.cap-get { margin: 0.6rem 0 0; font-size: clamp(2.2rem, 5.6vw, 4.5rem); line-height: 0.95; letter-spacing: -0.02em; color: var(--fg); text-wrap: balance; }
 .cap-side { display: grid; gap: 1.25rem; align-content: end; }
 .cap-features { list-style: none; margin: 0; padding: 0; font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
 .cap-features li { display: flex; gap: 0.8rem; align-items: baseline; padding: 0.8rem 0; border-top: 1.5px solid var(--rule); }
@@ -308,6 +310,10 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .run-pin .graph-key { display: flex; }
 }
 @media (max-width: 699px) {
+  .run-pin .graph { display: flex; overflow-y: auto; overscroll-behavior: contain; padding: 0; }
+  .run-pin .graph-canvas { flex: none; margin: auto; }
+  .run-pin .floor-now { min-height: 0; gap: 0.45rem; padding: 0.9rem 1rem 0.9rem; }
+  .run-pin .floor-title { margin-top: 0.2rem; }
   .run-pin .floor-does { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .run-pin .floor-title { font-size: 1.35rem; }
 }

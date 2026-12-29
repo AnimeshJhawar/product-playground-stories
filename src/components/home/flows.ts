@@ -18,8 +18,7 @@ export type Step = { title: string; label: string; stage: Stage; does: string; c
 export type Capability = {
   id: string;
   name: string;
-  give: string; // what you hand it
-  get: string; // what comes back
+  promise: string; // what comes back, in one line
   features: string[];
   steps: Step[];
   done: string;
@@ -38,8 +37,7 @@ export const CAPABILITIES: Capability[] = [
   {
     id: "images",
     name: "Image ads",
-    give: "Give it any client.",
-    get: "It makes the image ads.",
+    promise: "Finished image ads for any client.",
     features: ["Reads up on the business first", "Writes the words and draws the pictures", "A person approves before anything runs"],
     steps: [
       brief,
@@ -52,8 +50,7 @@ export const CAPABILITIES: Capability[] = [
   {
     id: "video",
     name: "Video ads",
-    give: "Give it any client.",
-    get: "It makes the video ads.",
+    promise: "Video ads with nothing filmed.",
     features: ["Works from what the business can show and prove", "Script, voice and cut", "A person watches the final cut"],
     steps: [
       brief,
@@ -66,8 +63,7 @@ export const CAPABILITIES: Capability[] = [
   {
     id: "research",
     name: "Keyword research",
-    give: "Give it any client.",
-    get: "It builds a deep keyword database.",
+    promise: "A deep keyword database for any business.",
     features: ["Covers every product and service", "Many agents researching at once", "Ready to plan pages from"],
     steps: [
       brief,
@@ -80,8 +76,7 @@ export const CAPABILITIES: Capability[] = [
   {
     id: "sales",
     name: "Sales rep",
-    give: "Give it any lead.",
-    get: "It calls, emails and leaves voicemail.",
+    promise: "Calls, emails and voicemail for every lead.",
     features: ["Looks up the calling hours allowed for each place and day", "Buys new phone numbers by itself", "Writes its own scripts", "Hands interested leads to a person"],
     steps: [
       { title: "Write the scripts", label: "Set up", stage: solo("Writer"), does: "An agent writes the call script and the emails for this client." },

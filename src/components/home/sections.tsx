@@ -155,7 +155,7 @@ export function Builds() {
       <Reveal className="wall-feature">
         <div>
           <p className="work-when">My own, on the side, still building</p>
-          <h3 className="wall-feature-title v4-display">DawaDaar, a pharmacy counter you talk to.</h3>
+          <h3 id="counter" className="wall-feature-title v4-display">DawaDaar, a pharmacy counter you talk to.</h3>
           <p className="work-sub">
             I am building this for small Indian pharmacies. The person at the counter says the order in
             Hindi, English or a mix, and it writes the bill. This is a working piece of it. Try an order.

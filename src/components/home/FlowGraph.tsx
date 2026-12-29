@@ -2,8 +2,10 @@ import React, { useId, useMemo } from "react";
 import { LayoutGroup, motion } from "framer-motion";
 import { KIND_LABEL, type Kind, type Step } from "./flows";
 
-// One run drawn as a node graph. The steps sit on a main line, left to right, joined by
-// arrows. Whoever works under a step hangs below it: the agents a lead hands work to, on
+// One run drawn as a node graph. On a wide screen the steps sit on a main line, left to
+// right, joined by arrows, and whoever works under a step hangs below it. On a phone the line
+// runs top to bottom instead, with the helpers beside their step, so the whole run fits the
+// width of the screen. Helpers are: the agents a lead hands work to, on
 // branches, or a checker in a loop with the agent it checks. A step where a person can
 // stop the run has a dashed way out. Lines the work is moving along are dashed and moving.
 
@@ -11,8 +13,10 @@ import { KIND_LABEL, type Kind, type Step } from "./flows";
 const SIZES = {
   large: { COL: 290, W: 228, H: 78, SUB_H: 64, INDENT: 36 },
   mid: { COL: 190, W: 152, H: 56, SUB_H: 48, INDENT: 26 },
-  small: { COL: 150, W: 128, H: 52, SUB_H: 44, INDENT: 18 },
+  small: { COL: 150, W: 128, H: 50, SUB_H: 50, INDENT: 18 },
 };
+// The phone drawing: a column of steps, helpers to the right of each.
+const TALL = { PADX: 12, TOP: 30, SIDE: 26, W2: 116, STEP: 44, ROW: 8, LINE: 16 };
 export type GraphSize = keyof typeof SIZES;
 type Size = (typeof SIZES)[GraphSize];
 const PAD = 22;
@@ -24,6 +28,56 @@ type Node = { id: string; step: number; name: string; kind: Kind; x: number; y: 
 // when: 0 in the first half of the step, 1 in the second, 2 through both (down, then back up)
 type Edge = { id: string; d: string; step: number; when: 0 | 1 | 2; arrow?: boolean; back?: boolean };
 type Stop = { id: string; x: number; y: number };
+type Cap = { x: number; y: number };
+
+function layoutTall(steps: Step[], size: Size) {
+  const { W, H, SUB_H } = size;
+  const { PADX, SIDE, W2, STEP, ROW, LINE } = TALL;
+  const nodes: Node[] = [];
+  const edges: Edge[] = [];
+  const stops: Stop[] = [];
+  const caps: Cap[] = [];
+  const x = PADX;
+  const x2 = PADX + W + SIDE;
+  let y = TALL.TOP;
+  let from = 0; // the bottom of the step above, where the line down starts
+
+  steps.forEach((step, index) => {
+    const { stage } = step;
+    const main = (name: string, kind: Kind) => nodes.push({ id: `m${index}`, step: index, name, kind, x, y, w: W, h: H, main: true });
+    caps.push({ x: x + LINE + 14, y: y - 22 });
+    if (index > 0) edges.push({ id: `in${index}`, d: `M${x + LINE} ${from + 2} V${y - 9}`, step: index, when: 0, arrow: true });
+    let tall = H;
+
+    if (stage.kind === "fan") {
+      main(stage.lead, stage.checks ? "checker" : "lead");
+      const named = stage.workers.filter(Boolean);
+      const crew = named.length ? named.map((name) => ({ name, stack: false })) : [{ name: stage.group ?? "Several agents", stack: true }];
+      crew.forEach((member, row) => {
+        const top = y + row * (SUB_H + ROW);
+        const mid = top + SUB_H / 2;
+        nodes.push({ id: `m${index}w${row}`, step: index, name: member.name, kind: "agent", x: x2, y: top, w: W2, h: SUB_H, main: false, stack: member.stack });
+        edges.push({ id: `b${index}-${row}`, d: `M${x + W} ${y + H / 2} H${x + W + SIDE / 2} V${mid} H${x2}`, step: index, when: 2 });
+      });
+      tall = Math.max(H, crew.length * (SUB_H + ROW) - ROW);
+    } else if (stage.kind === "pair") {
+      main(stage.a, "agent");
+      nodes.push({ id: `m${index}w0`, step: index, name: stage.b, kind: "checker", x: x2, y, w: W2, h: SUB_H, main: false });
+      edges.push({ id: `d${index}`, d: `M${x + W} ${y + H * 0.32} H${x2 - 8}`, step: index, when: 1, arrow: true });
+      edges.push({ id: `u${index}`, d: `M${x2} ${y + H * 0.68} H${x + W + 8}`, step: index, when: 1, arrow: true, back: true });
+    } else {
+      main(stage.name, stage.kind === "gate" ? "person" : stage.kind === "code" ? "code" : "agent");
+      if (step.choices?.some((choice) => choice.ends)) {
+        edges.push({ id: `x${index}`, d: `M${x + W} ${y + H / 2} H${x2 - 2}`, step: -1, when: 0, back: true });
+        stops.push({ id: `x${index}`, x: x2 + 48, y: y + H / 2 - 11 });
+      }
+    }
+    from = y + H;
+    y += tall + STEP;
+  });
+
+  return { nodes, edges, stops, caps, width: x2 + W2 + PADX + 10, height: y - STEP + 18 };
+}
 
 function layout(steps: Step[], size: Size) {
   const { COL, W, H, SUB_H, INDENT } = size;
@@ -70,7 +124,8 @@ function layout(steps: Step[], size: Size) {
 
   const width = PAD * 2 + (steps.length - 1) * COL + W;
   const height = TOP + H + (deepest ? DROP + deepest * (SUB_H + GAP) - GAP : 0) + PAD;
-  return { nodes, edges, stops, width, height };
+  const caps: Cap[] = steps.map((_, index) => ({ x: PAD + index * COL, y: 12 }));
+  return { nodes, edges, stops, caps, width, height };
 }
 
 type State = "idle" | "busy" | "done";
@@ -111,7 +166,8 @@ type Props = { id: string; steps: Step[]; at: number; half: boolean; finished: b
 export default function FlowGraph({ id, steps, at, half, finished, calm, scale, track }: Props) {
   const size = SIZES[scale];
   const uid = useId().replace(/:/g, "");
-  const { nodes, edges, stops, width, height } = useMemo(() => layout(steps, size), [steps, size]);
+  const tall = scale === "small";
+  const { nodes, edges, stops, caps, width, height } = useMemo(() => (tall ? layoutTall(steps, size) : layout(steps, size)), [steps, size, tall]);
   const holder = finished ? null : holderOf(steps[at], at, half);
 
   return (
@@ -129,7 +185,7 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
         </li>
       </ul>
       <LayoutGroup id={id}>
-        <motion.div className="graph" data-size={scale} ref={track} layoutScroll tabIndex={0} role="group" aria-label="The run, drawn as a graph. Scroll sideways to see all of it.">
+        <motion.div className="graph" data-size={scale} ref={track} layoutScroll tabIndex={0} role="group" aria-label="The run, drawn as a graph. Scroll inside it to see all of it.">
           <div className="graph-canvas" style={{ width, height }}>
             <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
               <defs>
@@ -156,7 +212,7 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
             </svg>
 
             {steps.map((step, index) => (
-              <span key={step.title} className="gcap" data-on={!finished && index === at} style={{ left: PAD + index * size.COL, top: 12 }}>
+              <span key={step.title} className="gcap" data-on={!finished && index === at} style={{ left: caps[index].x, top: caps[index].y }}>
                 <b>{index + 1}</b>
                 {step.label}
               </span>

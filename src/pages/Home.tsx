@@ -55,7 +55,7 @@ export default function Home() {
       <Hero photo="/me.jpg" />
       <Ticker words={["Image ads", "Video ads", "Keyword research", "Sales calls", "Emails", "Voicemail", "A pharmacy counter"]} />
       <main id="agents" className="v4-panel v4-dark v4-agents">
-        <Floaters count={16} />
+        <Floaters count={7} />
         <AgentFlow />
       </main>
       <Builds />

@@ -4,9 +4,9 @@ import React, { useEffect, useState } from "react";
 // that tightens into a floating pill once the page scrolls, and a dock under the thumb on phones. The link for the section on screen is marked.
 
 const LINKS = [
-  { id: "top", label: "Hello" },
+  { id: "top", label: "Home" },
   { id: "agents", label: "Agents" },
-  { id: "built", label: "Builds" },
+  { id: "built", label: "Projects" },
   { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ];
