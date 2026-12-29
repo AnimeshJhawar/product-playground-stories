@@ -1,0 +1,205 @@
+import React, { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import FlowGraph from "./FlowGraph";
+import { useWide } from "./useWide";
+import { CAPABILITIES, type Kind, type Step } from "./flows";
+
+// What the agents do, sold as a promise, with a simplified picture of how. The picture is a
+// graph (FlowGraph) the visitor drives by scrolling: it stays pinned on screen while the
+// page scrolls through a tall track behind it, and each stretch of scroll is half a step.
+
+const key = (kind: Kind, name: string) => `${kind}:${name}`;
+
+// Who is busy in this half of a step, who holds the work, and one line saying so.
+function shiftOf(step: Step, half: boolean): { busy: string[]; holder: string; line: string } {
+  const { stage } = step;
+  if (stage.kind === "fan") {
+    const lead = key(stage.checks ? "checker" : "lead", stage.lead);
+    const named = stage.workers.filter(Boolean);
+    const crew = [...named, ...(stage.group ? [stage.group] : [])].map((name) => key("agent", name));
+    if (stage.checks) {
+      return half
+        ? { busy: [lead], holder: lead, line: `${stage.lead} checks each one` }
+        : { busy: crew, holder: crew[0], line: `${stage.group}, several at once` };
+    }
+    if (half) return { busy: [lead], holder: lead, line: `${stage.lead} collects what came back` };
+    const line = named.length ? `${stage.lead} hands work to ${named.join(", ")}, all at once` : `${stage.lead} runs several at once: ${stage.group?.toLowerCase()}`;
+    return { busy: [lead, ...crew], holder: lead, line };
+  }
+  if (stage.kind === "pair") {
+    const maker = key("agent", stage.a);
+    const checker = key("checker", stage.b);
+    return half ? { busy: [checker], holder: checker, line: `${stage.b} checks it` } : { busy: [maker], holder: maker, line: `${stage.a} makes it` };
+  }
+  if (stage.kind === "gate") return { busy: [key("person", stage.name)], holder: key("person", stage.name), line: `${stage.name} decides` };
+  if (stage.kind === "code") return { busy: [key("code", stage.name)], holder: key("code", stage.name), line: `${stage.name} runs as plain code` };
+  return { busy: [key("agent", stage.name)], holder: key("agent", stage.name), line: `${stage.name} works on it` };
+}
+
+export default function AgentFlow() {
+  const calm = !!useReducedMotion();
+  const roomy = useWide(1240);
+  const medium = useWide(700);
+  const scale = roomy ? "large" : medium ? "mid" : "small";
+  const [index, setIndex] = useState(0);
+  const [tick, setTick] = useState(0); // half-steps scrolled through; one past the last means finished
+  const run = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+
+  const product = CAPABILITIES[index];
+  const count = product.steps.length;
+  const finished = tick >= count * 2;
+  const at = Math.min(Math.floor(tick / 2), count - 1);
+  const half = finished || tick % 2 === 1; // the second half of a step: the checker answers, the lead collects
+  const step = product.steps[at];
+  const shift = shiftOf(step, half);
+
+  // Where the page's scroll stands inside the run's track, as a number of half-steps.
+  useEffect(() => {
+    const element = run.current;
+    if (!element) return;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const pin = element.firstElementChild as HTMLElement;
+      const span = element.offsetHeight - pin.offsetHeight;
+      const gone = (parseFloat(getComputedStyle(pin).top) || 0) - element.getBoundingClientRect().top;
+      const part = span > 0 ? Math.max(0, Math.min(1, gone / span)) : 0;
+      setTick(Math.min(count * 2, Math.floor(part * (count * 2 + 1))));
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, [count, index]);
+
+  // If the graph is larger than its box, keep whoever holds the work in the middle of it.
+  useEffect(() => {
+    const row = track.current;
+    if (!row || (row.scrollWidth <= row.clientWidth && row.scrollHeight <= row.clientHeight)) return;
+    const card = row.querySelector<HTMLElement>('[data-holder="true"]');
+    const left = card ? card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2 : finished ? row.scrollWidth : 0;
+    const top = card ? card.offsetTop - (row.clientHeight - card.offsetHeight) / 2 : finished ? row.scrollHeight : 0;
+    row.scrollTo({ left, top, behavior: calm ? "auto" : "smooth" });
+  }, [tick, finished, index, calm, scale]);
+
+  // Scroll the page to the start or the end of the run.
+  const go = (where: "start" | "end") => {
+    const element = run.current;
+    if (!element) return;
+    const pin = element.firstElementChild as HTMLElement;
+    const top = element.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(pin).top) || 0);
+    window.scrollTo({ top: where === "start" ? top : top + element.offsetHeight - pin.offsetHeight, behavior: calm ? "auto" : "smooth" });
+  };
+  const pick = (next: number, andRun = false) => {
+    setIndex(next);
+    setTick(0);
+    if (andRun) requestAnimationFrame(() => go("start"));
+  };
+  const next = (index + 1) % CAPABILITIES.length;
+
+  return (
+    <>
+      <div className="agents-head">
+        <h2 className="v4-h2">What I build at work.</h2>
+        <p className="v4-lede">Four teams of AI agents at Gushwork. Give one a client and it comes back with finished work, checked before a person sees it.</p>
+      </div>
+
+      <ul className="caps">
+        {CAPABILITIES.map((entry, at) => (
+          <motion.li
+            key={entry.id}
+            className="cap"
+            data-tone={at === CAPABILITIES.length - 1 ? "lime" : undefined}
+            initial={calm ? false : { opacity: 0, y: 48, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+            transition={{ duration: 0.65, ease: [0.2, 0.7, 0.2, 1] }}
+          >
+            <div className="cap-say">
+              <p className="cap-give v4-display">{entry.name}</p>
+              <h3 className="cap-get v4-display">{entry.promise}</h3>
+            </div>
+            <div className="cap-side">
+              <ul className="cap-features">
+                {entry.features.map((feature, row) => (
+                  <motion.li
+                    key={feature}
+                    initial={calm ? false : { opacity: 0, x: 28 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+                    transition={{ duration: 0.45, delay: 0.25 + row * 0.1 }}
+                  >
+                    {feature}
+                  </motion.li>
+                ))}
+              </ul>
+              <button type="button" className="cap-how" onClick={() => pick(at, true)}>
+                See how it works
+              </button>
+            </div>
+          </motion.li>
+        ))}
+      </ul>
+
+      <div className="run-head">
+        <h3 className="run-title v4-display">How a team of agents works, roughly.</h3>
+        <p className="run-note">A simplified picture, not the real pipeline. Scroll to run it.</p>
+        <div className="v4-tabs" role="tablist" aria-label="Which team to run">
+          {CAPABILITIES.map((entry, at) => (
+            <button key={entry.id} type="button" role="tab" aria-selected={at === index} className="v4-tab" onClick={() => pick(at)}>
+              {entry.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="run" ref={run} style={{ "--ticks": count * 2 + 1 } as React.CSSProperties}>
+        <div className="run-pin">
+          <div className="floor">
+            <FlowGraph key={product.id} id={product.id} steps={product.steps} at={at} half={half} finished={finished} calm={calm} scale={scale} track={track} />
+            <div className="floor-now">
+              <p className="floor-step">
+                <strong>{product.name}</strong>
+                <span>{finished ? "Finished" : `Step ${at + 1} of ${count}`}</span>
+              </p>
+              <ol className="floor-bar" aria-hidden="true">
+                {product.steps.map((entry, position) => (
+                  <li key={entry.label} data-on={!finished && position === at} data-done={finished || position < at} />
+                ))}
+              </ol>
+              {finished ? (
+                <>
+                  <p className="floor-title v4-display">{product.done}</p>
+                  <div className="v4-choices floor-end">
+                    <button type="button" className="v4-run" onClick={() => pick(next, true)}>
+                      Next: {CAPABILITIES[next].name.toLowerCase()}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="floor-title v4-display">{step.title}</p>
+                  <p className="floor-line">{shift.line}</p>
+                  <p className="floor-does">{step.does}</p>
+                  <p className="floor-hint">
+                    <span>{tick === 0 ? "Scroll to run it" : "Keep scrolling"}</span>
+                    <button type="button" onClick={() => go("end")}>
+                      Skip to the end
+                    </button>
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

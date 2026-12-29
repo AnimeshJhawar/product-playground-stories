@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script>if(/\/recap$/.test(location.pathname))location.replace(location.pathname+"/"+location.search)</script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make your year recap | Animesh Jhawar</title>
+<meta name="description" content="Pick your tools and colours, paste one line into your coding agent, and get your year as one image.">
+<meta property="og:title" content="Make your year recap">
+<meta property="og:description" content="Pick your tools and colours, paste one line into your coding agent, and get your year as one image.">
+<meta property="og:image" content="https://animeshjhawar.netlify.app/recap/year-recap-2026.png">
+<meta property="og:url" content="https://animeshjhawar.netlify.app/recap/">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0a0a;color:#fff;font:400 1.0625rem/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main,nav{max-width:72rem;margin:auto;padding:0 clamp(1.25rem,5vw,3rem)}
+nav{padding-top:1.25rem;font-family:Unbounded,Inter,sans-serif;letter-spacing:-.04em}
+a{color:inherit;text-underline-offset:.2em}nav a{text-decoration:none}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;font-weight:500;letter-spacing:-.045em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1;margin-top:clamp(2.5rem,6vw,4.5rem)}
+h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.1;margin-bottom:1rem}
+.lede{max-width:38rem;color:#b0b0b0;font-size:1.15rem;margin:1.25rem 0 2rem}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go{background:#181818;border-radius:20px;padding:1.25rem}
+.tabs{display:flex;gap:.25rem;flex-wrap:wrap;margin-bottom:1rem}
+.tabs button{background:none;border:0;border-radius:999px;padding:.5rem 1rem;min-height:2.75rem;color:#b0b0b0;font-weight:500}
+.tabs button[aria-pressed=true]{background:#2c2c2c;color:#fff}
+.line{margin:0 0 1.25rem;padding:0;font-weight:500;font-size:1.15rem;overflow-wrap:anywhere;min-height:3.2em}
+.acts{display:flex;gap:.6rem;flex-wrap:wrap}
+.acts button,.acts a{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:0 1.35rem;border-radius:999px;border:1.5px solid #444;background:none;font-weight:600;text-decoration:none}
+.acts .main{background:#c8f53b;border-color:#c8f53b;color:#0a0a0a;font-weight:700;min-width:11.5rem}
+.acts button:active,.acts a:active{transform:scale(.97)}
+@media(hover:hover){.acts button:hover,.acts a:hover{border-color:#fff}.tabs button:hover{color:#fff}.chip:hover{border-color:#aaa}}
+.say{margin:.9rem 0 0;color:#b0b0b0;min-height:1.5em}
+.try{margin-top:clamp(3.5rem,8vw,6rem)}
+.pick{display:grid;gap:1.25rem 2.5rem;grid-template-columns:1.7fr 1fr;margin:1.5rem 0}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;margin-bottom:.6rem;color:#b0b0b0}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{display:inline-flex;align-items:center;gap:.55rem;min-height:2.75rem;padding:0 1rem;border-radius:999px;border:1.5px solid #3a3a3a;background:none;color:#b0b0b0;font-weight:500}
+.chip[aria-pressed=true]{border-color:var(--c,#fff);color:#fff}
+.chip svg{width:1.05rem;height:1.05rem;fill:currentColor}
+.dots{display:flex;gap:3px}.dots i{width:.7rem;height:.7rem;border-radius:3px}
+.card{border:1.5px solid #2f2f2f;border-radius:20px;padding:clamp(1.25rem,3.5vw,2.75rem);position:relative}
+.card small{font:500 clamp(.8rem,1.6vw,1.05rem) Unbounded,Inter,sans-serif;letter-spacing:-.04em;color:#a8a8a8}
+.card h3{font-size:clamp(1.45rem,4.1vw,3.1rem);line-height:1.12;margin:.4rem 0 clamp(1.25rem,3vw,2.25rem)}
+.row{display:grid;grid-template-columns:15.5rem 1fr;gap:1.5rem;align-items:center;margin-top:1.4rem}
+.row h4{margin:0;display:flex;align-items:center;gap:.5rem;font:500 1.02rem Unbounded,Inter,sans-serif;letter-spacing:-.045em;color:var(--c);white-space:nowrap}
+.row h4 svg{width:1.15rem;height:1.15rem;fill:#fff;flex:none}
+.row b{font:500 1.55rem/1.3 Unbounded,Inter,sans-serif;letter-spacing:-.045em}.row span{color:#c4c4c4}.row p{margin:0;font-size:.92rem;color:#9a9a9a}
+.cal{display:block;width:100%;height:auto;touch-action:pan-y}.cal rect{transition:fill .25s}
+.tip{position:fixed;z-index:5;pointer-events:none;background:#fff;color:#0a0a0a;border-radius:8px;padding:.3rem .65rem;font-size:.9rem;font-weight:600;white-space:nowrap;transform:translate(-50%,-135%);opacity:0}
+.note{color:#a8a8a8;margin:1rem 0 0}
+.mine{margin-top:clamp(3.5rem,8vw,6rem)}
+.mine img{display:block;width:100%;height:auto;border-radius:20px;border:1.5px solid #2f2f2f}
+.two{display:grid;gap:2.5rem;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));padding:clamp(3rem,7vw,5rem) 0 5rem}
+ul{margin:0;padding-left:1.1rem;color:#d0d0d0}li{margin-bottom:.6rem}
+details{margin-top:1rem;background:#181818;border-radius:16px;padding:0 1.25rem}
+summary{cursor:pointer;min-height:3rem;display:flex;align-items:center;font-weight:600}
+pre{margin:0;padding:0 0 1.25rem;max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 .9rem/1.55 ui-monospace,Menlo,monospace;color:#d0d0d0}
+@media(max-width:46rem){.pick{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:.7rem;margin-top:1.75rem}.acts .main{flex:1 1 100%}.acts button:not(.main),.acts a{flex:1 1 auto;padding:0 1rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav><a href="/">Animesh Jhawar</a></nav>
+<main>
+<h1>Make your year recap</h1>
+<p class="lede">Copy one line into your coding agent. It counts the tools you use every day and shows your year in the chat as one image.</p>
+
+<section class="go" aria-label="Copy the instructions">
+<div class="tabs" id="tabs" role="group" aria-label="Where you will use it">
+<button type="button" data-t="chat" aria-pressed="true">Any agent</button>
+<button type="button" data-t="term" aria-pressed="false">Terminal</button>
+</div>
+<p class="line" id="line">Read https://animeshjhawar.netlify.app/recap/skill.md and make my year recap.</p>
+<div class="acts">
+<button type="button" class="main" id="copy">Copy the line</button>
+<button type="button" id="copylink">Copy link</button>
+<button type="button" id="copymd">Copy as Markdown</button>
+<a href="skill.md" download="year-recap-skill.md">Download .md</a>
+<button type="button" id="share" hidden>Share</button>
+</div>
+<p class="say" id="say" role="status">Your agent needs to be able to run commands on your computer.</p>
+<details id="read" style="padding:0"><summary>Read the instructions first</summary><pre id="md" tabindex="0">Open skill.md to read them.</pre></details>
+</section>
+
+<section class="try">
+<h2>Try your version</h2>
+<div class="pick">
+<fieldset><legend>Your tools, 2 to 5</legend><div class="chips" id="tools"></div></fieldset>
+<fieldset><legend>Your colours</legend><div class="chips" id="themes"></div></fieldset>
+</div>
+<div class="card"><small>Year recap 2026, sample numbers</small><h3 id="title"></h3><div id="rows"></div></div>
+<p class="note">Your real numbers come from your own tools. Your choices are already in the line you copy.</p>
+<div class="acts" style="margin-top:1.25rem"><button type="button" class="main" id="copy2">Copy my line</button></div>
+</section>
+
+<section class="mine">
+<h2>Mine, with real numbers</h2>
+<img src="year-recap-2026.png" width="1920" height="1080" loading="lazy" alt="I talk. Claude works. Code ships. Three 2026 calendars, for talking, Claude working and code shipping, empty at the start of the year and full by autumn, with totals and longest streaks beside them.">
+</section>
+
+<div class="two">
+<section><h2>What it can count</h2><ul><li>Claude Code and Codex: tokens per day</li><li>Wispr Flow on a Mac: words per day</li><li>GitHub: contributions and merged pull requests</li><li>Any connector you say yes to, such as calendar, email, chat or tasks</li><li>It needs 2 tools, and keeps the 5 you use on the most days</li></ul></section>
+<section><h2>What stays with you</h2><ul><li>Your agent does the counting and the card is made on your computer</li><li>Only counts per day are saved, never your messages, prompts or titles</li><li>The image loads two fonts from Google Fonts</li><li>You can read <a href="recap.py">the whole script</a> before you run it</li></ul></section>
+</div>
+</main>
+<div class="tip" id="tip" aria-hidden="true"></div>
+<script>
+const $=id=>document.getElementById(id);
+const T={"Talking": {"box": "34 34 119 119", "path": "M48.1303 41.598C46.1328 41.598 44.2093 42.3748 42.8037 43.7804C41.361 45.1861 40.5842 47.1096 40.5842 49.0701V137.848C40.5842 138.847 40.7692 139.808 41.1391 140.733C41.509 141.658 42.0639 142.472 42.7667 143.174C43.4695 143.877 44.2833 144.432 45.2081 144.802C46.1328 145.172 47.0946 145.357 48.0933 145.357C50.0908 145.357 52.0144 144.58 53.42 143.174C54.8257 141.769 55.6395 139.882 55.6395 137.885V49.0701C55.6395 47.0726 54.8626 45.1861 53.42 43.7804C52.0144 42.3748 50.0908 41.598 48.0933 41.598H48.1303Z M93.4069 58.5766C92.4081 58.5766 91.4464 58.7615 90.5216 59.1314C89.5968 59.5014 88.783 60.0562 88.0802 60.759C87.3774 61.4619 86.8225 62.2757 86.4526 63.2004C86.0827 64.1252 85.8608 65.0869 85.8608 66.0487V120.166C85.8608 122.164 86.6376 124.05 88.0802 125.456C89.4859 126.861 91.4094 127.638 93.4069 127.638C95.4044 127.638 97.3279 126.861 98.7336 125.456C100.139 124.05 100.953 122.164 100.953 120.166V66.0487C100.953 64.0512 100.176 62.1647 98.7336 60.759C97.3279 59.3534 95.4044 58.5766 93.4069 58.5766Z M70.7647 89.1309C68.7672 89.1309 66.8437 89.9077 65.4381 91.3134C64.0324 92.719 63.2186 94.6056 63.2186 96.6031V127.453C63.2186 129.451 63.9954 131.337 65.4381 132.743C66.8437 134.149 68.7672 134.925 70.7647 134.925C72.7622 134.925 74.6858 134.149 76.0914 132.743C77.497 131.337 78.3108 129.451 78.3108 127.453V96.6031C78.3108 94.6056 77.534 92.719 76.0914 91.3134C74.6858 89.9077 72.7622 89.1309 70.7647 89.1309Z M138.686 41.598C137.687 41.598 136.725 41.7829 135.8 42.1528C134.876 42.5227 134.062 43.0776 133.359 43.7804C132.656 44.4832 132.101 45.297 131.731 46.2218C131.361 47.1466 131.14 48.1083 131.14 49.0701V137.848C131.14 139.845 131.916 141.732 133.359 143.137C134.765 144.543 136.688 145.32 138.686 145.32C140.683 145.32 142.607 144.543 144.012 143.137C145.418 141.732 146.232 139.845 146.232 137.848V49.0701C146.232 47.0726 145.455 45.1861 144.012 43.7804C142.607 42.3748 140.683 41.598 138.686 41.598Z M116.043 89.1309C114.046 89.1309 112.122 89.9077 110.717 91.3134C109.311 92.719 108.497 94.6056 108.497 96.6031V127.453C108.497 129.451 109.274 131.337 110.717 132.743C112.122 134.149 114.046 134.925 116.043 134.925C118.041 134.925 119.964 134.149 121.37 132.743C122.776 131.337 123.59 129.451 123.59 127.453V96.6031C123.59 94.6056 122.813 92.719 121.37 91.3134C119.964 89.9077 118.041 89.1309 116.043 89.1309Z", "ask": "Wispr Flow", "say": "I talk.", "what": "words spoken", "unit": 37, "from": 120, "often": 0.8, "rest": 0.6, "max": 160}, "Claude working": {"box": "0 0 24 24", "path": "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z", "ask": "Claude Code", "say": "Claude works.", "what": "tokens", "unit": 1370000, "from": 60, "often": 0.85, "rest": 0.6, "max": 300}, "Code shipping": {"box": "0 0 24 24", "path": "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12", "ask": "GitHub", "say": "Code ships.", "what": "contributions", "unit": 1, "from": 20, "often": 0.7, "rest": 0.4, "max": 40}, "Meetings": {"box": "0 0 24 24", "path": "M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z", "ask": "Google Calendar", "say": "I meet.", "what": "meetings", "unit": 1, "from": 0, "often": 0.9, "rest": 0.05, "max": 8}, "Email": {"box": "0 0 24 24", "path": "M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z", "ask": "Gmail", "say": "I reply.", "what": "emails sent", "unit": 1, "from": 0, "often": 0.92, "rest": 0.3, "max": 30}, "Tasks": {"box": "0 0 24 24", "path": "M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z", "ask": "Linear", "say": "Tasks close.", "what": "tasks closed", "unit": 1, "from": 30, "often": 0.75, "rest": 0.1, "max": 9}, "Listening": {"box": "0 0 24 24", "path": "M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z", "ask": "Spotify", "say": "I listen.", "what": "songs played", "unit": 1, "from": 0, "often": 0.95, "rest": 1, "max": 60}};
+const C={"neon": ["#b9a0ff", "#ff8f52", "#c8f53b", "#4fd1ff", "#ff6fae"], "ocean": ["#5cc8ff", "#4be3b4", "#8f9dff", "#d6f36b", "#f2f2f2"], "sunset": ["#ff6b5e", "#ffb13d", "#ff7ac6", "#ffe08a", "#b794ff"], "mono": ["#f2f2f2", "#f2f2f2", "#f2f2f2", "#f2f2f2", "#f2f2f2"]};
+let on=['Talking','Claude working','Code shipping'],theme='neon',tab='chat',md='',touched=false;
+const base=location.protocol.startsWith('http')?location.href:'https://animeshjhawar.netlify.app/recap/';
+const link=new URL('skill.md',base).href,page=new URL('.',base).href;
+
+// The line people copy
+function text(){
+  let s=`Read ${link} and make my year recap.`;
+  if(touched)s+=` Tools: ${on.map(n=>T[n].ask).join(', ')}. Colours: ${theme}.`;
+  return tab==='term'?`claude "${s}"`:s;
+}
+// Older browsers and blocked clipboards fall back to a hidden text box
+async function put(s){
+  try{await navigator.clipboard.writeText(s);return true}catch{}
+  const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok;
+}
+async function copy(b,s,done){
+  const was=b.dataset.was||(b.dataset.was=b.textContent),ok=await put(s);
+  b.textContent=ok?'Copied':'Not copied';
+  $('say').textContent=ok?done:'Your browser blocked copying. Select the text above and copy it yourself.';
+  if(!ok)getSelection().selectAllChildren($('line'));
+  clearTimeout(b.t);b.t=setTimeout(()=>b.textContent=was,2200);
+}
+const next=()=>tab==='term'?'Copied. Paste it into your terminal and press Enter.':'Copied. Paste it into your agent and send it.';
+$('copy').onclick=e=>copy(e.currentTarget,text(),next());
+$('copy2').onclick=e=>copy(e.currentTarget,text(),next());
+$('copylink').onclick=e=>copy(e.currentTarget,link,'Link copied. Give it to your agent and ask for your year recap.');
+$('copymd').onclick=async e=>{const b=e.currentTarget;if(!md)await load();
+  md?copy(b,md,'Full instructions copied. Paste them into your agent and send.'):$('say').textContent='The instructions did not load. Use Copy link instead.'};
+if(navigator.share){$('share').hidden=false;$('share').onclick=()=>navigator.share({title:'Make your year recap',url:page}).catch(()=>{})}
+// The pasted Markdown has no address of its own, so say where the script lives
+async function load(){try{const r=await fetch('skill.md');if(!r.ok)return;const s=await r.text();if(!s.startsWith('---'))return;
+  $('md').textContent=s;md=s+`\nThis page's address: ${link}\n`}catch{}}
+load();
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;for(const x of $('tabs').children)x.setAttribute('aria-pressed',x===b);$('line').textContent=text()};
+
+// The live preview, with made-up numbers that stay the same on every visit
+const D0=Date.UTC(2026,0,1),off=new Date(D0).getUTCDay(),N=365;
+function days(n){let s=[...n].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const r=()=>(s=Math.imul(s^s>>>15,1|s),s^=s+Math.imul(s^s>>>7,61|s),((s^s>>>14)>>>0)/4294967296);
+  return Array.from({length:N},(_,i)=>{const w=(i+off)%7,k=T[n];return i<k.from||r()>k.often*(w%6?1:k.rest)?0:1+Math.floor(r()*k.max*(.35+.65*i/N))})}
+const data=Object.fromEntries(Object.keys(T).map(n=>[n,days(n)]));
+const run=a=>a.reduce(([b,c],v)=>v?[Math.max(b,c+1),c+1]:[b,0],[0,0])[0];
+const short=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n.toLocaleString('en');
+const icon=n=>T[n].path?`<svg viewBox="${T[n].box}" aria-hidden="true"><path d="${T[n].path}"/></svg>`:'';
+const mix=(c,k)=>'#'+[1,3,5].map(i=>Math.round(20+(parseInt(c.slice(i,i+2),16)-20)*k).toString(16).padStart(2,'0')).join('');
+function draw(){
+  const cs=C[theme];
+  $('tools').innerHTML=Object.keys(T).map(n=>`<button type="button" class="chip" data-n="${n}" aria-pressed="${on.includes(n)}" style="--c:${cs[on.indexOf(n)]||'#fff'}">${icon(n)}${n}</button>`).join('');
+  $('themes').innerHTML=Object.keys(C).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===theme}"><span class="dots">${C[k].slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</span>${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+  $('title').innerHTML=on.map((n,i)=>`<span style="color:${cs[i]}">${T[n].say}</span>`).join(' ');
+  $('rows').innerHTML=on.map((n,i)=>{const a=data[n],s=a.filter(Boolean).sort((x,y)=>x-y),q=[1,2,3].map(k=>s[s.length*k>>2]),r=[.28,.5,.75,1].map(k=>mix(cs[i],k));
+    const cells=a.map((v,d)=>`<rect data-d="${d}" x="${((d+off)/7|0)*20}" y="${(d+off)%7*20}" width="16.5" height="16.5" rx="4" fill="${v?r[q.filter(c=>v>=c).length]:'#1b1b1b'}"/>`).join('');
+    return `<div class="row" style="--c:${cs[i]}"><div><h4>${icon(n)}${n}</h4><b>${short(a.reduce((x,y)=>x+y,0)*T[n].unit)}</b> <span>${T[n].what}</span><p>Longest streak: ${run(a)} days</p></div><svg class="cal" data-n="${n}" viewBox="0 0 1057 137" role="img" aria-label="Sample calendar for ${n}">${cells}</svg></div>`}).join('');
+  $('line').textContent=text();
+}
+// Keep keyboard focus on the button that was pressed, since the buttons are redrawn
+const again=(box,k,v)=>[...$(box).children].find(x=>x.dataset[k]===v)?.focus();
+$('tools').onclick=e=>{const n=e.target.closest('button')?.dataset.n;if(!n)return;
+  if(on.includes(n)){if(on.length===2)return hint('A card needs at least 2 tools.');on=on.filter(x=>x!==n)}
+  else{if(on.length===5)return hint('A card fits 5 tools. Remove one first.');on.push(n)}
+  hint('');touched=true;draw();again('tools','n',n)};
+$('themes').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;theme=k;touched=true;draw();again('themes','k',k)};
+function hint(s){document.querySelector('.try legend').textContent=s||'Your tools, 2 to 5';return s}
+const tip=$('tip');
+function show(e){const r=e.target.closest?.('.cal rect');if(!r)return tip.style.opacity=0;
+  const n=r.closest('svg').dataset.n,d=+r.dataset.d,v=data[n][d]*T[n].unit;
+  tip.textContent=`${new Date(D0+d*864e5).toLocaleDateString('en',{day:'numeric',month:'short',timeZone:'UTC'})}: ${v?short(v)+' '+T[n].what:'nothing'}`;
+  tip.style.left=Math.max(80,Math.min(innerWidth-80,e.clientX))+'px';tip.style.top=e.clientY+'px';tip.style.opacity=1}
+$('rows').addEventListener('pointermove',show);$('rows').addEventListener('pointerdown',show);$('rows').addEventListener('pointerleave',()=>tip.style.opacity=0);addEventListener('scroll',()=>tip.style.opacity=0,{passive:true});
+draw();
+</script>
+</body>
+</html>

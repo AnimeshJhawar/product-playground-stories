@@ -1,0 +1,74 @@
+import React from "react";
+import Floaters from "./Floaters";
+import { CAPABILITIES } from "./flows";
+
+// The first screen: the motto, the person saying it, two of the roles his agents play, and
+// what those agents produce, along the bottom.
+
+const cards = [
+  { kind: "lead", name: "Lead agent", job: "Plans the work and hands it out" },
+  { kind: "checker", name: "Checker", job: "Sends weak work back" },
+] as const;
+
+export default function Hero({ photo }: { photo: string }) {
+  return (
+    <header id="top" className="v4-panel hero">
+      <Floaters count={6} />
+      <p className="hero-caps">
+        <span>Product manager at Gushwork</span>
+        <span>Bengaluru, India</span>
+      </p>
+      <h1 className="v4-headline hero-title" aria-label="I love building.">
+        <span aria-hidden="true">I love</span>
+        <span className="build" aria-hidden="true">
+          {"building.".split("").map((letter, index) => (
+            <span key={index} className="brick" style={{ "--i": index } as React.CSSProperties}>
+              {letter}
+            </span>
+          ))}
+        </span>
+      </h1>
+
+      <div className="hero-art">
+        <div className="hero-photo">
+          <img src={photo} alt="Animesh Jhawar speaking at a table" width={1125} height={1125} />
+        </div>
+        <ul className="hero-cards" aria-hidden="true">
+          {cards.map((card) => (
+            <li key={card.kind} className="agent-card" data-kind={card.kind}>
+              <span className="glyph" data-kind={card.kind} />
+              <strong className="agent-card-name v4-display">{card.name}</strong>
+              <span className="agent-card-foot">{card.job}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="hero-foot">
+        <p className="v4-lede">
+          I'm Animesh, a product manager who builds. At Gushwork I work on teams of AI agents that make ads, research keywords and follow up leads
+          for small businesses.
+        </p>
+        <p className="v4-links">
+          <a className="v4-link v4-link-solid" href="#agents">
+            See the agents
+          </a>
+          <a className="v4-link" href="#contact">
+            Say hello
+          </a>
+        </p>
+      </div>
+
+      <ul className="hero-does">
+        {CAPABILITIES.map((entry) => (
+          <li key={entry.id}>
+            <a href="#agents">
+              <span>{entry.name}</span>
+              <strong className="v4-display">{entry.promise}</strong>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </header>
+  );
+}
