@@ -72,6 +72,16 @@ export const builds: Build[] = [
     facts: ["Costs in one place", "Estimates labelled"],
   },
   {
+    id: "recap",
+    title: "Your year as one image, a square per day",
+    where: "My own",
+    year: "2026",
+    mine: true,
+    made: "A page that gives your coding agent one line to run. It counts the tools you use every day and draws your year as a single card.",
+    facts: ["Made on your computer", "2 to 5 tools", "Only counts are saved"],
+    links: [{ label: "Make yours", href: "/recap/" }],
+  },
+  {
     id: "meditally",
     title: "Meditally, the first pharmacy prototype",
     where: "My own, during a fellowship",

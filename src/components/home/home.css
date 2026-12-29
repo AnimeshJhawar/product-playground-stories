@@ -168,17 +168,19 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 1.5rem; padding-bottom: 3rem; overflow: hidden; }
 .hero-caps { display: flex; justify-content: space-between; gap: 1rem; margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
 .hero-title { font-size: clamp(3.3rem, 15.5vw, 12rem); line-height: 0.86; }
+.hero-what { margin-top: 0.7em; min-height: 1.65em; font-size: clamp(1rem, 3.2vw, 1.55rem); line-height: 1.1; letter-spacing: -0.03em; }
+.hero-what-chip { display: inline-block; padding: 0.24em 0.55em 0.3em; border-radius: 0.4em; background: var(--lime); color: var(--on-lime); rotate: -1.2deg; white-space: nowrap; }
 .wall-feature-title { scroll-margin-top: 6rem; }
 .hero-title > span { display: block; }
-.hero-art { position: relative; justify-self: center; width: min(74vw, 19rem); margin: 0.5rem 0 2.5rem; }
+.hero-art { position: relative; justify-self: center; width: min(60vw, 15rem); margin: 0.25rem 0 1.75rem; }
 .hero-photo { aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; rotate: 3deg; filter: grayscale(1) contrast(1.05); box-shadow: 0 0 0 1.5px var(--fg); }
 .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 58% 20%; }
 .hero-cards { list-style: none; margin: 0; padding: 0; }
 .hero-cards .agent-card { position: absolute; width: 9.25rem; min-height: 0; gap: 0.2rem; padding: 0.75rem 0.8rem; box-shadow: 0 0 0 1.5px var(--fg), 0 14px 30px rgba(0, 0, 0, 0.18); }
 .hero-cards .agent-card-name { font-size: 0.95rem; }
 .hero-cards .agent-card-foot { padding-top: 0.2rem; }
-.hero-cards li:nth-child(1) { bottom: -7%; left: -9%; rotate: -5deg; }
-.hero-cards li:nth-child(2) { top: 7%; right: -9%; rotate: 5deg; }
+.hero-cards li:nth-child(1) { bottom: -7%; left: -22%; rotate: -5deg; }
+.hero-cards li:nth-child(2) { top: 4%; right: -24%; rotate: 5deg; }
 .hero-foot { display: grid; gap: 1.25rem; }
 .hero-does { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1.5px solid var(--fg); }
 .v4 .hero-does a { display: grid; gap: 0.2rem; padding: 0.9rem 0; border-bottom: 1.5px solid var(--rule); text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
