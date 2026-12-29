@@ -168,8 +168,6 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-top: 1.5rem; padding-bottom: 3rem; overflow: hidden; }
 .hero-caps { display: flex; justify-content: space-between; gap: 1rem; margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
 .hero-title { font-size: clamp(3.3rem, 15.5vw, 12rem); line-height: 0.86; }
-.hero-what { margin-top: 0.22em; min-height: 2.5em; font-size: clamp(1.25rem, 5.6vw, 2.7rem); line-height: 1.1; letter-spacing: -0.03em; }
-.hero-what-chip { display: inline-block; padding: 0.22em 0.5em 0.28em; border-radius: 0.4em; background: var(--lime); color: var(--on-lime); rotate: -1.2deg; }
 .wall-feature-title { scroll-margin-top: 6rem; }
 .hero-title > span { display: block; }
 .hero-art { position: relative; justify-self: center; width: min(74vw, 19rem); margin: 0.5rem 0 2.5rem; }
@@ -194,7 +192,6 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); grid-template-rows: auto auto auto auto; column-gap: 3rem; row-gap: 1.75rem; padding-bottom: 2.5rem; }
   .hero-caps { grid-column: 1 / -1; }
   .hero-title { grid-column: 1; grid-row: 2; font-size: clamp(5.2rem, 9.8vw, 9.8rem); }
-  .hero-what { min-height: 1.7em; }
   .hero-art { grid-column: 2; grid-row: 2 / span 2; align-self: start; justify-self: center; width: min(100%, 22rem); margin: 0.5rem 0 1.5rem; }
   .hero-foot { grid-column: 1; grid-row: 3; align-self: start; max-width: 40rem; }
   .hero-does { grid-column: 1 / -1; grid-row: 4; margin-top: 0.5rem; }
@@ -493,8 +490,22 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .more-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
 .more-card { display: grid; gap: 0.35rem; align-content: start; min-height: 10rem; padding: 1.25rem; border-radius: var(--r); background: var(--card); }
 .more-card .logo-tile { margin-bottom: 0.75rem; }
-.more-shot { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 25%; border-radius: calc(var(--r) - 6px); margin-bottom: 0.75rem; filter: grayscale(1) contrast(1.05); transition: filter 0.4s ease; }
-.more-card:hover .more-shot { filter: none; }
+/* Outside-work cards: a picture or a drawn poster on each, leaning toward the pointer */
+.life-card { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.25s ease-out, box-shadow 0.3s ease; animation: life-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i) * 70ms); will-change: transform; }
+.life-card:hover { box-shadow: 0 22px 44px rgba(0, 0, 0, 0.22); z-index: 1; }
+@keyframes life-in { from { opacity: 0; translate: 0 26px; rotate: 1.5deg; } }
+.life-art { position: relative; display: block; aspect-ratio: 4 / 5; margin-bottom: 0.85rem; border-radius: calc(var(--r) - 6px); overflow: hidden; background: var(--lime); }
+.life-art[data-tone="ink"] { background: var(--fg); }
+.life-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.06); transition: filter 0.45s ease, scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.life-card:hover .life-art img, .life-card:focus-within .life-art img { filter: none; scale: 1.07; }
+.life-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.38), transparent 55%); }
+.life-card:hover .life-art::after { opacity: 1; }
+.more-card .life-poster { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 1rem; font-size: clamp(1.25rem, 2.1vw, 1.7rem); line-height: 1.02; letter-spacing: -0.03em; color: var(--on-lime); text-wrap: balance; overflow-wrap: anywhere; transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.more-card .life-art[data-tone="ink"] .life-poster { color: var(--bg); }
+.life-poster i { font-style: normal; font-size: 2.6rem; line-height: 1; }
+.life-card:hover .life-poster { scale: 1.04; }
+@media (hover: none) { .life-art img { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .life-card { animation: none; transform: none; transition: none; } .life-art img, .life-poster { transition: none; } }
 .more-card .more-credit { margin-top: 0.4rem; font-size: 0.72rem; color: var(--muted); }
 .more-card strong { font-size: 1.1rem; line-height: 1.15; }
 .more-card span { color: var(--muted); font-size: 0.95rem; }

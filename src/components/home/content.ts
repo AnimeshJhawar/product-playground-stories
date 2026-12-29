@@ -384,9 +384,9 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
     content: {
       title: "Stories That Inspire",
       items: [
-        { name: "KGF 2", why: "How cinema can present a new, larger-than-life immersive world, where every detail is well thought out and creative." },
+        { name: "KGF 2", image: "/life/yash.jpg", alt: "Yash, the lead actor, at a KGF Chapter 2 promotion in Chennai", credit: "Photo: Silverscreen Media Inc., CC BY-SA 3.0, Wikimedia Commons", why: "How cinema can present a new, larger-than-life immersive world, where every detail is well thought out and creative." },
         { name: "Money Heist", image: "/life/morte.jpg", alt: "Álvaro Morte, who plays the Professor", credit: "Photo: Pedro J Pacheco, CC BY-SA 4.0, Wikimedia Commons", why: "A masterclass in narrative power – how the director tricks the audience, shifts sympathies, and redefines heroes through screenplay." },
-        { name: "The Social Network", why: "Product strategy lessons from Zuck’s journey and execution under pressure." },
+        { name: "The Social Network", image: "/life/zuck.jpg", alt: "Mark Zuckerberg, whose story the film tells", credit: "Photo: The White House, public domain", why: "Product strategy lessons from Zuck’s journey and execution under pressure." },
         { name: "Steve Jobs", image: "/life/jobs.jpg", alt: "Steve Jobs holding a phone on stage", credit: "Photo: Matthew Yohe, CC BY-SA 3.0, Wikimedia Commons", why: "Vision meets execution storytelling – shaping ideas into revolutionary products." }
       ]
     }
@@ -396,7 +396,7 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
     content: {
       title: "Currently Reading Stack",
       items: [
-        { name: "Bhagavad Gita", why: "Timeless lessons on duty, clarity of thought, and decision-making under dilemmas." },
+        { name: "Bhagavad Gita", image: "/life/gita.jpg", alt: "A 19th century illustrated Sanskrit page of the Bhagavad Gita, with Krishna and Arjuna on a chariot", credit: "19th century manuscript, public domain", why: "Timeless lessons on duty, clarity of thought, and decision-making under dilemmas." },
         { name: "Atomic Habits", image: "/life/clear.jpg", alt: "James Clear, the author, speaking", credit: "Photo: James Clear, CC BY-SA 4.0, Wikimedia Commons", why: "Building systems for continuous improvement through small, compounding actions." },
         { name: "The Power of Your Subconscious Mind", why: "Harnessing inner thought processes to build confidence and focus." },
         { name: "Hooked", why: "Building habit-forming products by understanding human psychology." }
@@ -410,7 +410,7 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
       items: [
         { name: "Football", image: "/life/football.jpg", alt: "Two football teams lined up before a match", credit: "Photo: Krish Dulal, CC BY-SA 3.0, Wikimedia Commons", why: "Teamwork, strategy, and adapting quickly in dynamic situations." },
         { name: "Gym", image: "/life/gym.jpg", alt: "A lifter on a bench press, seen from above", credit: "Photo: US Marine Corps, public domain", why: "Discipline, consistency, and incremental growth mindset." },
-        { name: "Table Tennis", why: "Quick decision-making under pressure and reflex training." },
+        { name: "Table Tennis", image: "/life/tt.jpg", alt: "Two players in a table tennis match", credit: "Photo: Pierre-Yves Beaudouin, CC BY-SA 3.0, Wikimedia Commons", why: "Quick decision-making under pressure and reflex training." },
         { name: "Random Insta Ad Games", why: "Exploring quick design psychology – downloading, playing, then deleting reveals user retention challenges." }
       ]
     }

@@ -53,7 +53,7 @@ export default function Home() {
       <ReadingLine />
       <SiteNav theme={theme} onFlip={flip} />
       <Hero photo="/me.jpg" />
-      <Ticker words={["Image ads", "Video ads", "Keyword research", "Sales calls", "Emails", "Voicemail", "A pharmacy counter"]} />
+      <Ticker words={["Image ads", "Video ads", "Keyword research", "Sales calls", "Emails", "Voicemail"]} />
       <main id="agents" className="v4-panel v4-dark v4-agents">
         <Floaters count={7} />
         <AgentFlow />

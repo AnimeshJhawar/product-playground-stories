@@ -93,8 +93,13 @@ function tilt(event: React.PointerEvent<HTMLElement>) {
   if (event.pointerType !== "mouse") return;
   const card = event.currentTarget;
   const box = card.getBoundingClientRect();
-  card.style.setProperty("--ry", `${((event.clientX - box.left) / box.width - 0.5) * 7}deg`);
-  card.style.setProperty("--rx", `${(0.5 - (event.clientY - box.top) / box.height) * 7}deg`);
+  const x = (event.clientX - box.left) / box.width;
+  const y = (event.clientY - box.top) / box.height;
+  card.style.setProperty("--ry", `${(x - 0.5) * 7}deg`);
+  card.style.setProperty("--rx", `${(0.5 - y) * 7}deg`);
+  // where the pointer is, for a card that draws a glint under it
+  card.style.setProperty("--mx", `${x * 100}%`);
+  card.style.setProperty("--my", `${y * 100}%`);
 }
 function settle(event: React.PointerEvent<HTMLElement>) {
   event.currentTarget.style.setProperty("--ry", "0deg");
@@ -334,15 +339,18 @@ function Life() {
         ))}
       </div>
       <ul className="more-cards" key={topic.title}>
-        {topic.content.items.map((item) => (
-          <li key={item.name} className="more-card">
-            {item.image ? (
-              <img className="more-shot" src={item.image} alt={item.alt} loading="lazy" />
-            ) : (
-              <span className="icon-tile emoji-tile" aria-hidden="true">
-                {topicEmoji(topic.title)}
-              </span>
-            )}
+        {topic.content.items.map((item, index) => (
+          <li key={item.name} className="more-card life-card" style={{ "--i": index } as React.CSSProperties} onPointerMove={tilt} onPointerLeave={settle}>
+            <span className="life-art" data-tone={index % 2 ? "ink" : "lime"}>
+              {item.image ? (
+                <img src={item.image} alt={item.alt} loading="lazy" />
+              ) : (
+                <span className="life-poster v4-display" aria-hidden="true">
+                  <i>{topicEmoji(topic.title)}</i>
+                  {item.name}
+                </span>
+              )}
+            </span>
             <strong className="v4-display">{item.name}</strong>
             <span>{item.why}</span>
             {item.credit && <small className="more-credit">{item.credit}</small>}
