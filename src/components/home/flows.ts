@@ -19,6 +19,7 @@ export type Capability = {
   id: string;
   name: string;
   promise: string; // what comes back, in one line
+  short: string; // who it is for, said once on the first screen so the promise is not repeated
   features: string[];
   steps: Step[];
   done: string;
@@ -38,6 +39,7 @@ export const CAPABILITIES: Capability[] = [
     id: "images",
     name: "Image ads",
     promise: "Finished image ads for any client.",
+    short: "For a business with no design team.",
     features: ["Reads up on the business first", "Writes the words and draws the pictures", "A person approves before anything runs"],
     steps: [
       brief,
@@ -51,6 +53,7 @@ export const CAPABILITIES: Capability[] = [
     id: "video",
     name: "Video ads",
     promise: "Video ads with nothing filmed.",
+    short: "Made from photos the business already has.",
     features: ["Works from what the business can show and prove", "Script, voice and cut", "A person watches the final cut"],
     steps: [
       brief,
@@ -64,6 +67,7 @@ export const CAPABILITIES: Capability[] = [
     id: "research",
     name: "Keyword research",
     promise: "A deep keyword database for any business.",
+    short: "What its buyers type when they search.",
     features: ["Covers every product and service", "Many agents researching at once", "Ready to plan pages from"],
     steps: [
       brief,
@@ -77,6 +81,7 @@ export const CAPABILITIES: Capability[] = [
     id: "sales",
     name: "Sales rep",
     promise: "Calls, emails and voicemail for every lead.",
+    short: "Follows up before a lead goes cold.",
     features: ["Looks up the calling hours allowed for each place and day", "Buys new phone numbers by itself", "Writes its own scripts", "Hands interested leads to a person"],
     steps: [
       { title: "Write the scripts", label: "Set up", stage: solo("Writer"), does: "An agent writes the call script and the emails for this client." },

@@ -53,7 +53,7 @@ export const builds: Build[] = [
   },
   {
     id: "video",
-    title: "Video ads with nothing filmed",
+    title: "A video ad built from a business's own photos",
     where: "Gushwork",
     year: "2026",
     mine: false,
@@ -62,14 +62,23 @@ export const builds: Build[] = [
     facts: ["Working prototype", "Checked before a person sees it", "Real product, never invented"],
   },
   {
-    id: "cost",
-    title: "A cost tracker that admits what it does not know",
+    id: "seo-images",
+    title: "Prompts that draw the pictures on search pages",
     where: "Gushwork",
     year: "2026",
     mine: false,
-    made: "I worked on the dashboard that shows what our AI work costs.",
-    story: "No agents here, just careful plumbing, so nobody has to guess what the AI work costs.",
-    facts: ["Costs in one place", "Estimates labelled"],
+    made: "Where I started. I wrote the prompts that generate the images for the pages built to bring a client search traffic.",
+    facts: ["Not an agent, just prompts", "Images for search pages"],
+  },
+  {
+    id: "cost",
+    title: "A cost tracker that counts every token",
+    where: "Gushwork",
+    year: "2026",
+    mine: false,
+    made: "I worked on the tool that works out what our AI work costs: the tokens each run used, how many of them were cached, and the live price of each model.",
+    story: "No agents here, just careful plumbing, so nobody has to guess what the AI work costs. Where a number is an estimate, it says so.",
+    facts: ["Tokens and cached tokens", "Live model prices", "Estimates labelled"],
   },
   {
     id: "recap",
@@ -142,7 +151,7 @@ export const builds: Build[] = [
 export const roles = [
   {
     title: "Product Manager @ Gushwork",
-    summary: "Building AI agents that do real marketing and sales work for small businesses.",
+    summary: "Ads, a sales rep and keyword research done by AI agents, and the tools that measure what they cost.",
     period: "Apr 2026 – Now",
     status: "Full Time",
     location: "Bengaluru, India",

@@ -90,7 +90,7 @@ export default function Hero({ photo }: { photo: string }) {
           <li key={entry.id}>
             <a href="#agents" onClick={(event) => goTo(event, "agents")}>
               <span>{entry.name}</span>
-              <strong className="v4-display">{entry.promise}</strong>
+              <strong className="v4-display">{entry.short}</strong>
             </a>
           </li>
         ))}
