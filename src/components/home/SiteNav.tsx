@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { goTo } from "./go";
 
 // One set of links, shown two ways by the stylesheet: a tall bar across the top on wide screens
 // that tightens into a floating pill once the page scrolls, and a dock under the thumb on phones. The link for the section on screen is marked.
@@ -42,17 +43,9 @@ export default function SiteNav({ theme, onFlip }: { theme: "light" | "dark"; on
     return () => observer.disconnect();
   }, []);
 
-  const go = (event: React.MouseEvent, id: string) => {
-    const element = document.getElementById(id);
-    if (!element) return;
-    event.preventDefault();
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    element.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-  };
-
   return (
     <nav className="v4-nav" data-scrolled={scrolled} aria-label="Sections">
-      <a className="v4-nav-name v4-display" href="#top" onClick={(event) => go(event, "top")}>
+      <a className="v4-nav-name v4-display" href="#top" onClick={(event) => goTo(event, "top")}>
         Animesh Jhawar
       </a>
       <span className="v4-nav-links">
@@ -61,7 +54,7 @@ export default function SiteNav({ theme, onFlip }: { theme: "light" | "dark"; on
             key={link.id}
             href={`#${link.id}`}
             aria-current={current === link.id ? "true" : undefined}
-            onClick={(event) => go(event, link.id)}
+            onClick={(event) => goTo(event, link.id)}
           >
             {link.label}
           </a>

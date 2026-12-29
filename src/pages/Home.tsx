@@ -4,6 +4,7 @@ import AgentFlow from "@/components/home/AgentFlow";
 import Floaters, { Ticker } from "@/components/home/Floaters";
 import Hero from "@/components/home/Hero";
 import SiteNav from "@/components/home/SiteNav";
+import { springEnds } from "@/components/home/go";
 import { About, Builds, Contact, More, ReadingLine } from "@/components/home/sections";
 import "@/components/home/home.css";
 
@@ -21,6 +22,7 @@ export default function Home() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme; // colours the page behind the scroll bounce
   }, [theme]);
+  useEffect(() => springEnds(document.getElementById("top"), document.getElementById("contact")), []);
   // The new theme opens in a circle from the switch, where the browser can do that.
   const flip = (from: HTMLElement) => {
     const next = theme === "light" ? "dark" : "light";

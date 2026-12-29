@@ -523,7 +523,15 @@ export function Contact() {
           ))}
         </ul>
       </div>
-      <p className="v4-small">© 2026 Animesh Jhawar, Bengaluru</p>
+      <p className="site-name v4-display" aria-label="Animesh Jhawar">
+        <motion.span aria-hidden="true" initial={{ y: "105%" }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }}>
+          Animesh Jhawar
+        </motion.span>
+      </p>
+      <p className="v4-small site-end">
+        <span>My own corner of the internet.</span>
+        <span>© 2026, Bengaluru</span>
+      </p>
     </section>
   );
 }
