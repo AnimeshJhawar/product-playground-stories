@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 
-// One set of links, shown two ways by the stylesheet: a bar across the top on wide screens,
-// and a floating dock under the thumb on phones. The link for the section on screen is marked.
+// One set of links, shown two ways by the stylesheet: a tall bar across the top on wide screens
+// that tightens into a floating pill once the page scrolls, and a dock under the thumb on phones. The link for the section on screen is marked.
 
 const LINKS = [
   { id: "top", label: "Hello" },
@@ -16,6 +16,14 @@ const OWNER: Record<string, string> = { cast: "agents", more: "about" };
 
 export default function SiteNav({ theme, onFlip }: { theme: "light" | "dark"; onFlip: (from: HTMLElement) => void }) {
   const [current, setCurrent] = useState("top");
+  const [scrolled, setScrolled] = useState(false); // past the top: the bar tightens into a floating pill
+
+  useEffect(() => {
+    const read = () => setScrolled(window.scrollY > 40);
+    read();
+    window.addEventListener("scroll", read, { passive: true });
+    return () => window.removeEventListener("scroll", read);
+  }, []);
 
   useEffect(() => {
     const ids = [...LINKS.map((link) => link.id), ...Object.keys(OWNER)];
@@ -43,7 +51,7 @@ export default function SiteNav({ theme, onFlip }: { theme: "light" | "dark"; on
   };
 
   return (
-    <nav className="v4-nav" aria-label="Sections">
+    <nav className="v4-nav" data-scrolled={scrolled} aria-label="Sections">
       <a className="v4-nav-name v4-display" href="#top" onClick={(event) => go(event, "top")}>
         Animesh Jhawar
       </a>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import FlowGraph from "./FlowGraph";
 import { useWide } from "./useWide";
 import { CAPABILITIES, type Kind, type Step } from "./flows";
@@ -38,7 +38,9 @@ function shiftOf(step: Step, half: boolean): { busy: string[]; holder: string; l
 
 export default function AgentFlow() {
   const calm = !!useReducedMotion();
-  const wide = useWide(700);
+  const roomy = useWide(1240);
+  const medium = useWide(700);
+  const scale = roomy ? "large" : medium ? "mid" : "small";
   const [index, setIndex] = useState(0);
   const [tick, setTick] = useState(0); // half-steps scrolled through; one past the last means finished
   const run = useRef<HTMLDivElement>(null);
@@ -85,7 +87,7 @@ export default function AgentFlow() {
     const card = row.querySelector<HTMLElement>('[data-holder="true"]');
     const left = card ? card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2 : finished ? row.scrollWidth : 0;
     row.scrollTo({ left, behavior: calm ? "auto" : "smooth" });
-  }, [tick, finished, index, calm, wide]);
+  }, [tick, finished, index, calm, scale]);
 
   // Scroll the page to the start or the end of the run.
   const go = (where: "start" | "end") => {
@@ -109,31 +111,58 @@ export default function AgentFlow() {
         <p className="v4-lede">Each of these is a team of AI agents I have worked on at Gushwork. Hand one a client and it comes back with finished work.</p>
       </div>
 
-      <div className="v4-tabs" role="tablist" aria-label="What the agents do">
+      <ul className="caps">
         {CAPABILITIES.map((entry, at) => (
-          <button key={entry.id} type="button" role="tab" aria-selected={at === index} className="v4-tab" onClick={() => pick(at)}>
-            {entry.name}
-          </button>
+          <motion.li
+            key={entry.id}
+            className="cap"
+            data-tone={at === CAPABILITIES.length - 1 ? "lime" : undefined}
+            initial={calm ? false : { opacity: 0, y: 48, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+            transition={{ duration: 0.65, ease: [0.2, 0.7, 0.2, 1] }}
+          >
+            <div className="cap-say">
+              <p className="cap-give v4-display">{entry.give}</p>
+              <h3 className="cap-get v4-display">{entry.get}</h3>
+            </div>
+            <div className="cap-side">
+              <ul className="cap-features">
+                {entry.features.map((feature, row) => (
+                  <motion.li
+                    key={feature}
+                    initial={calm ? false : { opacity: 0, x: 28 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+                    transition={{ duration: 0.45, delay: 0.25 + row * 0.1 }}
+                  >
+                    {feature}
+                  </motion.li>
+                ))}
+              </ul>
+              <button type="button" className="cap-how" onClick={() => pick(at, true)}>
+                See how it works
+              </button>
+            </div>
+          </motion.li>
         ))}
-      </div>
+      </ul>
 
-      <div className="cap" key={product.id}>
-        <div className="cap-say">
-          <p className="cap-give v4-display">{product.give}</p>
-          <h3 className="cap-get v4-display">{product.get}</h3>
-        </div>
-        <ul className="cap-features">
-          {product.features.map((feature) => (
-            <li key={feature}>{feature}</li>
+      <div className="run-head">
+        <h3 className="run-title v4-display">How a team of agents works, roughly.</h3>
+        <p className="run-note">A simplified picture, not the real pipeline. Scroll to run it.</p>
+        <div className="v4-tabs" role="tablist" aria-label="Which team to run">
+          {CAPABILITIES.map((entry, at) => (
+            <button key={entry.id} type="button" role="tab" aria-selected={at === index} className="v4-tab" onClick={() => pick(at)}>
+              {entry.name}
+            </button>
           ))}
-        </ul>
+        </div>
       </div>
-
-      <p className="run-note">How it works, roughly. This is a simplified picture, not the real pipeline. Scroll to run it.</p>
       <div className="run" ref={run} style={{ "--ticks": count * 2 + 1 } as React.CSSProperties}>
         <div className="run-pin">
           <div className="floor">
-            <FlowGraph key={product.id} id={product.id} steps={product.steps} at={at} half={half} finished={finished} calm={calm} compact={!wide} track={track} />
+            <FlowGraph key={product.id} id={product.id} steps={product.steps} at={at} half={half} finished={finished} calm={calm} scale={scale} track={track} />
             <div className="floor-now">
               <p className="floor-step">
                 <strong>{product.name}</strong>

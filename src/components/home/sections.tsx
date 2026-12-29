@@ -336,11 +336,16 @@ function Life() {
       <ul className="more-cards" key={topic.title}>
         {topic.content.items.map((item) => (
           <li key={item.name} className="more-card">
-            <span className="icon-tile emoji-tile" aria-hidden="true">
-              {topicEmoji(topic.title)}
-            </span>
+            {item.image ? (
+              <img className="more-shot" src={item.image} alt={item.alt} loading="lazy" />
+            ) : (
+              <span className="icon-tile emoji-tile" aria-hidden="true">
+                {topicEmoji(topic.title)}
+              </span>
+            )}
             <strong className="v4-display">{item.name}</strong>
             <span>{item.why}</span>
+            {item.credit && <small className="more-credit">{item.credit}</small>}
           </li>
         ))}
       </ul>
@@ -409,8 +414,8 @@ export function More() {
   const [open, setOpen] = useState(0);
   return (
     <section id="more" className="v4-panel v4-wide more">
-      <h2 className="v4-h2">The longer version</h2>
-      <div className="v4-tabs more-tabs" role="tablist" aria-label="The longer version">
+      <h2 className="v4-h2">The rest of me.</h2>
+      <div className="v4-tabs more-tabs" role="tablist" aria-label="The rest of me">
         {chapters.map((chapter, index) => (
           <button key={chapter.title} type="button" role="tab" aria-selected={index === open} className="v4-tab" onClick={() => setOpen(index)}>
             {chapter.title}

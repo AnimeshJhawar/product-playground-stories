@@ -1,8 +1,10 @@
 import React from "react";
+import Floaters from "./Floaters";
 import { CAPABILITIES } from "./flows";
 
 // The first screen: the motto at full size, the person saying it, three kinds of agent
-// leaning on the photo, and what his agents do, as four promises along the bottom.
+// leaning on the photo, and what his agents do, as four promises along the bottom. The word
+// "building." drops into place letter by letter, and keeps moving a little.
 
 const cards = [
   { kind: "lead", name: "Lead agent", job: "Plans the work and hands it out" },
@@ -13,13 +15,20 @@ const cards = [
 export default function Hero({ photo }: { photo: string }) {
   return (
     <header id="top" className="v4-panel hero">
+      <Floaters count={14} />
       <p className="hero-caps">
         <span>Product manager at Gushwork</span>
         <span>Bengaluru, India</span>
       </p>
       <h1 className="v4-headline hero-title">
         <span>I love</span>
-        <span>building.</span>
+        <span className="build" aria-label="building.">
+          {"building.".split("").map((letter, index) => (
+            <span key={index} className="brick" aria-hidden="true" style={{ "--i": index } as React.CSSProperties}>
+              {letter}
+            </span>
+          ))}
+        </span>
       </h1>
 
       <div className="hero-art">

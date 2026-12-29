@@ -8,9 +8,13 @@ import { KIND_LABEL, type Kind, type Step } from "./flows";
 // stop the run has a dashed way out. Lines the work is moving along are dashed and moving.
 
 // Sizes for a wide screen and for a phone. COL is one step.
-const BIG = { COL: 190, W: 152, H: 56, SUB_H: 48, INDENT: 26 };
-const SMALL = { COL: 150, W: 128, H: 52, SUB_H: 44, INDENT: 18 };
-type Size = typeof BIG;
+const SIZES = {
+  large: { COL: 290, W: 228, H: 78, SUB_H: 64, INDENT: 36 },
+  mid: { COL: 190, W: 152, H: 56, SUB_H: 48, INDENT: 26 },
+  small: { COL: 150, W: 128, H: 52, SUB_H: 44, INDENT: 18 },
+};
+export type GraphSize = keyof typeof SIZES;
+type Size = (typeof SIZES)[GraphSize];
 const PAD = 22;
 const TOP = 44; // room for the step's caption
 const DROP = 30; // from the main line down to whoever hangs below
@@ -102,10 +106,10 @@ function edgeState(edge: Edge, at: number, half: boolean, finished: boolean): St
 
 const KEY: Kind[] = ["lead", "agent", "checker", "code", "person"];
 
-type Props = { id: string; steps: Step[]; at: number; half: boolean; finished: boolean; calm: boolean; compact: boolean; track: React.RefObject<HTMLDivElement> };
+type Props = { id: string; steps: Step[]; at: number; half: boolean; finished: boolean; calm: boolean; scale: GraphSize; track: React.RefObject<HTMLDivElement> };
 
-export default function FlowGraph({ id, steps, at, half, finished, calm, compact, track }: Props) {
-  const size = compact ? SMALL : BIG;
+export default function FlowGraph({ id, steps, at, half, finished, calm, scale, track }: Props) {
+  const size = SIZES[scale];
   const uid = useId().replace(/:/g, "");
   const { nodes, edges, stops, width, height } = useMemo(() => layout(steps, size), [steps, size]);
   const holder = finished ? null : holderOf(steps[at], at, half);
@@ -125,7 +129,7 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, compact
         </li>
       </ul>
       <LayoutGroup id={id}>
-        <motion.div className="graph" ref={track} layoutScroll tabIndex={0} role="group" aria-label="The run, drawn as a graph. Scroll sideways to see all of it.">
+        <motion.div className="graph" data-size={scale} ref={track} layoutScroll tabIndex={0} role="group" aria-label="The run, drawn as a graph. Scroll sideways to see all of it.">
           <div className="graph-canvas" style={{ width, height }}>
             <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
               <defs>

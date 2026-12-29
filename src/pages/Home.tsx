@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import AgentFlow from "@/components/home/AgentFlow";
+import Floaters, { Ticker } from "@/components/home/Floaters";
 import Hero from "@/components/home/Hero";
 import SiteNav from "@/components/home/SiteNav";
 import { About, Builds, Contact, More, ReadingLine } from "@/components/home/sections";
@@ -52,7 +53,9 @@ export default function Home() {
       <ReadingLine />
       <SiteNav theme={theme} onFlip={flip} />
       <Hero photo="/me.jpg" />
+      <Ticker words={["Image ads", "Video ads", "Keyword research", "Sales calls", "Emails", "Voicemail", "A pharmacy counter"]} />
       <main id="agents" className="v4-panel v4-dark v4-agents">
+        <Floaters count={16} />
         <AgentFlow />
       </main>
       <Builds />
