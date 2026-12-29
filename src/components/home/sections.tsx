@@ -111,14 +111,14 @@ export function Builds() {
   const calm = useReducedMotion();
   const [open, setOpen] = useState<string | null>(null);
   const [all, setAll] = useState(false);
-  const shown = all ? builds : builds.slice(0, 6);
+  const shown = all ? builds : builds.slice(0, 8);
 
   return (
     <section id="built" className="v4-panel v4-dark v4-wide wall-panel">
       <Reveal className="wall-head">
         <h2 className="v4-h2">Everything I have built.</h2>
         <p className="v4-lede">
-          Work and my own projects on one wall. The pale ones are mine alone.
+          Work and my own projects on one wall. The green ones are mine alone.
         </p>
       </Reveal>
 
@@ -202,7 +202,9 @@ const MARKS: [string, string][] = [
 // A logo where there is one, and an icon in the same tile where there is not.
 function Logo({ of, or: Fallback }: { of: string; or?: LucideIcon }) {
   const mark = MARKS.find(([word]) => of.toLowerCase().includes(word.toLowerCase()));
-  if (mark) return <img className="logo-tile" src={mark[1]} alt="" loading="lazy" />;
+  // Loaded up front, not lazily: a logo's width is only known once it arrives, and a late one
+  // narrows the text beside it, which makes the page grow under someone scrolling past.
+  if (mark) return <img className="logo-tile" src={mark[1]} alt="" />;
   return Fallback ? (
     <span className="icon-tile" aria-hidden="true">
       <Fallback size={22} strokeWidth={1.75} />
@@ -284,8 +286,9 @@ export function About() {
         </Reveal>
         <Reveal className="about-words">
           <p className="v4-lede">
-            My title says product manager, but I am happiest with a prototype open. I build AI agents at
-            Gushwork in Bengaluru. Before that came Tata 1mg, and electrical engineering at IIT Delhi.
+            My title says product manager, but I am happiest with a prototype open. I talk to customers, write
+            the spec, build the first version myself with coding agents, then ship it alongside engineers.
+            Before Gushwork came Tata 1mg, and electrical engineering at IIT Delhi.
           </p>
           <details className="fold">
             <summary>How I build</summary>
@@ -523,11 +526,12 @@ export function Contact() {
           ))}
         </ul>
       </div>
-      <p className="site-name v4-display" aria-label="Animesh Jhawar">
-        <motion.span aria-hidden="true" initial={{ y: "105%" }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }}>
+      {/* The line that clips the name is what gets watched: the name itself starts fully hidden, so it could never count as on screen. */}
+      <motion.p className="site-name v4-display" aria-label="Animesh Jhawar" initial="below" whileInView="up" viewport={{ once: true }}>
+        <motion.span aria-hidden="true" variants={{ below: { y: "105%" }, up: { y: 0 } }} transition={{ duration: 0.9, ease: EASE }}>
           Animesh Jhawar
         </motion.span>
-      </p>
+      </motion.p>
       <p className="v4-small site-end">
         <span>My own corner of the internet.</span>
         <span>© 2026, Bengaluru</span>

@@ -109,7 +109,7 @@ export default function AgentFlow() {
     <>
       <div className="agents-head">
         <h2 className="v4-h2">What I build at work.</h2>
-        <p className="v4-lede">Four teams of AI agents at Gushwork. Give one a client and it comes back with finished work, checked before a person sees it.</p>
+        <p className="v4-lede">Gushwork helps industrial small businesses get found and win customers. These are four teams of AI agents I work on there. Name a client, and a team comes back with finished work that another agent has already checked.</p>
       </div>
 
       <ul className="caps">
