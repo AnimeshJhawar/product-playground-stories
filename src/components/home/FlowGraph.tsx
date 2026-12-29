@@ -1,0 +1,195 @@
+import React, { useId, useMemo } from "react";
+import { LayoutGroup, motion } from "framer-motion";
+import { KIND_LABEL, type Kind, type Step } from "./flows";
+
+// One run drawn as a node graph. The steps sit on a main line, left to right, joined by
+// arrows. Whoever works under a step hangs below it: the agents a lead hands work to, on
+// branches, or a checker in a loop with the agent it checks. A step where a person can
+// stop the run has a dashed way out. Lines the work is moving along are dashed and moving.
+
+// Sizes for a wide screen and for a phone. COL is one step.
+const BIG = { COL: 190, W: 152, H: 56, SUB_H: 48, INDENT: 26 };
+const SMALL = { COL: 150, W: 128, H: 52, SUB_H: 44, INDENT: 18 };
+type Size = typeof BIG;
+const PAD = 22;
+const TOP = 44; // room for the step's caption
+const DROP = 30; // from the main line down to whoever hangs below
+const GAP = 12;
+
+type Node = { id: string; step: number; name: string; kind: Kind; x: number; y: number; w: number; h: number; main: boolean; stack?: boolean };
+// when: 0 in the first half of the step, 1 in the second, 2 through both (down, then back up)
+type Edge = { id: string; d: string; step: number; when: 0 | 1 | 2; arrow?: boolean; back?: boolean };
+type Stop = { id: string; x: number; y: number };
+
+function layout(steps: Step[], size: Size) {
+  const { COL, W, H, SUB_H, INDENT } = size;
+  const nodes: Node[] = [];
+  const edges: Edge[] = [];
+  const stops: Stop[] = [];
+  let deepest = 0;
+  const below = (row: number) => TOP + H + DROP + row * (SUB_H + GAP);
+
+  steps.forEach((step, index) => {
+    const x = PAD + index * COL;
+    const { stage } = step;
+    const main = (name: string, kind: Kind) => nodes.push({ id: `m${index}`, step: index, name, kind, x, y: TOP, w: W, h: H, main: true });
+    if (index > 0) edges.push({ id: `in${index}`, d: `M${x - (COL - W) + 2} ${TOP + H / 2} H${x - 9}`, step: index, when: 0, arrow: true });
+
+    if (stage.kind === "fan") {
+      main(stage.lead, stage.checks ? "checker" : "lead");
+      const named = stage.workers.filter(Boolean);
+      const crew = named.length ? named.map((name) => ({ name, stack: false })) : [{ name: stage.group ?? "Several agents", stack: true }];
+      crew.forEach((member, row) => {
+        const y = below(row);
+        const mid = y + SUB_H / 2;
+        nodes.push({ id: `m${index}w${row}`, step: index, name: member.name, kind: "agent", x: x + INDENT, y, w: W - INDENT, h: SUB_H, main: false, stack: member.stack });
+        edges.push({ id: `b${index}-${row}`, d: `M${x + 11} ${TOP + H} V${mid - 9} Q${x + 11} ${mid} ${x + 20} ${mid} H${x + INDENT}`, step: index, when: 2 });
+      });
+      deepest = Math.max(deepest, crew.length);
+    } else if (stage.kind === "pair") {
+      main(stage.a, "agent");
+      const y = below(0);
+      nodes.push({ id: `m${index}w0`, step: index, name: stage.b, kind: "checker", x, y, w: W, h: SUB_H, main: false });
+      edges.push({ id: `d${index}`, d: `M${x + W * 0.34} ${TOP + H} V${y - 9}`, step: index, when: 1, arrow: true });
+      edges.push({ id: `u${index}`, d: `M${x + W * 0.66} ${y} V${TOP + H + 9}`, step: index, when: 1, arrow: true, back: true });
+      deepest = Math.max(deepest, 1);
+    } else {
+      main(stage.name, stage.kind === "gate" ? "person" : stage.kind === "code" ? "code" : "agent");
+      if (step.choices?.some((choice) => choice.ends)) {
+        const y = below(0);
+        edges.push({ id: `x${index}`, d: `M${x + W / 2} ${TOP + H} V${y - 2}`, step: -1, when: 0, back: true });
+        stops.push({ id: `x${index}`, x: x + W / 2, y });
+        deepest = Math.max(deepest, 1);
+      }
+    }
+  });
+
+  const width = PAD * 2 + (steps.length - 1) * COL + W;
+  const height = TOP + H + (deepest ? DROP + deepest * (SUB_H + GAP) - GAP : 0) + PAD;
+  return { nodes, edges, stops, width, height };
+}
+
+type State = "idle" | "busy" | "done";
+
+function nodeState(node: Node, step: Step, at: number, half: boolean, finished: boolean): State {
+  if (finished || node.step < at) return "done";
+  if (node.step > at) return "idle";
+  const { stage } = step;
+  if (stage.kind === "fan") {
+    if (node.main) return stage.checks && !half ? "idle" : "busy";
+    return half ? "done" : "busy";
+  }
+  if (stage.kind === "pair") return node.main ? (half ? "done" : "busy") : half ? "busy" : "idle";
+  return "busy";
+}
+
+// Who holds the work right now: the card the token sits on.
+function holderOf(step: Step, at: number, half: boolean) {
+  const { stage } = step;
+  if (stage.kind === "pair") return half ? `m${at}w0` : `m${at}`;
+  if (stage.kind === "fan" && stage.checks && !half) return `m${at}w0`;
+  return `m${at}`;
+}
+
+function edgeState(edge: Edge, at: number, half: boolean, finished: boolean): State {
+  if (edge.step < 0) return "idle";
+  if (finished || edge.step < at) return "done";
+  if (edge.step > at) return "idle";
+  if (edge.when === 2) return "busy";
+  if (edge.when === 0) return half ? "done" : "busy";
+  return half ? "busy" : "idle";
+}
+
+const KEY: Kind[] = ["lead", "agent", "checker", "code", "person"];
+
+type Props = { id: string; steps: Step[]; at: number; half: boolean; finished: boolean; calm: boolean; compact: boolean; track: React.RefObject<HTMLDivElement> };
+
+export default function FlowGraph({ id, steps, at, half, finished, calm, compact, track }: Props) {
+  const size = compact ? SMALL : BIG;
+  const uid = useId().replace(/:/g, "");
+  const { nodes, edges, stops, width, height } = useMemo(() => layout(steps, size), [steps, size]);
+  const holder = finished ? null : holderOf(steps[at], at, half);
+
+  return (
+    <div className="graph-wrap">
+      <ul className="graph-key">
+        {KEY.map((kind) => (
+          <li key={kind}>
+            <span className="glyph" data-kind={kind} aria-hidden="true" />
+            {KIND_LABEL[kind]}
+          </li>
+        ))}
+        <li>
+          <span className="graph-key-line" aria-hidden="true" />
+          Work moving
+        </li>
+      </ul>
+      <LayoutGroup id={id}>
+        <motion.div className="graph" ref={track} layoutScroll tabIndex={0} role="group" aria-label="The run, drawn as a graph. Scroll sideways to see all of it.">
+          <div className="graph-canvas" style={{ width, height }}>
+            <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+              <defs>
+                {(["idle", "busy", "done"] as const).map((state) => (
+                  <marker key={state} id={`${uid}-${state}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                    <path d="M0 0 L10 5 L0 10 z" className="gmark" data-state={state} />
+                  </marker>
+                ))}
+              </defs>
+              {edges.map((edge) => {
+                const state = edgeState(edge, at, half, finished);
+                return (
+                  <path
+                    key={edge.id}
+                    d={edge.d}
+                    className="gedge"
+                    data-state={state}
+                    data-back={edge.back || undefined}
+                    data-reverse={(edge.when === 2 && half) || undefined}
+                    markerEnd={edge.arrow ? `url(#${uid}-${state})` : undefined}
+                  />
+                );
+              })}
+            </svg>
+
+            {steps.map((step, index) => (
+              <span key={step.title} className="gcap" data-on={!finished && index === at} style={{ left: PAD + index * size.COL, top: 12 }}>
+                <b>{index + 1}</b>
+                {step.label}
+              </span>
+            ))}
+
+            {stops.map((stop) => (
+              <span key={stop.id} className="gstop" style={{ left: stop.x, top: stop.y }}>
+                Can stop here
+              </span>
+            ))}
+
+            <ul className="gnodes">
+              {nodes.map((node) => {
+                const state = nodeState(node, steps[at], at, half, finished);
+                return (
+                  <li
+                    key={node.id}
+                    className="gnode"
+                    data-kind={node.kind}
+                    data-state={state}
+                    data-stack={node.stack || undefined}
+                    data-holder={node.id === holder}
+                    style={{ left: node.x, top: node.y, width: node.w, height: node.h }}
+                  >
+                    <span className="glyph" data-kind={node.kind} aria-hidden="true" />
+                    <strong>{node.name}</strong>
+                    <small>{node.stack ? "Several at once" : state === "busy" ? "Working" : KIND_LABEL[node.kind]}</small>
+                    {node.id === holder && (
+                      <motion.span layoutId="work" className="work-token" aria-hidden="true" transition={calm ? { duration: 0 } : { type: "spring", stiffness: 240, damping: 26 }} />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </motion.div>
+      </LayoutGroup>
+    </div>
+  );
+}
