@@ -11,9 +11,9 @@ const LINKS = [
 ];
 
 // Sections without their own link light up the nearest link before them.
-const OWNER: Record<string, string> = { more: "about", learning: "about", life: "about" };
+const OWNER: Record<string, string> = { cast: "agents", more: "about" };
 
-export default function SiteNav() {
+export default function SiteNav({ theme, onFlip }: { theme: "light" | "dark"; onFlip: (from: HTMLElement) => void }) {
   const [current, setCurrent] = useState("agents");
 
   useEffect(() => {
@@ -57,6 +57,18 @@ export default function SiteNav() {
             {link.label}
           </a>
         ))}
+        <button type="button" className="theme-flip" role="switch" aria-checked={theme === "dark"} aria-label="Dark theme" onClick={(event) => onFlip(event.currentTarget)}>
+          <span className="theme-knob" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <mask id="theme-bite">
+                <rect width="24" height="24" fill="#fff" />
+                <circle className="theme-bite" cx="25" cy="3" r="7" fill="#000" />
+              </mask>
+              <circle className="theme-orb" cx="12" cy="12" r="5" fill="currentColor" mask="url(#theme-bite)" />
+              <path className="theme-rays" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" />
+            </svg>
+          </span>
+        </button>
       </span>
     </nav>
   );

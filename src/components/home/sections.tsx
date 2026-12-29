@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Plus } from "lucide-react";
 import {
@@ -13,6 +13,7 @@ import {
 } from "./content";
 import { builds, dawadaar, type Project } from "./content";
 import CounterToy from "./CounterToy";
+import { useWide } from "./useWide";
 
 // The sections of the home page below the agents. The words live in content.ts;
 // this file only decides how they are shown.
@@ -173,67 +174,107 @@ export function Builds() {
 }
 
 // Every job as one short row: when, where, what.
+// Each company's or school's own logo file, by the name used in content.ts.
+const UPLOADS = "/lovable-uploads/";
+const LOGOS: Record<string, string> = {
+  Gushwork: "/gushwork-symbol.svg",
+  "Tata 1mg": `${UPLOADS}45b571f1-3160-4a68-b4e0-25bd8d7fcb56.png`,
+  "Indian Network for Impact": `${UPLOADS}f464991b-15e7-4982-ac64-a80948474c26.png`,
+  "Crackle Technologies": `${UPLOADS}8afa878a-8e32-45d5-922d-5826f7ae39b2.png`,
+  "Samsung Research & Development Institute": `${UPLOADS}ae619e62-847a-4da5-be26-da76e8ba61ac.png`,
+  "IIT Delhi": `${UPLOADS}d687c6b1-d050-4cb4-867a-c0c07f79897a.png`,
+  "Department of Management Studies, IIT Delhi": `${UPLOADS}7f08cf7d-67dd-477b-a780-ea1ae45b9406.png`,
+  "Kendriya Vidyalaya": `${UPLOADS}6df560c3-c310-4034-a2e2-0d802aef101b.png`,
+};
+function Logo({ of }: { of: string }) {
+  return LOGOS[of] ? <img className="logo-tile" src={LOGOS[of]} alt="" loading="lazy" /> : null;
+}
+
 const journey = [
   ...roles.map((role) => {
     const [title, company] = role.title.split(" @ ");
-    return { company, title, period: role.period };
+    return { company, title, period: role.period, summary: role.summary };
   }),
-  ...experiences.map((job) => ({ company: job.company, title: job.title, period: job.duration })),
+  ...experiences.map((job) => ({ company: job.company, title: job.title, period: job.duration, summary: job.summary })),
 ];
-const RECENT = 3;
+
+// The career as one line drawn down the page, with a stop at each job. The line inks
+// itself in as the section is read.
+function Path() {
+  const list = useRef<HTMLOListElement>(null);
+  const wide = useWide(768);
+  const calm = useReducedMotion();
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const { scrollYProgress } = useScroll({ target: list, offset: ["start 75%", "end 55%"] });
+  useEffect(() => {
+    const element = list.current;
+    if (!element) return;
+    const watch = new ResizeObserver(() => setSize({ width: element.clientWidth, height: element.clientHeight }));
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
+
+  const row = size.height / journey.length;
+  const xs = journey.map((_, index) => (wide ? (index % 2 ? 0.6 : 0.4) * size.width : 9));
+  let d = `M ${xs[0]} 0 L ${xs[0]} ${row / 2}`;
+  for (let index = 1; index < journey.length; index += 1) {
+    const from = (index - 0.5) * row;
+    const to = (index + 0.5) * row;
+    d += ` C ${xs[index - 1]} ${from + row / 2}, ${xs[index]} ${to - row / 2}, ${xs[index]} ${to}`;
+  }
+  d += ` L ${xs[journey.length - 1]} ${size.height}`;
+
+  return (
+    <ol className="path" ref={list}>
+      {size.height > 0 && (
+        <svg className="path-line" width={size.width} height={size.height} aria-hidden="true">
+          <path d={d} className="path-rail" />
+          <motion.path d={d} className="path-ink" style={{ pathLength: calm ? 1 : scrollYProgress }} />
+        </svg>
+      )}
+      {journey.map((job, index) => (
+        <li key={job.company} data-side={wide && index % 2 === 0 ? "left" : "right"} style={{ "--x": `${xs[index]}px` } as React.CSSProperties}>
+          <span className="path-dot" aria-hidden="true" />
+          <div className="path-text">
+            <Logo of={job.company} />
+            <span className="path-when">{job.period}</span>
+            <strong className="path-where v4-display">{job.company}</strong>
+            <span className="path-role">{job.title}</span>
+            <span className="path-sum">{job.summary}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export function About({ photo }: { photo: string }) {
-  const calm = useReducedMotion();
-  const [all, setAll] = useState(false);
   return (
-    <section id="about" className="v4-panel v4-wide about">
-      <Reveal>
-        <Portrait photo={photo} />
-      </Reveal>
-      <div className="about-words">
+    <section id="about" className="v4-panel about">
+      <div className="about-top">
         <Reveal>
+          <Portrait photo={photo} />
+        </Reveal>
+        <Reveal className="about-words">
           <h2 className="v4-h2">I would rather build it than describe it.</h2>
           <p className="v4-lede">
             My title says product manager, but I am happiest with a prototype open. I build AI agents at
             Gushwork in Bengaluru. Before that came Tata 1mg, and electrical engineering at IIT Delhi.
           </p>
-        </Reveal>
-        <div>
-          <motion.ul className="about-path" variants={oneByOne} initial={calm ? false : "hidden"} whileInView="shown" viewport={inView}>
-            {journey.slice(0, RECENT).map((job) => (
-              <motion.li key={job.company} variants={line}>
-                <span className="about-when">{job.period}</span>
-                <span className="about-where v4-display">{job.company}</span>
-                <span className="about-role">{job.title}</span>
-              </motion.li>
-            ))}
-            {/* Rows added later are plain: the list's entrance has already played. */}
-            {all &&
-              journey.slice(RECENT).map((job) => (
-                <li key={job.company}>
-                  <span className="about-when">{job.period}</span>
-                  <span className="about-where v4-display">{job.company}</span>
-                  <span className="about-role">{job.title}</span>
+          <details className="fold">
+            <summary>How I build</summary>
+            <ul className="about-how">
+              {systems.map((system) => (
+                <li key={system.title}>
+                  <strong>{system.title}.</strong> {system.description}
                 </li>
               ))}
-          </motion.ul>
-          {journey.length > RECENT && (
-            <button type="button" className="quiet-toggle" aria-expanded={all} onClick={() => setAll(!all)}>
-              {all ? "Hide earlier roles" : "Show earlier roles"}
-            </button>
-          )}
-        </div>
-        <details className="fold">
-          <summary>How I build</summary>
-          <ul className="about-how">
-            {systems.map((system) => (
-              <li key={system.title}>
-                <strong>{system.title}.</strong> {system.description}
-              </li>
-            ))}
-          </ul>
-        </details>
+            </ul>
+          </details>
+        </Reveal>
       </div>
+      <h3 className="path-title v4-display">The story so far</h3>
+      <Path />
     </section>
   );
 }
@@ -279,8 +320,37 @@ function Life() {
   );
 }
 
-// Everything a resume would list, in one panel of four closed rows.
+// Everything a resume would list, one tab at a time, with the first already open.
 const chapters = [
+  {
+    title: "Studied",
+    body: () => (
+      <ul className="more-cards">
+        {educationData.map((school) => (
+          <li key={school.degree} className="more-card">
+            <Logo of={school.institution} />
+            <strong className="v4-display">{school.institution}</strong>
+            <span>{school.degree}</span>
+            <span className="more-when">{school.duration}</span>
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+  {
+    title: "Awards",
+    body: () => (
+      <ul className="more-cards">
+        {awards.map((award) => (
+          <li key={award.name} className="more-card">
+            <span className="more-when">{award.year}</span>
+            <strong className="v4-display">{award.name}</strong>
+            <span>{award.detail.replace("Issued by ", "")}</span>
+          </li>
+        ))}
+      </ul>
+    ),
+  },
   {
     title: "Case studies",
     body: () => (
@@ -304,88 +374,104 @@ const chapters = [
       </ul>
     ),
   },
-  {
-    title: "Where I studied",
-    body: () => (
-      <ul className="v4-list">
-        {educationData.map((school) => (
-          <li key={school.degree}>
-            <span>
-              <strong>{school.institution}</strong>
-              <span className="v4-list-sub">{school.degree}</span>
-            </span>
-            <span className="more-when">{school.duration}</span>
-          </li>
-        ))}
-      </ul>
-    ),
-  },
-  {
-    title: "Awards",
-    body: () => (
-      <ul className="v4-awards more-awards">
-        {awards.map((award) => (
-          <li key={award.name}>
-            <strong>{award.name}</strong>
-            <span className="v4-list-sub">
-              {award.detail.replace("Issued by ", "")}, {award.year}
-            </span>
-          </li>
-        ))}
-      </ul>
-    ),
-  },
   { title: "Outside work", body: () => <Life /> },
 ];
 
 export function More() {
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState(0);
   return (
     <section id="more" className="v4-panel v4-wide more">
       <h2 className="v4-h2">The longer version</h2>
-      <ul className="v4-rows">
+      <div className="v4-tabs more-tabs" role="tablist" aria-label="The longer version">
         {chapters.map((chapter, index) => (
-          <Row
-            key={chapter.title}
-            open={open === index}
-            onToggle={() => setOpen(open === index ? null : index)}
-            head={<span className="v4-row-title">{chapter.title}</span>}
-          >
-            {open === index && chapter.body()}
-          </Row>
+          <button key={chapter.title} type="button" role="tab" aria-selected={index === open} className="v4-tab" onClick={() => setOpen(index)}>
+            {chapter.title}
+          </button>
         ))}
-      </ul>
+      </div>
+      <div className="more-body" key={open}>
+        {chapters[open].body()}
+      </div>
     </section>
   );
 }
 
+const WAYS = [
+  { name: "Email", description: "jhawaranimesh12@gmail.com", url: "mailto:jhawaranimesh12@gmail.com" },
+  { name: "Book a call", description: "Pick a time that suits you", url: "https://topmate.io/animesh_jhawar_iitd" },
+  ...socialPlatforms.map((platform) => ({ ...platform, name: platform.name.replace(" Portfolio", "") })),
+];
+
+// A short form that reaches me directly, beside every other way to find me.
 export function Contact() {
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const send = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setState("sending");
+    try {
+      const response = await fetch("/.netlify/functions/saveContact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: data.get("name"), email: data.get("email"), message: data.get("message"), useCase: "Portfolio" }),
+      });
+      if (!response.ok) throw new Error("not saved");
+      form.reset();
+      setState("sent");
+    } catch {
+      setState("failed");
+    }
+  };
+
   return (
     <section id="contact" className="v4-panel v4-dark v4-wide v4-contact">
-      <Reveal>
-        <h2 className="v4-h2 v4-contact-title">
-          <motion.span initial={{ y: "105%" }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }}>
-            Say hello.
-          </motion.span>
-        </h2>
-        <p className="v4-lede">Happy to talk about AI agents, product work, or pharmacies that still bill on paper.</p>
-        <p className="v4-links">
-          <a className="v4-link v4-link-solid" href="mailto:jhawaranimesh12@gmail.com">
-            Email me
-          </a>
-          <a className="v4-link" href="https://topmate.io/animesh_jhawar_iitd" {...outside}>
-            Book a call
-          </a>
-        </p>
-        <p className="contact-also">
-          {socialPlatforms.map((platform) => (
-            <a key={platform.name} href={platform.url} {...outside}>
-              {platform.name.replace(" Portfolio", "")}
-            </a>
+      <h2 className="v4-h2 v4-contact-title">
+        <motion.span initial={{ y: "105%" }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease: EASE }}>
+          Say hello.
+        </motion.span>
+      </h2>
+      <p className="v4-lede">Happy to talk about AI agents, product work, or pharmacies that still bill on paper.</p>
+
+      <div className="contact-grid">
+        <form className="contact-form" onSubmit={send}>
+          <label>
+            Your name
+            <input name="name" type="text" autoComplete="name" required />
+          </label>
+          <label>
+            Your email
+            <input name="email" type="email" autoComplete="email" required />
+          </label>
+          <label>
+            What is on your mind
+            <textarea name="message" rows={4} required />
+          </label>
+          <button type="submit" className="v4-run" disabled={state === "sending"}>
+            {state === "sending" ? "Sending" : "Send message"}
+          </button>
+          <p className="contact-note" role="status">
+            {state === "sent" && "Sent. I will reply by email."}
+            {state === "failed" && (
+              <>
+                That did not send. Email me at <a href="mailto:jhawaranimesh12@gmail.com">jhawaranimesh12@gmail.com</a> instead.
+              </>
+            )}
+          </p>
+        </form>
+
+        <ul className="contact-ways">
+          {WAYS.map((way) => (
+            <li key={way.name}>
+              <a href={way.url} {...(way.url.startsWith("mailto:") ? {} : outside)}>
+                <strong className="v4-display">{way.name}</strong>
+                <span>{way.description}</span>
+              </a>
+            </li>
           ))}
-        </p>
-        <p className="v4-small">© 2026 Animesh Jhawar</p>
-      </Reveal>
+        </ul>
+      </div>
+      <p className="v4-small">© 2026 Animesh Jhawar, Bengaluru</p>
     </section>
   );
 }
