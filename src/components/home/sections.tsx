@@ -142,7 +142,7 @@ export function Builds() {
                   </button>
                 )}
                 {build.links?.map((link) => (
-                  <a key={link.href} className="work-more" href={link.href} {...outside}>
+                  <a key={link.href} className="work-more" href={link.href} {...(link.href.startsWith("/") ? {} : outside)}>
                     {link.label}
                   </a>
                 ))}
