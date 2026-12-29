@@ -9,6 +9,11 @@ export function goTo(event: React.MouseEvent, id: string) {
   event.preventDefault();
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   element.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  // The menu bar slims down as the page leaves the top, which moves everything under it. So once
+  // the glide ends, look again and close whatever gap that left.
+  if (!calm && "onscrollend" in window) {
+    window.addEventListener("scrollend", () => element.scrollIntoView({ behavior: "smooth", block: "start" }), { once: true });
+  }
   if (window.location.hash !== `#${id}`) window.history.pushState(null, "", `#${id}`);
   if (!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "-1");
   element.dataset.landed = "";
