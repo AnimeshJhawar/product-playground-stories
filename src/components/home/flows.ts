@@ -24,7 +24,7 @@ export type Step = {
   choices?: Choice[];
 };
 
-export type Flow = { id: string; tab: string; name: string; status?: string; about: string; team: string[]; steps: Step[]; done: string; care: string[] };
+export type Flow = { id: string; tab: string; short: string; name: string; status?: string; about: string; team: string[]; steps: Step[]; done: string; care: string[] };
 
 const solo = (name: string): Stage => ({ kind: "solo", name });
 const code = (name: string): Stage => ({ kind: "code", name });
@@ -40,6 +40,7 @@ export const FLOWS: Flow[] = [
     id: "sdr",
     team: ["One voice agent calls. A second agent reads what happened.", "An agent proposes the next move, and plain code checks it before anything is sent.", "People switch it live, and take over the moment a lead is interested."],
     tab: "Sales rep",
+    short: "Calls and emails every new lead until a person takes over.",
     name: "AI sales rep",
     about: "Follows up every new lead a business gets, by phone and email in the business's own name, until a person takes over, the lead says no, or every step has been tried.",
     done: "Handed over. The client's team has a warm lead, what was said, and when to call.",
@@ -69,6 +70,7 @@ export const FLOWS: Flow[] = [
     id: "creative",
     team: ["One lead plans, then four specialists research at the same time.", "Angles, copy and pictures each have a maker and a critic who sends work back.", "People decide three times: the brief, the angles, the finished ads."],
     tab: "Image ads",
+    short: "Researches a business and makes its finished image ads.",
     name: "Creative agent",
     about: "Researches a business and its buyers, finds the strongest reasons to buy, and makes finished image ads in every size the ad platform needs.",
     done: "Approved. The ads are ready in every size.",
@@ -98,6 +100,7 @@ export const FLOWS: Flow[] = [
     id: "video",
     team: ["Almost every step is a maker with a checker behind it.", "The judge is never from the same model family as the writer.", "A person watches the final cut, and the notes become rules."],
     tab: "Video ads",
+    short: "Turns real photos and proven claims into a video ad.",
     name: "Video agent",
     status: "A working prototype",
     about: "Turns what a business can prove about itself, plus its real photos and screens, into a short vertical video ad with voice, music and captions. The client films nothing.",
@@ -128,6 +131,7 @@ export const FLOWS: Flow[] = [
     id: "keywords",
     team: ["One planner sets the run, then one agent per product works in its own lane.", "Three agents write the grading rubric: intent, scope and a verifier who argues back.", "A critic checks borderline pages, and a second pass reopens lanes if too few survive."],
     tab: "Keyword research",
+    short: "Plans which pages a business should build, and why.",
     name: "SEO keyword research",
     about: "Works out what a business's buyers search for and returns a ranked plan of which pages to build, each with its group of keywords.",
     done: "Delivered. A ranked plan of which page goes after which searches.",
@@ -157,6 +161,7 @@ export const FLOWS: Flow[] = [
     id: "cost",
     team: ["No agents here: eight plain-code steps and one person.", "Three streams of cost meet in one ledger.", "It is on this page because agents are only worth building if you know what they cost."],
     tab: "Cost tracker",
+    short: "Shows what all of this costs. No agents, careful plumbing.",
     name: "Cost tracker",
     about: "Shows what our AI page-building platform costs, by project, step and page, so the team can see where the money goes. There are no agents here: it is careful plumbing.",
     done: "Up to date. The team can see where every part of the spend went.",
@@ -187,9 +192,10 @@ export const KIND_LABEL: Record<Kind, string> = { lead: "Lead agent", agent: "Ag
 
 // Agent roles from other work that has no run to watch on this page. Plain words only:
 // no client names, vendors, internal names or figures.
-export const MORE_ROLES: { system: string; roles: { name: string; kind: Kind; job: string }[] }[] = [
+export const MORE_ROLES: { system: string; short?: string; roles: { name: string; kind: Kind; job: string }[] }[] = [
   {
     system: "Lead check",
+    short: "Checks every ad lead before it reaches the client.",
     roles: [
       { name: "Lead checker", kind: "agent", job: "Read a new ad lead and mark it keep, review or bin" },
       { name: "Page matcher", kind: "agent", job: "Work out which page a lead belongs to" },
@@ -217,14 +223,16 @@ export const MORE_ROLES: { system: string; roles: { name: string; kind: Kind; jo
   },
   {
     system: "Search ads",
+    short: "Keeps search campaigns from wasting money.",
     roles: [
       { name: "Term reviewer", kind: "agent", job: "Label wasted search terms and block only the safe ones" },
       { name: "Page rewriter", kind: "agent", job: "Rewrite a page using only facts from the original" },
     ],
   },
-  { system: "Support desk", roles: [{ name: "Ticket reader", kind: "agent", job: "Read a chat thread and raise the ticket" }] },
+  { system: "Support desk", short: "Turns a chat message into a tracked ticket.", roles: [{ name: "Ticket reader", kind: "agent", job: "Read a chat thread and raise the ticket" }] },
   {
     system: "Market brief",
+    short: "A weekly market brief written for one business.",
     roles: [
       { name: "Signal planner", kind: "lead", job: "Decide where to look this week" },
       { name: "Relevance grader", kind: "checker", job: "Score each item as the business owner would" },
@@ -256,3 +264,23 @@ export function cast(steps: Step[]): Member[] {
   });
   return [...members.values()];
 }
+
+// Every system with the agent roles in it: the ones with a run to watch first, then the rest,
+// and the one with no agents last.
+export type Role = { name: string; kind: Kind; job: string };
+export type System = { name: string; short: string; roles: Role[]; flow?: Flow };
+const extras = (name: string) => MORE_ROLES.find((group) => group.system === name)?.roles ?? [];
+export const SYSTEMS: System[] = [
+  ...FLOWS.map((flow) => ({
+    name: flow.tab,
+    short: flow.short,
+    flow,
+    roles: [
+      ...cast(flow.steps)
+        .filter((member) => member.kind !== "person" && member.kind !== "code")
+        .map((member) => ({ name: member.name, kind: member.kind, job: flow.steps[member.at[0]].title })),
+      ...extras(flow.tab),
+    ],
+  })),
+  ...MORE_ROLES.filter((group) => !FLOWS.some((flow) => flow.tab === group.system)).map((group) => ({ name: group.system, short: group.short ?? "", roles: group.roles })),
+].sort((a, b) => Number(a.roles.length === 0) - Number(b.roles.length === 0));

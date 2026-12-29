@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { Plus } from "lucide-react";
+import { CalendarClock, FileText, Plus, Trophy, type LucideIcon } from "lucide-react";
+import behanceIcon from "@/assets/behance-logo.png";
+import mckLogo from "@/assets/mck.png";
 import {
   awards,
   caseStudies,
@@ -174,20 +176,40 @@ export function Builds() {
 }
 
 // Every job as one short row: when, where, what.
-// Each company's or school's own logo file, by the name used in content.ts.
+// Each organisation's own logo file, found by a word in its name. The first match wins, so
+// the more specific names come first.
 const UPLOADS = "/lovable-uploads/";
-const LOGOS: Record<string, string> = {
-  Gushwork: "/gushwork-symbol.svg",
-  "Tata 1mg": `${UPLOADS}45b571f1-3160-4a68-b4e0-25bd8d7fcb56.png`,
-  "Indian Network for Impact": `${UPLOADS}f464991b-15e7-4982-ac64-a80948474c26.png`,
-  "Crackle Technologies": `${UPLOADS}8afa878a-8e32-45d5-922d-5826f7ae39b2.png`,
-  "Samsung Research & Development Institute": `${UPLOADS}ae619e62-847a-4da5-be26-da76e8ba61ac.png`,
-  "IIT Delhi": `${UPLOADS}d687c6b1-d050-4cb4-867a-c0c07f79897a.png`,
-  "Department of Management Studies, IIT Delhi": `${UPLOADS}7f08cf7d-67dd-477b-a780-ea1ae45b9406.png`,
-  "Kendriya Vidyalaya": `${UPLOADS}6df560c3-c310-4034-a2e2-0d802aef101b.png`,
-};
-function Logo({ of }: { of: string }) {
-  return LOGOS[of] ? <img className="logo-tile" src={LOGOS[of]} alt="" loading="lazy" /> : null;
+const MARKS: [string, string][] = [
+  ["Gushwork", "/gushwork-symbol.svg"],
+  ["1mg", `${UPLOADS}45b571f1-3160-4a68-b4e0-25bd8d7fcb56.png`],
+  ["Indian Network", `${UPLOADS}f464991b-15e7-4982-ac64-a80948474c26.png`],
+  ["Crackle", `${UPLOADS}8afa878a-8e32-45d5-922d-5826f7ae39b2.png`],
+  ["Samsung", `${UPLOADS}ae619e62-847a-4da5-be26-da76e8ba61ac.png`],
+  ["Management Studies", `${UPLOADS}7f08cf7d-67dd-477b-a780-ea1ae45b9406.png`],
+  ["Kendriya", `${UPLOADS}6df560c3-c310-4034-a2e2-0d802aef101b.png`],
+  ["McKinsey", mckLogo],
+  ["Groww", `${UPLOADS}f14548cb-bf53-4ded-a927-ddf895c3574e.png`],
+  ["Flipkart", `${UPLOADS}a107b915-9823-4083-b5d1-a5e562f21aa4.png`],
+  ["Recruit", `${UPLOADS}863f0d2c-1199-46ce-ae8d-11dd50ff8c8f.png`],
+  ["IIT Delhi", `${UPLOADS}d687c6b1-d050-4cb4-867a-c0c07f79897a.png`],
+  ["Indian Institute of Technology", `${UPLOADS}d687c6b1-d050-4cb4-867a-c0c07f79897a.png`],
+];
+// A logo where there is one, and an icon in the same tile where there is not.
+function Logo({ of, or: Fallback }: { of: string; or?: LucideIcon }) {
+  const mark = MARKS.find(([word]) => of.toLowerCase().includes(word.toLowerCase()));
+  if (mark) return <img className="logo-tile" src={mark[1]} alt="" loading="lazy" />;
+  return Fallback ? (
+    <span className="icon-tile" aria-hidden="true">
+      <Fallback size={22} strokeWidth={1.75} />
+    </span>
+  ) : null;
+}
+function Icon({ of: Shape }: { of: LucideIcon }) {
+  return (
+    <span className="icon-tile" aria-hidden="true">
+      <Shape size={22} strokeWidth={1.75} />
+    </span>
+  );
 }
 
 const journey = [
@@ -248,15 +270,14 @@ function Path() {
   );
 }
 
-export function About({ photo }: { photo: string }) {
+export function About() {
   return (
     <section id="about" className="v4-panel about">
       <div className="about-top">
         <Reveal>
-          <Portrait photo={photo} />
+          <h2 className="v4-h2">I would rather build it than describe it.</h2>
         </Reveal>
         <Reveal className="about-words">
-          <h2 className="v4-h2">I would rather build it than describe it.</h2>
           <p className="v4-lede">
             My title says product manager, but I am happiest with a prototype open. I build AI agents at
             Gushwork in Bengaluru. Before that came Tata 1mg, and electrical engineering at IIT Delhi.
@@ -289,6 +310,9 @@ function linkFor(project: Project) {
 // The old titles start with an emoji; this look does without them.
 const topicName = (title: string) => title.replace(/^[^A-Za-z]+/, "");
 
+// Each topic's title starts with its emoji.
+const topicEmoji = (title: string) => title.match(/^[^A-Za-z]+/)?.[0].trim() ?? "";
+
 function Life() {
   const [active, setActive] = useState(0);
   const topic = lifeTopics[active];
@@ -304,15 +328,19 @@ function Life() {
             className="v4-tab"
             onClick={() => setActive(index)}
           >
+            <span aria-hidden="true">{topicEmoji(entry.title)} </span>
             {topicName(entry.title)}
           </button>
         ))}
       </div>
-      <ul className="v4-life" key={topic.title}>
+      <ul className="more-cards" key={topic.title}>
         {topic.content.items.map((item) => (
-          <li key={item.name}>
-            <h3 className="v4-h3">{item.name}</h3>
-            <p>{item.why}</p>
+          <li key={item.name} className="more-card">
+            <span className="icon-tile emoji-tile" aria-hidden="true">
+              {topicEmoji(topic.title)}
+            </span>
+            <strong className="v4-display">{item.name}</strong>
+            <span>{item.why}</span>
           </li>
         ))}
       </ul>
@@ -343,6 +371,7 @@ const chapters = [
       <ul className="more-cards">
         {awards.map((award) => (
           <li key={award.name} className="more-card">
+            <Logo of={award.detail} or={Trophy} />
             <span className="more-when">{award.year}</span>
             <strong className="v4-display">{award.name}</strong>
             <span>{award.detail.replace("Issued by ", "")}</span>
@@ -354,15 +383,14 @@ const chapters = [
   {
     title: "Case studies",
     body: () => (
-      <ul className="v4-list">
+      <ul className="more-cards">
         {caseStudies.map((project) => {
           const link = linkFor(project);
           return (
-            <li key={project.name}>
-              <span>
-                <strong>{project.name}</strong>
-                <span className="v4-list-sub">{project.impact}</span>
-              </span>
+            <li key={project.name} className="more-card">
+              <Logo of={project.name} or={FileText} />
+              <strong className="v4-display">{project.name}</strong>
+              <span>{project.impact}</span>
               {link && (
                 <a className="v4-link" href={link.href} {...outside}>
                   {link.label}
@@ -396,6 +424,8 @@ export function More() {
   );
 }
 
+// Each site's own icon. The call booking site does not serve one, so it keeps a drawn icon.
+const SITE_ICONS: Record<string, string> = { Email: "/favicons/gmail.ico", LinkedIn: "/favicons/linkedin.ico", YouTube: "/favicons/youtube.png", Behance: behanceIcon, GitHub: "/favicons/github.ico" };
 const WAYS = [
   { name: "Email", description: "jhawaranimesh12@gmail.com", url: "mailto:jhawaranimesh12@gmail.com" },
   { name: "Book a call", description: "Pick a time that suits you", url: "https://topmate.io/animesh_jhawar_iitd" },
@@ -464,8 +494,17 @@ export function Contact() {
           {WAYS.map((way) => (
             <li key={way.name}>
               <a href={way.url} {...(way.url.startsWith("mailto:") ? {} : outside)}>
-                <strong className="v4-display">{way.name}</strong>
-                <span>{way.description}</span>
+                {SITE_ICONS[way.name] ? (
+                  <span className="icon-tile site-tile" aria-hidden="true">
+                    <img src={SITE_ICONS[way.name]} alt="" loading="lazy" />
+                  </span>
+                ) : (
+                  <Icon of={CalendarClock} />
+                )}
+                <span className="contact-way">
+                  <strong className="v4-display">{way.name}</strong>
+                  <span>{way.description}</span>
+                </span>
               </a>
             </li>
           ))}

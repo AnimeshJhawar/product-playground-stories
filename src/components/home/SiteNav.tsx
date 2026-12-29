@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 // and a floating dock under the thumb on phones. The link for the section on screen is marked.
 
 const LINKS = [
-  { id: "agents", label: "Hello" },
+  { id: "top", label: "Hello" },
+  { id: "agents", label: "Agents" },
   { id: "built", label: "Builds" },
   { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
@@ -14,7 +15,7 @@ const LINKS = [
 const OWNER: Record<string, string> = { cast: "agents", more: "about" };
 
 export default function SiteNav({ theme, onFlip }: { theme: "light" | "dark"; onFlip: (from: HTMLElement) => void }) {
-  const [current, setCurrent] = useState("agents");
+  const [current, setCurrent] = useState("top");
 
   useEffect(() => {
     const ids = [...LINKS.map((link) => link.id), ...Object.keys(OWNER)];
@@ -43,7 +44,7 @@ export default function SiteNav({ theme, onFlip }: { theme: "light" | "dark"; on
 
   return (
     <nav className="v4-nav" aria-label="Sections">
-      <a className="v4-nav-name v4-display" href="#agents" onClick={(event) => go(event, "agents")}>
+      <a className="v4-nav-name v4-display" href="#top" onClick={(event) => go(event, "top")}>
         Animesh Jhawar
       </a>
       <span className="v4-nav-links">

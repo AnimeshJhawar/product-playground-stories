@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
-import { FLOWS, KIND_LABEL, cast, type Choice, type Kind, type Step } from "./flows";
+import React, { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import FlowGraph from "./FlowGraph";
+import { KIND_LABEL, SYSTEMS, type Choice, type Kind, type Step } from "./flows";
 
-// The agents at work, as a floor of cards. Everyone in a run has a card; the cards doing the
-// current step light up, and one token (the work itself) moves from card to card as it is
-// handed on. It plays by itself while it is on screen, and waits for the visitor wherever a
+// The agents at work. A run is drawn as a graph (FlowGraph) with the step in hand explained
+// under it. It plays by itself while it is on screen, and waits for the visitor wherever a
 // person decides in real life, once the visitor has taken the controls.
 
 const key = (kind: Kind, name: string) => `${kind}:${name}`;
@@ -39,7 +39,10 @@ const STEP_MS = 2000;
 const GATE_MS = 3400; // how long a person's decision is shown before the demo moves on by itself
 const REST_MS = 4200; // how long a finished run is shown before the next system starts
 
-export default function AgentFlow({ children }: { children?: React.ReactNode }) {
+const total = SYSTEMS.reduce((sum, system) => sum + system.roles.length, 0);
+const staffed = SYSTEMS.filter((system) => system.roles.length).length;
+
+export default function AgentFlow() {
   const calm = useReducedMotion();
   const [flowIndex, setFlowIndex] = useState(0);
   const [at, setAt] = useState(0);
@@ -49,14 +52,14 @@ export default function AgentFlow({ children }: { children?: React.ReactNode }) 
   const [demo, setDemo] = useState(true); // nobody has touched it yet, so it runs itself
   const [visible, setVisible] = useState(false);
   const floor = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLUListElement>(null);
+  const track = useRef<HTMLDivElement>(null);
 
-  const flow = FLOWS[flowIndex];
-  const members = useMemo(() => cast(flow.steps), [flow]);
-  const step = flow.steps[at];
+  const system = SYSTEMS[flowIndex];
+  const flow = system.flow;
+  const step = flow?.steps[at];
   const finished = result !== null;
-  const shift = shiftOf(step, half);
-  const last = at === flow.steps.length - 1;
+  const shift = step ? shiftOf(step, half) : null;
+  const last = !!flow && at === flow.steps.length - 1;
 
   useEffect(() => {
     const element = floor.current;
@@ -68,14 +71,16 @@ export default function AgentFlow({ children }: { children?: React.ReactNode }) 
 
   // The clock. It only runs while the floor is on screen.
   useEffect(() => {
-    if (!playing || !visible) return;
+    if (!playing || !visible || !flow || !step) return;
     let wait: number;
     let then: () => void;
     if (finished) {
       if (!demo) return;
       wait = REST_MS;
       then = () => {
-        setFlowIndex((flowIndex + 1) % FLOWS.length);
+        let next = (flowIndex + 1) % SYSTEMS.length;
+        while (!SYSTEMS[next].flow) next = (next + 1) % SYSTEMS.length;
+        setFlowIndex(next);
         setAt(0);
         setHalf(false);
         setResult(null);
@@ -99,7 +104,7 @@ export default function AgentFlow({ children }: { children?: React.ReactNode }) 
     return () => window.clearTimeout(timer);
   }, [playing, visible, finished, demo, half, at, last, step, flow, flowIndex]);
 
-  // On a phone the cards sit in one row: keep the card holding the work in the middle of it.
+  // The graph is wider than the screen: keep whoever holds the work in the middle of it.
   useEffect(() => {
     const row = track.current;
     const card = row?.querySelector<HTMLElement>('[data-holder="true"]');
@@ -118,43 +123,62 @@ export default function AgentFlow({ children }: { children?: React.ReactNode }) 
   const choose = (choice: Choice) => {
     setDemo(false);
     if (choice.ends) setResult(choice.ends);
-    else if (last) setResult(flow.done);
+    else if (last && flow) setResult(flow.done);
     else {
       setHalf(false);
       setAt(at + 1);
     }
   };
 
-  // A card that stands for several workers says so while it is busy.
-  const many = new Set(flow.steps.flatMap(({ stage }) => (stage.kind === "fan" && stage.group ? [key("agent", stage.group)] : [])));
 
   return (
     <>
-      <div className="hero-top">{children}</div>
+      <div className="agents-head">
+        <h2 className="v4-h2">
+          {total} agent roles across {staffed} systems.
+        </h2>
+        <p className="v4-lede">
+          An agent here is one model with one job. A lead plans and hands out work, a checker judges it, and plain code or a person has the last word.
+          Pick a system to see who is in it.
+        </p>
+      </div>
 
-      <div className="v4-tabs" role="tablist" aria-label="Agent systems">
-        {FLOWS.map((entry, index) => (
-          <button key={entry.id} type="button" role="tab" aria-selected={index === flowIndex} className="v4-tab" onClick={() => start(index)}>
-            {entry.tab}
+      <div className="sys-grid" role="tablist" aria-label="Agent systems">
+        {SYSTEMS.map((entry, index) => (
+          <button key={entry.name} type="button" role="tab" aria-selected={index === flowIndex} className="sys-card" onClick={() => start(index)}>
+            <span className="sys-count v4-display">{entry.roles.length}</span>
+            <strong className="v4-display">{entry.name}</strong>
+            <span className="sys-short">{entry.short}</span>
+            <span className="sys-foot">
+              {entry.roles.length ? "agent roles" : "agents"}
+              {entry.flow ? ", watch it run" : ""}
+            </span>
           </button>
         ))}
       </div>
-      <p className="floor-about">{flow.about}</p>
 
       <div className="floor" ref={floor}>
+        {flow && <FlowGraph key={flow.id} id={flow.id} steps={flow.steps} at={at} half={half} finished={finished} calm={!!calm} track={track} />}
         <div className="floor-now" aria-live={demo ? "off" : "polite"}>
           <p className="floor-step">
-            <strong>{flow.name}</strong>
-            {flow.status && <span className="floor-status">{flow.status}</span>}
-            <span>{finished ? "Finished" : `Step ${at + 1} of ${flow.steps.length}`}</span>
+            <strong>{flow?.name ?? system.name}</strong>
+            {flow?.status && <span className="floor-status">{flow.status}</span>}
+            <span>{!flow ? "Who is in it" : finished ? "Finished" : `Step ${at + 1} of ${flow.steps.length}`}</span>
           </p>
-          <ol className="floor-bar" aria-hidden="true">
-            {flow.steps.map((entry, index) => (
-              <li key={entry.title} data-on={!finished && index === at} data-done={finished || index < at} />
-            ))}
-          </ol>
+          {flow && (
+            <ol className="floor-bar" aria-hidden="true">
+              {flow.steps.map((entry, index) => (
+                <li key={entry.title} data-on={!finished && index === at} data-done={finished || index < at} />
+              ))}
+            </ol>
+          )}
 
-          {finished ? (
+          {!flow || !step || !shift ? (
+            <>
+              <p className="floor-title v4-display">{system.short}</p>
+              <p className="floor-does">There is no run to watch for this one. Each card is one agent and the single job it does.</p>
+            </>
+          ) : finished ? (
             <>
               <p className="floor-title v4-display">{result}</p>
               <button type="button" className="v4-run" onClick={() => start(flowIndex)}>
@@ -197,34 +221,30 @@ export default function AgentFlow({ children }: { children?: React.ReactNode }) 
           )}
         </div>
 
-        <LayoutGroup id={flow.id}>
-          <motion.ul className="floor-cards" ref={track} layoutScroll aria-label={`Everyone in ${flow.name}`}>
-            {members.map((member) => {
-              const id = key(member.kind, member.name);
-              const busy = !finished && shift.busy.includes(id);
-              const done = finished || Math.max(...member.at) < at;
-              const holder = !finished && shift.holder === id;
-              return (
-                <li key={id} className="agent-card floor-card" data-kind={member.kind} data-state={busy ? "busy" : done ? "done" : "idle"} data-holder={holder}>
-                  <span className="glyph" data-kind={member.kind} aria-hidden="true" />
-                  <strong className="agent-card-name v4-display">{member.name}</strong>
-                  <span className="agent-card-foot">{busy ? (many.has(id) ? "Several working" : "Working") : done ? "Done" : KIND_LABEL[member.kind]}</span>
-                  {holder && <motion.span layoutId="work" className="work-token" aria-hidden="true" transition={calm ? { duration: 0 } : { type: "spring", stiffness: 240, damping: 26 }} />}
-                </li>
-              );
-            })}
-          </motion.ul>
-        </LayoutGroup>
+        {!flow && (
+          <ul className="floor-cards" aria-label={`Everyone in ${system.name}`}>
+            {system.roles.map((role) => (
+              <li key={role.kind + role.name} className="agent-card floor-card" data-kind={role.kind} data-state="done">
+                <span className="glyph" data-kind={role.kind} aria-hidden="true" />
+                <strong className="agent-card-name v4-display">{role.name}</strong>
+                <span className="floor-job">{role.job}</span>
+                <span className="agent-card-foot">{KIND_LABEL[role.kind]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
-      <details className="fold room-care" key={`${flow.id}-care`}>
-        <summary>The careful parts of {flow.name}</summary>
-        <ul className="about-how">
-          {flow.care.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      </details>
+      {flow && (
+        <details className="fold room-care" key={`${flow.id}-care`}>
+          <summary>The careful parts of {flow.name}</summary>
+          <ul className="about-how">
+            {flow.care.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </details>
+      )}
     </>
   );
 }

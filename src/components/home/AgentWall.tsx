@@ -1,21 +1,21 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { FLOWS, KIND_LABEL, MORE_ROLES, cast } from "./flows";
+import { KIND_LABEL, SYSTEMS, type Kind } from "./flows";
 import { useWide } from "./useWide";
 
 // Every agent role from the runs above, as one wall of cards. The section holds still while
 // the cards stream past, so the number of them is felt, not read. Plain-code steps and
 // people are left out: this wall is only the agents.
 
-const everyone = [
-  ...FLOWS.flatMap((flow) =>
-    cast(flow.steps)
-      .filter((member) => member.kind !== "person" && member.kind !== "code")
-      .map((member) => ({ name: member.name, kind: member.kind, system: flow.tab, job: flow.steps[member.at[0]].title })),
-  ),
-  ...MORE_ROLES.flatMap((group) => group.roles.map((role) => ({ ...role, system: group.system }))),
+const staffed = SYSTEMS.filter((system) => system.roles.length);
+const everyone = staffed.flatMap((system) => system.roles.map((role) => ({ ...role, system: system.name })));
+const systems = staffed.length;
+// What each shape of card means, with how many of them there are.
+const KINDS: { kind: Kind; means: string }[] = [
+  { kind: "lead", means: "plan the work and hand it out" },
+  { kind: "agent", means: "do one job each" },
+  { kind: "checker", means: "judge the work and can send it back" },
 ];
-const systems = new Set(everyone.map((member) => member.system)).size;
 
 type Card = (typeof everyone)[number];
 
@@ -87,6 +87,19 @@ export default function AgentWall() {
         {everyone.length} agent roles, {systems} systems.
       </h2>
       <p className="v4-lede">Each one has a single job, and most have someone checking their work.</p>
+      <ul className="cast-key">
+        {KINDS.map(({ kind, means }) => (
+          <li key={kind}>
+            <span className="glyph" data-kind={kind} aria-hidden="true" />
+            <span>
+              <b>
+                {everyone.filter((card) => card.kind === kind).length} {KIND_LABEL[kind].toLowerCase()}s
+              </b>{" "}
+              {means}
+            </span>
+          </li>
+        ))}
+      </ul>
       <button type="button" className="quiet-toggle" aria-pressed={flat} onClick={() => setFlat(!flat)}>
         {flat ? "Back to the moving wall" : "See them all as a list"}
       </button>
@@ -95,18 +108,24 @@ export default function AgentWall() {
 
   if (still) {
     return (
-      <section id="cast" className="v4-panel v4-dark cast cast-flat" ref={section}>
+      <section id="cast" className="v4-panel cast cast-flat" ref={section}>
         {head}
-        <ul className="cast-grid">
-          {everyone.map((card, index) => (
-            <AgentCard key={card.system + card.kind + card.name} card={card} index={index} />
-          ))}
-        </ul>
+        {staffed.map((system) => (
+          <div className="cast-group" key={system.name}>
+            <h3 className="v4-display">{system.name}</h3>
+            <p>{system.short}</p>
+            <ul className="cast-grid">
+              {system.roles.map((role, index) => (
+                <AgentCard key={role.kind + role.name} card={{ ...role, system: system.name }} index={index} />
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
     );
   }
   return (
-    <section id="cast" className="v4-dark cast" ref={section}>
+    <section id="cast" className="cast" ref={section}>
       <div className="cast-pin">
         {wide && split.slice(0, 2).map((cards, column) => <Column key={column} cards={cards} progress={scrollYProgress} lead={column ? 260 : 60} start={column} />)}
         {head}

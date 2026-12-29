@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import AgentFlow from "@/components/home/AgentFlow";
 import AgentWall from "@/components/home/AgentWall";
+import Hero from "@/components/home/Hero";
 import SiteNav from "@/components/home/SiteNav";
 import { About, Builds, Contact, More, ReadingLine } from "@/components/home/sections";
 import "@/components/home/home.css";
@@ -51,17 +52,13 @@ export default function Home() {
     <div className="v4" data-theme={theme}>
       <ReadingLine />
       <SiteNav theme={theme} onFlip={flip} />
-      <main id="agents" className="v4-panel v4-hero">
-        <AgentFlow>
-          <h1 className="v4-headline">I love building.</h1>
-          <p className="v4-lede">
-            I'm Animesh. I build AI agents at Gushwork, and a few things of my own. Pick a system and watch its agents work.
-          </p>
-        </AgentFlow>
+      <Hero photo="/lovable-uploads/d37d583c-e245-4f7a-ab32-d863d9c0abfd.png" />
+      <main id="agents" className="v4-panel v4-dark v4-agents">
+        <AgentFlow />
       </main>
       <AgentWall />
       <Builds />
-      <About photo="/lovable-uploads/d37d583c-e245-4f7a-ab32-d863d9c0abfd.png" />
+      <About />
       <More />
       <Contact />
     </div>
