@@ -161,9 +161,21 @@ function edgeState(edge: Edge, at: number, half: boolean, finished: boolean): St
 
 const KEY: Kind[] = ["lead", "agent", "checker", "code", "person"];
 
-type Props = { id: string; steps: Step[]; at: number; half: boolean; finished: boolean; calm: boolean; scale: GraphSize; track: React.RefObject<HTMLDivElement> };
+// A click on a card lands on the half of its step where that card is the one working.
+function secondHalf(node: Node, step: Step) {
+  const { stage } = step;
+  if (stage.kind === "pair") return !node.main;
+  return stage.kind === "fan" && !!stage.checks && node.main;
+}
 
-export default function FlowGraph({ id, steps, at, half, finished, calm, scale, track }: Props) {
+type Props = {
+  id: string; steps: Step[]; at: number; half: boolean; finished: boolean; calm: boolean; scale: GraphSize; track: React.RefObject<HTMLDivElement>;
+  cue: boolean; // nothing has run yet: say how to run it
+  onPick: (step: number, second: boolean) => void;
+  onStep: (by: 1 | -1) => void;
+};
+
+export default function FlowGraph({ id, steps, at, half, finished, calm, scale, track, cue, onPick, onStep }: Props) {
   const size = SIZES[scale];
   const uid = useId().replace(/:/g, "");
   const tall = scale === "small";
@@ -185,7 +197,20 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
         </li>
       </ul>
       <LayoutGroup id={id}>
-        <motion.div className="graph" data-size={scale} ref={track} layoutScroll tabIndex={0} role="group" aria-label="The run, drawn as a graph. Scroll inside it to see all of it.">
+        <motion.div
+          className="graph"
+          data-size={scale}
+          ref={track}
+          layoutScroll
+          tabIndex={0}
+          role="group"
+          aria-label="The run, drawn as a graph. Press a step to jump to it, or use the left and right arrow keys."
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+            event.preventDefault();
+            onStep(event.key === "ArrowRight" ? 1 : -1);
+          }}
+        >
           <div className="graph-canvas" style={{ width, height }}>
             <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
               <defs>
@@ -212,10 +237,10 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
             </svg>
 
             {steps.map((step, index) => (
-              <span key={step.title} className="gcap" data-on={!finished && index === at} style={{ left: caps[index].x, top: caps[index].y }}>
+              <button key={step.title} type="button" tabIndex={-1} className="gcap" data-on={!finished && index === at} style={{ left: caps[index].x, top: caps[index].y }} onClick={() => onPick(index, false)}>
                 <b>{index + 1}</b>
                 {step.label}
-              </span>
+              </button>
             ))}
 
             {stops.map((stop) => (
@@ -243,6 +268,7 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
                     {node.id === holder && (
                       <motion.span layoutId="work" className="work-token" aria-hidden="true" transition={calm ? { duration: 0 } : { type: "spring", stiffness: 240, damping: 26 }} />
                     )}
+                    <button type="button" className="gnode-hit" aria-label={`Step ${node.step + 1}, ${node.name}`} aria-current={node.id === holder ? "step" : undefined} onClick={() => onPick(node.step, secondHalf(node, steps[node.step]))} />
                   </li>
                 );
               })}
@@ -250,6 +276,11 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
           </div>
         </motion.div>
       </LayoutGroup>
+      {cue && (
+        <p className="graph-cue" aria-hidden="true">
+          Scroll down, or press any step
+        </p>
+      )}
     </div>
   );
 }

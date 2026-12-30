@@ -82,13 +82,13 @@ export const builds: Build[] = [
   },
   {
     id: "recap",
-    title: "Your year as one image, a square per day",
+    title: "Agent Wrapped: your year with agents as one image",
     where: "My own",
     year: "2026",
     mine: true,
-    made: "A page that gives your coding agent one line to run. It counts the tools you use every day and draws your year as a single card.",
+    made: "A page that gives your coding agent one line to run. It counts its own work and the tools connected to it, day by day, and draws your year as a single card.",
     facts: ["Made on your computer", "2 to 5 tools", "Only counts are saved"],
-    links: [{ label: "Make yours", href: "/recap/" }],
+    links: [{ label: "Make yours", href: "/agent-wrapped/" }],
   },
   {
     id: "meditally",

@@ -20,6 +20,29 @@ export function goTo(event: React.MouseEvent, id: string) {
   element.focus({ preventScroll: true });
 }
 
+// Arriving from another page with a section in the address (the recap page's header links here):
+// the sections do not exist until the page has drawn itself, so the browser's own jump misses.
+// Jump now, then keep the section in place while fonts and images settle and the page finds its
+// final length. Stop the moment the reader scrolls for themselves, and after three seconds anyway.
+export function arriveAt() {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  const element = id ? document.getElementById(id) : null;
+  if (!element) return () => undefined;
+  const land = () => element.scrollIntoView({ behavior: "instant", block: "start" });
+  land();
+  const watch = new ResizeObserver(land);
+  watch.observe(document.body);
+  const mine = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+  const stop = () => {
+    watch.disconnect();
+    window.clearTimeout(timer);
+    mine.forEach((name) => window.removeEventListener(name, stop));
+  };
+  const timer = window.setTimeout(stop, 3000);
+  mine.forEach((name) => window.addEventListener(name, stop, { passive: true }));
+  return stop;
+}
+
 // A soft stretch when the wheel pushes past the very top or bottom of the page, easing back
 // when it stops. Normal scrolling is untouched. Apple devices and touch screens already
 // stretch on their own, so this stays out of their way.

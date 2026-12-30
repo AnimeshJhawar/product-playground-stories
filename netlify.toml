@@ -7,6 +7,15 @@
   command = "vite"
   port = 5173
   publish = "dist"
+# The page used to live at /recap/. Old links, and lines people already copied, keep working.
+[[redirects]]
+  from = "/recap"
+  to = "/agent-wrapped/"
+  status = 301
+[[redirects]]
+  from = "/recap/*"
+  to = "/agent-wrapped/:splat"
+  status = 301
 [[redirects]]
   from = "/*"
   to = "/index.html"

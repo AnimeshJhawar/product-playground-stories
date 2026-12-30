@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Year recap card from your own usage data. Python 3.9+, no packages to install.
+"""Agent Wrapped: a card of your year with your coding agent, from your own usage data. Python 3.9+, no packages to install.
 
 Reads, on this computer only:
   Claude Code   ~/.claude/projects/**/*.jsonl      token counts and timestamps
@@ -190,7 +190,7 @@ def mark(name):
 
 
 def headline(title, rows):
-    """One sentence per calendar: each sentence takes the colour of its calendar."""
+    """One word or sentence per calendar: each takes the colour of its calendar."""
     parts = re.split(r"(?<=[.!?])\s+", title.strip())
     if len(rows) < 2 or len(parts) != len(rows):
         return html.escape(title)
@@ -238,7 +238,7 @@ section{{position:absolute;left:90px;width:350px;display:flex;flex-direction:col
 h2{{font-size:28px;line-height:1;display:flex;align-items:center;gap:13px;white-space:nowrap}}.m,h2 img{{width:32px;height:32px;flex:none}}h2 img{{object-fit:contain;filter:brightness(0) invert(1)}}.n{{display:flex;gap:34px}}.n b{{display:block;font-size:50px;line-height:1}}.n p{{margin-top:9px;color:#c4c4c4}}.k{{color:#8f8f8f}}
 .small section{{gap:9px}}.small h2{{font-size:21px;gap:10px}}.small .m,.small h2 img{{width:23px;height:23px}}.small .n{{gap:22px}}.small .n div{{display:flex;align-items:baseline;gap:9px}}.small .n b{{font-size:30px}}.small .n p{{margin:0;font-size:18px}}.small .k{{font-size:17px}}
 .foot,.key{{position:absolute;bottom:46px;color:#a8a8a8}}.foot{{left:90px}}.foot b{{font:600 22px Inter,sans-serif;letter-spacing:0;color:#fff}}.key{{right:90px}}.alone{{right:auto;left:90px}}</style>
-<h1>{headline(title, rows)}</h1><div class="year">Year recap {year}</div><svg class="grid" width="1920" height="1080">{svg}</svg><main class="{'small' if small else ''}">{side}</main>{foot}<p class="key{"" if link else " alone"}">One square per day. Brighter means more.</p></html>"""
+<h1>{headline(title, rows)}</h1><div class="year">Agent Wrapped {year}</div><svg class="grid" width="1920" height="1080">{svg}</svg><main class="{'small' if small else ''}">{side}</main>{foot}<p class="key{"" if link else " alone"}">One square per day. Brighter means more.</p></html>"""
 
 
 def screenshot(src, dst):
@@ -262,7 +262,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--title", default="My year, one square per day")
     a.add_argument("--year", type=int, default=date.today().year)
-    a.add_argument("--out", default="year-recap")
+    a.add_argument("--out", default="agent-wrapped")
     a.add_argument("--wispr", action="append", default=[], help="extra Wispr Flow insights-cache.json, for a second account")
     a.add_argument("--data", action="append", default=[], help="JSON file of counts per day for any other tool")
     a.add_argument("--rows", help='which calendars to show and in what order, for example "Talking,Meetings,Code shipping"')
@@ -309,7 +309,7 @@ def main():
     page = card(o.year, o.title, rows, o.link)
     out = Path(o.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    src, png = out / f"year-recap-{o.year}.html", out / f"year-recap-{o.year}.png"
+    src, png = out / f"agent-wrapped-{o.year}.html", out / f"agent-wrapped-{o.year}.png"
     src.write_text(page, encoding="utf-8")
     png.unlink(missing_ok=True)
     ok = screenshot(src, png)

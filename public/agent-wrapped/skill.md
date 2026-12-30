@@ -1,15 +1,15 @@
 ---
-name: year-recap
-description: Make a year recap card, one 16:9 image with a calendar and a longest streak for each of the 2 to 5 tools the user works with most (coding agents, voice dictation, GitHub, and any connector such as calendar, email, chat or tasks). Use when the user asks for a year recap, a year in review, a streak card, or their usage as an image.
+name: agent-wrapped
+description: Make an Agent Wrapped card, one 16:9 image of the user's year with their coding agent and the connectors it has. It shows a calendar and a longest streak for each of the 2 to 5 tools they work with most (coding agents, voice dictation, GitHub, and any connector such as calendar, email, chat or tasks). Use when the user asks for their Agent Wrapped, a year recap, a year in review, a streak card, or their usage as an image.
 ---
 
-# Year recap
+# Agent Wrapped
 
 ## The card
 
 | Part | What goes there |
 |---|---|
-| **Title** | One short sentence per calendar, in the same order. Each sentence takes its calendar's colour. Example: "I talk. Claude works. Code ships." Keep it under 40 characters so it fits on one line |
+| **Title** | One word per calendar, in the same order, each in the past tense and ending in a full stop. Each word takes its calendar's colour. Example: "Said. Built. Shipped." for talking, the agent working and code shipping. Others: "Met." for meetings, "Replied." for email, "Closed." for tasks. Keep the whole title under 40 characters so it fits on one line |
 | **Colour scheme** | Black background, one bright colour per calendar. `neon` is the default; also `ocean`, `sunset`, `mono`, or the user's own hex colours |
 | **Calendars** | 2 to 5 tools, one square per day, brighter for busier days |
 | **Beside each** | The tool's logo, the year's total and the longest streak of days in a row |
@@ -79,7 +79,7 @@ Count only what the user did, by their local date, from 1 January to today. Read
 Write a title from the tools you ended up with. Python 3.9 or later, nothing to install:
 
 ```bash
-python3 recap.py --title "I plan. Claude works. Tasks close." --theme neon --data tools.json --rows "Meetings,Claude working,Tasks"
+python3 recap.py --title "Met. Built. Closed." --theme neon --data tools.json --rows "Meetings,Claude working,Tasks"
 ```
 
 `--rows` sets the order, which must match the title. Put the tool that explains the others first. Leave out `--data` if there are no extra tools.
@@ -90,7 +90,7 @@ python3 recap.py --title "I plan. Claude works. Tasks close." --theme neon --dat
 | `--year 2026` | A different year |
 | `--no-github` | Do not contact GitHub |
 | `--wispr FILE` | Add a saved `insights-cache.json` from a second Wispr Flow account |
-| `--out FOLDER` | Where to save, `year-recap` by default |
+| `--out FOLDER` | Where to save, `agent-wrapped` by default |
 
 Open the PNG and look at it before you show it. If `image` is null, no Chrome, Edge, Brave or Chromium was found: open the HTML at 1920 x 1080 and take a screenshot.
 
