@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { CalendarClock, FileText, Plus, Trophy, type LucideIcon } from "lucide-react";
 import behanceIcon from "@/assets/behance-logo.png";
@@ -15,6 +15,8 @@ import {
 } from "./content";
 import { builds, dawadaar, type Project } from "./content";
 import CounterToy from "./CounterToy";
+import { goTo } from "./go";
+import { useWide } from "./useWide";
 
 // The sections of the home page below the agents. The words live in content.ts;
 // this file only decides how they are shown.
@@ -213,36 +215,58 @@ function Icon({ of: Shape }: { of: LucideIcon }) {
   );
 }
 
-// The stops so far, oldest first, so the line reads the way time does.
-const school = educationData[0];
 const journey = [
-  { company: school.institution, title: school.degree, period: "2020 – 2024" },
-  // by the date each one began
-  ...["Samsung", "Crackle", "Tata 1mg", "Indian Network"].flatMap((word) =>
-    experiences.filter((job) => job.company.includes(word)).map((job) => ({ company: job.company.replace("Research & Development", "R&D"), title: job.title, period: job.duration })),
-  ),
   ...roles.map((role) => {
     const [title, company] = role.title.split(" @ ");
-    return { company, title, period: role.period };
+    return { company, title, period: role.period, summary: role.summary };
   }),
+  ...experiences.map((job) => ({ company: job.company, title: job.title, period: job.duration, summary: job.summary })),
 ];
 
-// The career as one line with a stop at each place: across the page on a wide screen, down it on
-// a phone. The line inks itself in as the section is read.
+// The career as one line drawn down the page, with a stop at each job. The line inks
+// itself in as the section is read.
 function Path() {
   const list = useRef<HTMLOListElement>(null);
+  const wide = useWide(768);
   const calm = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: list, offset: ["start 85%", "end 60%"] });
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const { scrollYProgress } = useScroll({ target: list, offset: ["start 75%", "end 55%"] });
+  useEffect(() => {
+    const element = list.current;
+    if (!element) return;
+    const watch = new ResizeObserver(() => setSize({ width: element.clientWidth, height: element.clientHeight }));
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
+
+  const row = size.height / journey.length;
+  const xs = journey.map((_, index) => (wide ? (index % 2 ? 0.6 : 0.4) * size.width : 9));
+  let d = `M ${xs[0]} 0 L ${xs[0]} ${row / 2}`;
+  for (let index = 1; index < journey.length; index += 1) {
+    const from = (index - 0.5) * row;
+    const to = (index + 0.5) * row;
+    d += ` C ${xs[index - 1]} ${from + row / 2}, ${xs[index]} ${to - row / 2}, ${xs[index]} ${to}`;
+  }
+  d += ` L ${xs[journey.length - 1]} ${size.height}`;
+
   return (
     <ol className="path" ref={list}>
-      <motion.span className="path-ink" aria-hidden="true" style={{ "--p": calm ? 1 : scrollYProgress } as unknown as React.CSSProperties} />
+      {size.height > 0 && (
+        <svg className="path-line" width={size.width} height={size.height} aria-hidden="true">
+          <path d={d} className="path-rail" />
+          <motion.path d={d} className="path-ink" style={{ pathLength: calm ? 1 : scrollYProgress }} />
+        </svg>
+      )}
       {journey.map((job, index) => (
-        <li key={job.company} data-now={index === journey.length - 1}>
+        <li key={job.company} data-side={wide && index % 2 === 0 ? "left" : "right"} style={{ "--x": `${xs[index]}px` } as React.CSSProperties}>
           <span className="path-dot" aria-hidden="true" />
-          <Logo of={job.company} />
-          <span className="path-when">{job.period}</span>
-          <strong className="path-where v4-display">{job.company}</strong>
-          <span className="path-role">{job.title}</span>
+          <div className="path-text">
+            <Logo of={job.company} />
+            <span className="path-when">{job.period}</span>
+            <strong className="path-where v4-display">{job.company}</strong>
+            <span className="path-role">{job.title}</span>
+            <span className="path-sum">{job.summary}</span>
+          </div>
         </li>
       ))}
     </ol>
@@ -432,21 +456,77 @@ const WAYS = [
   ...socialPlatforms.map((platform) => ({ ...platform, name: platform.name.replace(" Portfolio", "") })),
 ];
 
-// The sign-off under every page: the name as wide as the page, then one quiet line.
-export function SiteFoot() {
+// What the clock in Bengaluru says, and a guess at what I am doing at that hour.
+function Clock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 20000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const time = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true }).format(now);
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(now)) % 24;
+  const guess = hour < 1 ? "I should be asleep" : hour < 7 ? "I am probably asleep" : hour < 10 ? "I am probably planning the day" : hour < 19 ? "I am probably building" : hour < 23 ? "I am probably building something of my own" : "I should be asleep";
+  // How far the reader's own clock is from mine. India is five and a half hours ahead of GMT.
+  const gap = 330 + now.getTimezoneOffset();
+  const span = [Math.floor(Math.abs(gap) / 60) ? `${Math.floor(Math.abs(gap) / 60)} h` : "", Math.abs(gap) % 60 ? `${Math.abs(gap) % 60} min` : ""].filter(Boolean).join(" ");
+  const apart = gap === 0 ? "Same time as you." : `That is ${span} ${gap > 0 ? "ahead of" : "behind"} you.`;
   return (
-    <>
-      {/* The line that clips the name is what gets watched: the name itself starts fully hidden, so it could never count as on screen. */}
-      <motion.p className="site-name v4-display" aria-label="Animesh Jhawar" initial="below" whileInView="up" viewport={{ once: true }}>
-        <motion.span aria-hidden="true" variants={{ below: { y: "105%" }, up: { y: 0 } }} transition={{ duration: 0.9, ease: EASE }}>
-          Animesh Jhawar
-        </motion.span>
+    <span className="site-clock">
+      <i aria-hidden="true" />
+      It is {time} in Bengaluru, so {guess}. {apart}
+    </span>
+  );
+}
+
+const FOOT_LINKS = [
+  { id: "top", label: "Home" },
+  { id: "agents", label: "Agents" },
+  { id: "built", label: "Projects" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+];
+const NAME = "Animesh Jhawar";
+
+// The sign-off under every page, centred: the name as wide as the page with letters that hop
+// under the pointer, the way around the site, where else to find me, and the time where I am.
+// On any other page (`away`) the links lead back to the home page.
+export function SiteFoot({ away = false }: { away?: boolean }) {
+  return (
+    <div className="site-foot">
+      {/* The line that clips the name is what gets watched: the letters start hidden, so they could never count as on screen. */}
+      <motion.p className="site-name v4-display" aria-label={NAME} initial="below" whileInView="up" viewport={{ once: true }} transition={{ staggerChildren: 0.035 }}>
+        {[...NAME].map((letter, index) =>
+          letter === " " ? (
+            <span key={index} className="site-gap" aria-hidden="true" />
+          ) : (
+            <motion.span key={index} aria-hidden="true" variants={{ below: { y: "110%" }, up: { y: 0 } }} transition={{ duration: 0.7, ease: EASE }}>
+              <b>{letter}</b>
+            </motion.span>
+          ),
+        )}
       </motion.p>
+      <nav className="site-links" aria-label="Footer">
+        {FOOT_LINKS.map((link) => (
+          <a key={link.id} href={away ? (link.id === "top" ? "/" : `/#${link.id}`) : `#${link.id}`} onClick={away ? undefined : (event) => goTo(event, link.id)}>
+            {link.label}
+          </a>
+        ))}
+        <a href="/agent-wrapped/">Agent Wrapped</a>
+      </nav>
+      <ul className="site-social">
+        {WAYS.map((way) => (
+          <li key={way.name}>
+            <a href={way.url} {...(way.url.startsWith("mailto:") ? {} : outside)}>
+              {way.name}
+            </a>
+          </li>
+        ))}
+      </ul>
       <p className="v4-small site-end">
-        <span>My own corner of the internet.</span>
-        <span>© 2026, Bengaluru</span>
+        <Clock />
+        <span>My own corner of the internet. © 2026</span>
       </p>
-    </>
+    </div>
   );
 }
 

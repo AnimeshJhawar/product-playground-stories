@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { goTo } from "./go";
 
 // One set of links, shown two ways by the stylesheet: a tall bar across the top on wide screens
@@ -15,19 +15,48 @@ const LINKS = [
 // Sections without their own link light up the nearest link before them.
 const OWNER: Record<string, string> = { cast: "agents", more: "about" };
 
+// A hello for anyone who opens the console, since that is what I would do.
+console.info("%cHello, fellow builder.%c\nYou opened the console, which is what I would have done. Say hi from the Contact section.", "font: 600 16px system-ui; color: #0a0a0a; background: #c8f53b; padding: 4px 10px; border-radius: 6px", "font: 14px system-ui");
+
 // On any other page (`away`), the same links lead back to the home page and its sections.
-export default function SiteNav({ theme, onFlip, away = false }: { theme: "light" | "dark"; onFlip: (from: HTMLElement) => void; away?: boolean }) {
+// `act` is that page's one action. On a phone it takes the place of the section links in the dock,
+// so the thing the page is for sits under the thumb. It returns whether it worked.
+type Act = { label: string; done: string; run: () => Promise<boolean> };
+
+export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "light" | "dark"; onFlip: (from: HTMLElement) => void; away?: boolean; act?: Act }) {
+  const [acted, setActed] = useState(false);
   const [current, setCurrent] = useState(away ? "" : "top");
   const address = (id: string) => (away ? (id === "top" ? "/" : `/#${id}`) : `#${id}`);
   const travel = (id: string) => (away ? undefined : (event: React.MouseEvent) => goTo(event, id));
   const [scrolled, setScrolled] = useState(false); // past the top: the bar tightens into a floating pill
 
+  // The bar wears the colours of whatever section it is over, so it never sits light on dark.
+  // A block that is the same colour in both themes says which with data-under.
+  const [flipped, setFlipped] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+
   useEffect(() => {
-    const read = () => setScrolled(window.scrollY > 40);
+    const read = () => {
+      setScrolled(window.scrollY > 40);
+      const box = bar.current?.getBoundingClientRect();
+      if (!box) return;
+      const line = box.top + box.height / 2;
+      let over = false;
+      document.querySelectorAll<HTMLElement>(".v4-dark:not(.v4-nav), [data-under]").forEach((block) => {
+        const place = block.getBoundingClientRect();
+        if (place.top > line || place.bottom < line) return;
+        over = block.dataset.under ? block.dataset.under !== theme : true;
+      });
+      setFlipped(over);
+    };
     read();
     window.addEventListener("scroll", read, { passive: true });
-    return () => window.removeEventListener("scroll", read);
-  }, []);
+    window.addEventListener("resize", read);
+    return () => {
+      window.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
+    };
+  }, [theme]);
 
   useEffect(() => {
     if (away) return;
@@ -48,7 +77,7 @@ export default function SiteNav({ theme, onFlip, away = false }: { theme: "light
   }, [away]);
 
   return (
-    <nav className="v4-nav" data-scrolled={scrolled} aria-label={away ? "Animesh Jhawar's site" : "Sections"}>
+    <nav ref={bar} className={flipped ? "v4-nav v4-dark" : "v4-nav"} data-scrolled={scrolled} data-away={away || undefined} aria-label={away ? "Animesh Jhawar's site" : "Sections"}>
       <a className="v4-nav-name v4-display" href={address("top")} onClick={travel("top")}>
         Animesh Jhawar
       </a>
@@ -63,6 +92,22 @@ export default function SiteNav({ theme, onFlip, away = false }: { theme: "light
             {link.label}
           </a>
         ))}
+        {act && (
+          <button
+            type="button"
+            className="v4-nav-act"
+            onClick={async () => {
+              if (!(await act.run())) return;
+              setActed(true);
+              window.setTimeout(() => setActed(false), 2200);
+            }}
+          >
+            {acted ? act.done : act.label}
+          </button>
+        )}
+        <button type="button" className="nav-key" aria-label="Open the quick menu" title="Quick menu" onClick={() => window.dispatchEvent(new Event("quick-menu"))}>
+          <kbd aria-hidden="true">/</kbd>
+        </button>
         <button type="button" className="theme-flip" role="switch" aria-checked={theme === "dark"} aria-label="Dark theme" onClick={(event) => onFlip(event.currentTarget)}>
           <span className="theme-knob" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18">

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import FlowGraph from "./FlowGraph";
 import { useWide } from "./useWide";
+import { burst } from "./burst";
 import { CAPABILITIES, type Kind, type Step } from "./flows";
 
 // What the agents do, sold as a promise, with a simplified picture of how. The picture is a
@@ -51,6 +52,24 @@ export default function AgentFlow() {
   const half = finished || tick % 2 === 1; // the second half of a step: the checker answers, the lead collects
   const step = product.steps[at];
   const shift = shiftOf(step, half);
+
+  // Which teams this visit has run to the end. The first finish of each one is marked.
+  const [ran, setRan] = useState<string[]>(() => {
+    try {
+      return JSON.parse(window.sessionStorage.getItem("ran") ?? "[]");
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    if (!finished || ran.includes(product.id)) return;
+    const next = [...ran, product.id];
+    setRan(next);
+    window.sessionStorage.setItem("ran", JSON.stringify(next));
+    const box = track.current?.getBoundingClientRect();
+    if (box) burst(box.left + box.width / 2, box.top + box.height * 0.6, next.length === CAPABILITIES.length ? 60 : 26);
+  }, [finished, product.id, ran]);
+  const tally = ran.length >= CAPABILITIES.length ? "You ran all four teams. That is more testing than most launches get." : `You have run ${ran.length} of ${CAPABILITIES.length} teams.`;
 
   // Where the page's scroll stands inside the run's track, as a number of half-steps.
   useEffect(() => {
@@ -206,6 +225,7 @@ export default function AgentFlow() {
               {finished ? (
                 <>
                   <p className="floor-title v4-display">{product.done}</p>
+                  <p className="floor-line">{tally}</p>
                   <div className="floor-ctl">
                     <button type="button" className="v4-tab" onClick={() => goTick(back)}>
                       Back
