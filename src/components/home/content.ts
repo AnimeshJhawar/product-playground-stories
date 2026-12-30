@@ -2,7 +2,7 @@
 // sections.tsx only decides how they are shown.
 
 // Everything I have built, work and my own, in the order I would show it to someone.
-// "made" is what I did, in my words; "story" is how it went.
+// "made" is my part in it, in one line.
 export type Build = {
   id: string;
   title: string;
@@ -10,7 +10,6 @@ export type Build = {
   year?: string;
   mine: boolean;
   made: string;
-  story?: string;
   facts: string[];
   links?: { label: string; href: string }[];
 };
@@ -23,12 +22,11 @@ export const dawadaar = {
 export const builds: Build[] = [
   {
     id: "ads",
-    title: "Image ads that research, write, draw and wait for a yes",
+    title: "Image ads, from research to a yes",
     where: "Gushwork",
     year: "2026",
     mine: false,
-    made: "I wrote the spec and prototyped it first, then worked alongside the engineers who built the real thing.",
-    story: "It runs Meta ads for industrial businesses: agents research the company and draft the creative, the client approves, and it goes live. The hard part was taste. An AI-made ad has to be good enough that a real business owner says yes, and a person has to sign off at the right moment.",
+    made: "I wrote the spec, prototyped it first, then built it with the engineers.",
     facts: ["Built from zero", "Research to launch", "A person approves"],
   },
   {
@@ -37,8 +35,7 @@ export const builds: Build[] = [
     where: "Gushwork",
     year: "2026",
     mine: false,
-    made: "I shaped it from the first prototype onward: what it says, when it calls and when it emails.",
-    story: "Small businesses lose leads because nobody follows up fast enough. This one calls and emails every new lead in the client's name, handles the replies, and knows when to step back and hand the lead to a person.",
+    made: "I shaped what it says, when it calls and when it emails.",
     facts: ["Calls and emails", "Speaks as the client", "Hands over warm leads"],
   },
   {
@@ -47,8 +44,7 @@ export const builds: Build[] = [
     where: "Gushwork",
     year: "2026",
     mine: false,
-    made: "A team project. I worked on making its quality measurable.",
-    story: "It decides which searches a client's pages should go after, replacing slow manual research.",
+    made: "A team project. My part was making its quality measurable.",
     facts: ["Many agents at once", "Tested before shipping", "Faster runs"],
   },
   {
@@ -57,8 +53,7 @@ export const builds: Build[] = [
     where: "Gushwork",
     year: "2026",
     mine: false,
-    made: "I have been prototyping a way to turn what a business can prove, plus its real photos, into a short vertical video ad.",
-    story: "It takes what a business can show and prove and turns it into a short vertical ad. A person watches the final cut before anything goes out.",
+    made: "My prototype: a short vertical ad from a business's real photos.",
     facts: ["Working prototype", "Checked before a person sees it", "Real product, never invented"],
   },
   {
@@ -67,7 +62,7 @@ export const builds: Build[] = [
     where: "Gushwork",
     year: "2026",
     mine: false,
-    made: "Where I started. I wrote the prompts that generate the images for the pages built to bring a client search traffic.",
+    made: "Where I started: prompts that draw the images on search pages.",
     facts: ["Not an agent, just prompts", "Images for search pages"],
   },
   {
@@ -76,26 +71,25 @@ export const builds: Build[] = [
     where: "Gushwork",
     year: "2026",
     mine: false,
-    made: "I worked on the tool that works out what our AI work costs: the tokens each run used, how many of them were cached, and the live price of each model.",
-    story: "No agents here, just careful plumbing, so nobody has to guess what the AI work costs. Where a number is an estimate, it says so.",
+    made: "I worked on the tool that shows what our AI work costs.",
     facts: ["Tokens and cached tokens", "Live model prices", "Estimates labelled"],
   },
   {
     id: "recap",
-    title: "Your year as one image, a square per day",
+    title: "Agent Wrapped: your year with agents as one image",
     where: "My own",
     year: "2026",
     mine: true,
-    made: "A page that gives your coding agent one line to run. It counts the tools you use every day and draws your year as a single card.",
+    made: "One line for your coding agent, and it draws your year as a card.",
     facts: ["Made on your computer", "2 to 5 tools", "Only counts are saved"],
-    links: [{ label: "Make yours", href: "/recap/" }],
+    links: [{ label: "Make yours", href: "/agent-wrapped/" }],
   },
   {
     id: "meditally",
     title: "Meditally, the first pharmacy prototype",
     where: "My own, during a fellowship",
     mine: true,
-    made: "A prototype I made to put a small pharmacy's stock on a screen. DawaDaar grew out of the same idea.",
+    made: "A prototype that puts a small pharmacy's stock on a screen.",
     facts: ["Prototype", "Inventory"],
     links: [{ label: "Open it", href: "https://meditally.netlify.app/" }],
   },
@@ -104,8 +98,7 @@ export const builds: Build[] = [
     title: "A point of sale for rural pharmacies, on paper first",
     where: "Indian Network for Impact",
     mine: false,
-    made: "I helped make the case for a simple point of sale that rural pharmacies could really use, through interviews and prototype tests.",
-    story: "The work looked at how stock is tracked in rural pharmacies and where a lightweight tool, built on what shops already use, could help.",
+    made: "Interviews and prototype tests for a simple pharmacy point of sale.",
     facts: ["Interviews", "Prototypes", "A written thesis"],
   },
   {
@@ -113,7 +106,7 @@ export const builds: Build[] = [
     title: "DSCoin, a blockchain from scratch",
     where: "My own",
     mine: true,
-    made: "A blockchain I wrote to learn how one works, with transactions and smart contracts.",
+    made: "A blockchain I wrote to learn how one works.",
     facts: ["From scratch", "Smart contracts"],
     links: [{ label: "GitHub", href: "https://github.com/AnimeshJhawar/DS_Coin" }],
   },
@@ -123,8 +116,7 @@ export const builds: Build[] = [
     where: "Tata 1mg",
     year: "2024",
     mine: false,
-    made: "I was the product manager on the redesign of the desktop lab-test booking journey, from home to checkout, with a lean team.",
-    story: "We started with a UX audit, moved the things that build trust to where people look, and reworked search, the test page and checkout. Conversion, search traffic and paid marketing all got better.",
+    made: "Product manager on the desktop lab-test booking redesign.",
     facts: ["10k+ daily users", "+6% conversion", "+10 points CSAT"],
   },
   {
@@ -133,8 +125,7 @@ export const builds: Build[] = [
     where: "Tata 1mg",
     year: "2024",
     mine: false,
-    made: "I worked on partial reports for multi-test packages and on automated callouts for critical results.",
-    story: "People kept asking where their report was. Sending the ready parts early answered that, saved the support team a great deal of time, and kept us within government norms.",
+    made: "Reports sent in parts as they are ready, and alerts for critical results.",
     facts: ["4,000+ reports automated", "20,000 support hours saved", "18% fewer queries"],
   },
   {
@@ -142,8 +133,7 @@ export const builds: Build[] = [
     title: "Fewer, better order messages",
     where: "Tata 1mg",
     mine: false,
-    made: "I worked on redesigning the messages a quick-commerce order sends, and on the dashboards that watch them.",
-    story: "A clear message flow replaced a pile of repeated push notifications. It cost less to run and was calmer for the customer.",
+    made: "Redesigned the messages an order sends, and the dashboards that watch them.",
     facts: ["₹10L saved a year", "55% fewer messages"],
   },
 ];
@@ -395,8 +385,8 @@ export const educationData = [
   }
 ];
 
-// A card can carry a real photo. Only freely licensed ones, each with its credit.
-type LifeItem = { name: string; why: string; image?: string; alt?: string; credit?: string };
+// A card can carry a real photo. Only freely licensed ones. Their credits are listed once, under the cards.
+type LifeItem = { name: string; why: string; image?: string; alt?: string; credit?: string; by?: string };
 export const lifeTopics: { title: string; content: { title: string; items: LifeItem[] } }[] = [
   {
     title: "🎥 Cinema Love",
@@ -417,8 +407,8 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
       items: [
         { name: "Bhagavad Gita", image: "/life/gita.jpg", alt: "A 19th century illustrated Sanskrit page of the Bhagavad Gita, with Krishna and Arjuna on a chariot", credit: "19th century manuscript, public domain", why: "Timeless lessons on duty, clarity of thought, and decision-making under dilemmas." },
         { name: "Atomic Habits", image: "/life/clear.jpg", alt: "James Clear, the author, speaking", credit: "Photo: James Clear, CC BY-SA 4.0, Wikimedia Commons", why: "Building systems for continuous improvement through small, compounding actions." },
-        { name: "The Power of Your Subconscious Mind", why: "Harnessing inner thought processes to build confidence and focus." },
-        { name: "Hooked", why: "Building habit-forming products by understanding human psychology." }
+        { name: "The Power of Your Subconscious Mind", by: "Joseph Murphy", why: "Harnessing inner thought processes to build confidence and focus." },
+        { name: "Hooked", by: "Nir Eyal", why: "Building habit-forming products by understanding human psychology." }
       ]
     }
   },

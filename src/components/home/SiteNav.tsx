@@ -15,8 +15,11 @@ const LINKS = [
 // Sections without their own link light up the nearest link before them.
 const OWNER: Record<string, string> = { cast: "agents", more: "about" };
 
-export default function SiteNav({ theme, onFlip }: { theme: "light" | "dark"; onFlip: (from: HTMLElement) => void }) {
-  const [current, setCurrent] = useState("top");
+// On any other page (`away`), the same links lead back to the home page and its sections.
+export default function SiteNav({ theme, onFlip, away = false }: { theme: "light" | "dark"; onFlip: (from: HTMLElement) => void; away?: boolean }) {
+  const [current, setCurrent] = useState(away ? "" : "top");
+  const address = (id: string) => (away ? (id === "top" ? "/" : `/#${id}`) : `#${id}`);
+  const travel = (id: string) => (away ? undefined : (event: React.MouseEvent) => goTo(event, id));
   const [scrolled, setScrolled] = useState(false); // past the top: the bar tightens into a floating pill
 
   useEffect(() => {
@@ -27,6 +30,7 @@ export default function SiteNav({ theme, onFlip }: { theme: "light" | "dark"; on
   }, []);
 
   useEffect(() => {
+    if (away) return;
     const ids = [...LINKS.map((link) => link.id), ...Object.keys(OWNER)];
     const observer = new IntersectionObserver(
       (entries) => {
@@ -41,20 +45,20 @@ export default function SiteNav({ theme, onFlip }: { theme: "light" | "dark"; on
       if (element) observer.observe(element);
     });
     return () => observer.disconnect();
-  }, []);
+  }, [away]);
 
   return (
-    <nav className="v4-nav" data-scrolled={scrolled} aria-label="Sections">
-      <a className="v4-nav-name v4-display" href="#top" onClick={(event) => goTo(event, "top")}>
+    <nav className="v4-nav" data-scrolled={scrolled} aria-label={away ? "Animesh Jhawar's site" : "Sections"}>
+      <a className="v4-nav-name v4-display" href={address("top")} onClick={travel("top")}>
         Animesh Jhawar
       </a>
       <span className="v4-nav-links">
         {LINKS.map((link) => (
           <a
             key={link.id}
-            href={`#${link.id}`}
+            href={address(link.id)}
             aria-current={current === link.id ? "true" : undefined}
-            onClick={(event) => goTo(event, link.id)}
+            onClick={travel(link.id)}
           >
             {link.label}
           </a>

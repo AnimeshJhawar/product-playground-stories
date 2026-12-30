@@ -1,6 +1,7 @@
 // What the agent products do, said as a promise, with a simplified picture of how.
 // The pictures are deliberately generic: a brief, agents working at once, a maker and a
-// checker, a person at the end. The real pipelines are not described anywhere on this site.
+// checker, a person at the end. The real pipelines are not described anywhere on this site,
+// and every number in a run (how many at once, how many sent back) is made up for the example.
 
 export type Kind = "lead" | "agent" | "checker" | "code" | "person";
 export const KIND_LABEL: Record<Kind, string> = { lead: "Lead agent", agent: "Agent", checker: "Checker", code: "Plain code", person: "Person" };
@@ -9,17 +10,17 @@ export type Stage =
   | { kind: "solo"; name: string }
   | { kind: "code"; name: string }
   | { kind: "gate"; name: string }
-  | { kind: "pair"; a: string; b: string }
-  | { kind: "fan"; lead: string; workers: string[]; group?: string; checks?: boolean };
+  | { kind: "pair"; a: string; b: string; back?: number } // back: how many the checker returned
+  | { kind: "fan"; lead: string; workers: string[]; group?: string; count?: number; checks?: boolean } // count: how many run at once;
 
 export type Choice = { label: string; ends?: string };
-export type Step = { title: string; label: string; stage: Stage; does: string; choices?: Choice[] };
+// gives: what this step hands to the next one, in a word or two
+export type Step = { title: string; label: string; stage: Stage; does: string; gives?: string; choices?: Choice[] };
 
 export type Capability = {
   id: string;
   name: string;
   promise: string; // what comes back, in one line
-  short: string; // who it is for, said once on the first screen so the promise is not repeated
   features: string[];
   steps: Step[];
   done: string;
@@ -28,65 +29,69 @@ export type Capability = {
 const solo = (name: string): Stage => ({ kind: "solo", name });
 const code = (name: string): Stage => ({ kind: "code", name });
 const gate = (name: string): Stage => ({ kind: "gate", name });
-const pair = (a: string, b: string): Stage => ({ kind: "pair", a, b });
-const fan = (lead: string, workers: string[], group?: string): Stage => ({ kind: "fan", lead, workers, group });
+const pair = (a: string, b: string, back?: number): Stage => ({ kind: "pair", a, b, back });
+const fan = (lead: string, workers: string[], group?: string, count?: number): Stage => ({ kind: "fan", lead, workers, group, count });
 
-const brief: Step = { title: "Start with a client", label: "Brief", stage: gate("A person"), does: "Someone names the client and what is wanted." };
+const brief: Step = { title: "Start with a client", label: "Brief", stage: gate("A person"), does: "Someone names the client and what is wanted.", gives: "brief" };
 const approve: Step = { title: "A person says yes", label: "Approve", stage: gate("A person"), does: "Nothing goes out until a person has looked at it." };
 
 export const CAPABILITIES: Capability[] = [
   {
     id: "images",
-    name: "Image ads",
+    name: "Image ads generation agent",
     promise: "Finished image ads for any client.",
-    short: "For a business with no design team.",
     features: ["Reads up on the business first", "Writes the words and draws the pictures", "A person approves before anything runs"],
     steps: [
       brief,
-      { title: "Read up on the business", label: "Research", stage: fan("Lead", [], "Readers"), does: "A lead agent splits the reading between several agents working at once." },
-      { title: "Make the ads", label: "Make", stage: pair("Maker", "Checker"), does: "One agent makes the ads. Another judges them and sends the weak ones back." },
+      { title: "Read up on the business", label: "Research", stage: fan("Lead", [], "Readers", 4), does: "A lead agent splits the reading between four agents working at once.", gives: "notes" },
+      { title: "Decide what to say", label: "Plan", stage: solo("Planner"), does: "One agent turns the notes into six ideas, each a different reason to buy.", gives: "6 ideas" },
+      { title: "Make the ads", label: "Make", stage: pair("Maker", "Checker", 2), does: "One agent writes and draws each ad. Another judges them and sends the weak ones back.", gives: "6 ads" },
+      { title: "Fit every size", label: "Resize", stage: code("Resizer"), does: "No agent needed here. Plain code fits each ad to every size it will run in.", gives: "all sizes" },
       approve,
     ],
     done: "Finished image ads, approved by a person.",
   },
   {
     id: "video",
-    name: "Video ads",
+    name: "Video ads generation agent",
     promise: "Video ads with nothing filmed.",
-    short: "Made from photos the business already has.",
     features: ["Works from what the business can show and prove", "Script, voice and cut", "A person watches the final cut"],
     steps: [
       brief,
-      { title: "Write the script", label: "Script", stage: pair("Writer", "Checker"), does: "One agent writes the script. Another judges it and sends it back until it holds up." },
-      { title: "Produce the video", label: "Produce", stage: fan("Lead", [], "Makers"), does: "A lead agent hands the pictures, the voice and the cut to several agents at once." },
+      { title: "Gather what is real", label: "Gather", stage: solo("Collector"), does: "An agent collects what the business can show and prove: its photos and its facts.", gives: "material" },
+      { title: "Write the script", label: "Script", stage: pair("Writer", "Checker", 1), does: "One agent writes the script. Another judges it and sends it back until it holds up.", gives: "script" },
+      { title: "Produce the parts", label: "Produce", stage: fan("Lead", ["Scenes", "Voice"]), does: "A lead agent hands the scenes and the voice to two agents at once.", gives: "parts" },
+      { title: "Cut it together", label: "Edit", stage: code("Editor"), does: "Plain code joins the scenes, the voice and the captions into one video.", gives: "first cut" },
       approve,
     ],
     done: "A finished video ad, watched by a person.",
   },
   {
     id: "research",
-    name: "Keyword research",
+    name: "SEO keyword research agent",
     promise: "A deep keyword database for any business.",
-    short: "What its buyers type when they search.",
     features: ["Covers every product and service", "Many agents researching at once", "Ready to plan pages from"],
     steps: [
       brief,
-      { title: "Research every product", label: "Research", stage: fan("Lead", [], "Finders"), does: "A lead agent sends several agents out at once, one per product or service." },
-      { title: "Sort and score", label: "Sort", stage: pair("Sorter", "Checker"), does: "One agent sorts what came back. Another checks it and sends the doubtful parts back." },
+      { title: "List what they sell", label: "Map", stage: solo("Mapper"), does: "An agent lists every product and service the business offers.", gives: "9 items" },
+      { title: "Research every product", label: "Research", stage: fan("Lead", [], "Finders", 9), does: "A lead agent sends nine agents out at once, one per product or service.", gives: "raw list" },
+      { title: "Clear out the repeats", label: "Clean", stage: code("Cleaner"), does: "Plain code removes the repeats and the ones that do not fit.", gives: "clean" },
+      { title: "Sort and score", label: "Sort", stage: pair("Sorter", "Checker", 1), does: "One agent sorts what is left. Another checks it and sends the doubtful parts back.", gives: "database" },
       { title: "Hand it over", label: "Deliver", stage: gate("A person"), does: "The database goes to the person who plans the client's pages." },
     ],
     done: "A keyword database, handed to a person.",
   },
   {
     id: "sales",
-    name: "Sales rep",
+    name: "Sales calling agent",
     promise: "Calls, emails and voicemail for every lead.",
-    short: "Follows up before a lead goes cold.",
     features: ["Looks up the calling hours allowed for each place and day", "Buys new phone numbers by itself", "Writes its own scripts", "Hands interested leads to a person"],
     steps: [
-      { title: "Write the scripts", label: "Set up", stage: solo("Writer"), does: "An agent writes the call script and the emails for this client." },
-      { title: "Know the rules", label: "Rules", stage: code("Rules"), does: "Calling hours for each place and day are looked up, then followed without exception." },
-      { title: "Reach every lead", label: "Reach out", stage: fan("Planner", ["Calls", "Emails", "Voicemail"]), does: "Each lead is reached by call, email and voicemail, at hours that are allowed." },
+      { title: "Start with the leads", label: "Brief", stage: gate("A person"), does: "Someone names the client and the leads to reach.", gives: "leads" },
+      { title: "Write the scripts", label: "Scripts", stage: pair("Writer", "Checker", 1), does: "One agent writes the call script and the emails. Another checks them before anyone hears them.", gives: "scripts" },
+      { title: "Know the rules", label: "Rules", stage: code("Rules"), does: "Calling hours for each place and day are looked up, then followed without exception.", gives: "hours" },
+      { title: "Reach every lead", label: "Reach out", stage: fan("Planner", ["Calls", "Emails", "Voicemail"]), does: "Each lead is reached by call, email and voicemail, at hours that are allowed.", gives: "replies" },
+      { title: "Read the replies", label: "Listen", stage: solo("Listener"), does: "An agent reads what each lead said and picks out the ones who are interested.", gives: "warm" },
       { title: "Hand over", label: "Hand over", stage: gate("A person"), does: "An interested lead goes to a person, with what was said." },
     ],
     done: "A warm lead, handed to a person.",

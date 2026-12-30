@@ -23,13 +23,13 @@ function shiftOf(step: Step, half: boolean): { busy: string[]; holder: string; l
         : { busy: crew, holder: crew[0], line: `${stage.group}, several at once` };
     }
     if (half) return { busy: [lead], holder: lead, line: `${stage.lead} collects what came back` };
-    const line = named.length ? `${stage.lead} hands work to ${named.join(", ")}, all at once` : `${stage.lead} runs several at once: ${stage.group?.toLowerCase()}`;
+    const line = named.length ? `${stage.lead} hands work to ${named.join(", ")}, all at once` : `${stage.lead} runs ${stage.count ?? "several"} at once: ${stage.group?.toLowerCase()}`;
     return { busy: [lead, ...crew], holder: lead, line };
   }
   if (stage.kind === "pair") {
     const maker = key("agent", stage.a);
     const checker = key("checker", stage.b);
-    return half ? { busy: [checker], holder: checker, line: `${stage.b} checks it` } : { busy: [maker], holder: maker, line: `${stage.a} makes it` };
+    return half ? { busy: [checker], holder: checker, line: stage.back ? `${stage.b} checks it and sends ${stage.back} back` : `${stage.b} checks it` } : { busy: [maker], holder: maker, line: `${stage.a} makes it` };
   }
   if (stage.kind === "gate") return { busy: [key("person", stage.name)], holder: key("person", stage.name), line: `${stage.name} decides` };
   if (stage.kind === "code") return { busy: [key("code", stage.name)], holder: key("code", stage.name), line: `${stage.name} runs as plain code` };
@@ -38,9 +38,7 @@ function shiftOf(step: Step, half: boolean): { busy: string[]; holder: string; l
 
 export default function AgentFlow() {
   const calm = !!useReducedMotion();
-  const roomy = useWide(1240);
-  const medium = useWide(700);
-  const scale = roomy ? "large" : medium ? "mid" : "small";
+  const scale = useWide(700) ? "wide" : "small";
   const [index, setIndex] = useState(0);
   const [tick, setTick] = useState(0); // half-steps scrolled through; one past the last means finished
   const run = useRef<HTMLDivElement>(null);
@@ -89,6 +87,22 @@ export default function AgentFlow() {
     const top = card ? card.offsetTop - (row.clientHeight - card.offsetHeight) / 2 : finished ? row.scrollHeight : 0;
     row.scrollTo({ left, top, behavior: calm ? "auto" : "smooth" });
   }, [tick, finished, index, calm, scale]);
+
+  // Scroll the page to where a given half-step sits in the track, so the scroll and the picture never disagree.
+  const goTick = (target: number) => {
+    const element = run.current;
+    if (!element) return;
+    const pin = element.firstElementChild as HTMLElement;
+    const top = element.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(pin).top) || 0);
+    const span = element.offsetHeight - pin.offsetHeight;
+    const to = Math.max(0, Math.min(count * 2, target));
+    window.scrollTo({ top: top + (span * (to + 0.5)) / (count * 2 + 1), behavior: calm ? "auto" : "smooth" });
+  };
+  // Only steps with a helper look different in their second half; the others move on in one press.
+  const twoPart = (position: number) => ["fan", "pair"].includes(product.steps[position].stage.kind);
+  const forward = finished ? count * 2 : !half && twoPart(at) ? tick + 1 : (at + 1) * 2;
+  const back = finished ? (twoPart(count - 1) ? count * 2 - 1 : (count - 1) * 2) : half && twoPart(at) ? at * 2 : at === 0 ? 0 : twoPart(at - 1) ? at * 2 - 1 : (at - 1) * 2;
+  const atStart = !finished && at === 0 && !(half && twoPart(0));
 
   // Scroll the page to the start or the end of the run.
   const go = (where: "start" | "end") => {
@@ -151,7 +165,7 @@ export default function AgentFlow() {
 
       <div className="run-head">
         <h3 className="run-title v4-display">How a team of agents works, roughly.</h3>
-        <p className="run-note">A simplified picture, not the real pipeline. Scroll to run it.</p>
+        <p className="run-note">An example run with made-up numbers, not the real pipeline. Scroll to run it, or press any step.</p>
         <div className="v4-tabs" role="tablist" aria-label="Which team to run">
           {CAPABILITIES.map((entry, at) => (
             <button key={entry.id} type="button" role="tab" aria-selected={at === index} className="v4-tab" onClick={() => pick(at)}>
@@ -163,23 +177,44 @@ export default function AgentFlow() {
       <div className="run" ref={run} style={{ "--ticks": count * 2 + 1 } as React.CSSProperties}>
         <div className="run-pin">
           <div className="floor">
-            <FlowGraph key={product.id} id={product.id} steps={product.steps} at={at} half={half} finished={finished} calm={calm} scale={scale} track={track} />
+            <FlowGraph
+              key={product.id}
+              id={product.id}
+              steps={product.steps}
+              at={at}
+              half={half}
+              finished={finished}
+              calm={calm}
+              scale={scale}
+              track={track}
+              cue={tick === 0}
+              onPick={(position, second) => goTick(position * 2 + (second ? 1 : 0))}
+              onStep={(by) => goTick(by === 1 ? forward : back)}
+            />
             <div className="floor-now">
               <p className="floor-step">
                 <strong>{product.name}</strong>
                 <span>{finished ? "Finished" : `Step ${at + 1} of ${count}`}</span>
               </p>
-              <ol className="floor-bar" aria-hidden="true">
+              <ol className="floor-bar">
                 {product.steps.map((entry, position) => (
-                  <li key={entry.label} data-on={!finished && position === at} data-done={finished || position < at} />
+                  <li key={entry.label} data-on={!finished && position === at} data-done={finished || position < at}>
+                    <button type="button" aria-label={`Step ${position + 1}, ${entry.label}`} onClick={() => goTick(position * 2)} />
+                  </li>
                 ))}
               </ol>
               {finished ? (
                 <>
                   <p className="floor-title v4-display">{product.done}</p>
-                  <div className="v4-choices floor-end">
+                  <div className="floor-ctl">
+                    <button type="button" className="v4-tab" onClick={() => goTick(back)}>
+                      Back
+                    </button>
                     <button type="button" className="v4-run" onClick={() => pick(next, true)}>
                       Next: {CAPABILITIES[next].name.toLowerCase()}
+                    </button>
+                    <button type="button" className="floor-skip" onClick={() => go("start")}>
+                      Run it again
                     </button>
                   </div>
                 </>
@@ -188,12 +223,18 @@ export default function AgentFlow() {
                   <p className="floor-title v4-display">{step.title}</p>
                   <p className="floor-line">{shift.line}</p>
                   <p className="floor-does">{step.does}</p>
-                  <p className="floor-hint">
-                    <span>{tick === 0 ? "Scroll to run it" : "Keep scrolling"}</span>
-                    <button type="button" onClick={() => go("end")}>
+                  <div className="floor-ctl">
+                    <button type="button" className="v4-tab" disabled={atStart} onClick={() => goTick(back)}>
+                      Back
+                    </button>
+                    <button type="button" className="v4-run" onClick={() => goTick(forward)}>
+                      {at === count - 1 && (half || !twoPart(at)) ? "Finish" : "Next"}
+                    </button>
+                    <span className="floor-tip">or keep scrolling</span>
+                    <button type="button" className="floor-skip" onClick={() => go("end")}>
                       Skip to the end
                     </button>
-                  </p>
+                  </div>
                 </>
               )}
             </div>
