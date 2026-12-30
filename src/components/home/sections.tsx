@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { CalendarClock, FileText, Plus, Trophy, type LucideIcon } from "lucide-react";
 import behanceIcon from "@/assets/behance-logo.png";
@@ -15,7 +15,6 @@ import {
 } from "./content";
 import { builds, dawadaar, type Project } from "./content";
 import CounterToy from "./CounterToy";
-import { useWide } from "./useWide";
 
 // The sections of the home page below the agents. The words live in content.ts;
 // this file only decides how they are shown.
@@ -118,7 +117,7 @@ export function Builds() {
       <Reveal className="wall-head">
         <h2 className="v4-h2">Everything I have built.</h2>
         <p className="v4-lede">
-          Work and my own projects on one wall. The green ones are mine alone.
+          Work and side projects on one wall.
         </p>
       </Reveal>
 
@@ -127,22 +126,20 @@ export function Builds() {
           const isOpen = open === build.id;
           return (
             <motion.li key={build.id} className="work-card" variants={card} onPointerMove={tilt} onPointerLeave={settle} data-open={isOpen} data-mine={build.mine}>
-              <div className="work-card-face">
+              {/* The card turns green under the pointer and swaps its tags for my part in it. A tap does the same on a phone. */}
+              <div className="work-card-face" onClick={() => setOpen(isOpen ? null : build.id)}>
                 <p className="work-when">{build.year ? `${build.where}, ${build.year}` : build.where}</p>
                 <h3 className="work-title v4-display">{build.title}</h3>
-                <p className="work-sub">{isOpen ? build.story : build.made}</p>
-                <ul className="work-facts">
-                  {build.facts.map((fact) => (
-                    <li key={fact}>{fact}</li>
-                  ))}
-                </ul>
-                {build.story && (
-                  <button type="button" className="work-more" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : build.id)}>
-                    {isOpen ? "Back to what I made" : "How it went"}
-                  </button>
-                )}
+                <div className="work-swap">
+                  <ul className="work-facts">
+                    {build.facts.map((fact) => (
+                      <li key={fact}>{fact}</li>
+                    ))}
+                  </ul>
+                  <p className="work-sub">{build.made}</p>
+                </div>
                 {build.links?.map((link) => (
-                  <a key={link.href} className="work-more" href={link.href} {...(link.href.startsWith("/") ? {} : outside)}>
+                  <a key={link.href} className="work-more" href={link.href} onClick={(event) => event.stopPropagation()} {...(link.href.startsWith("/") ? {} : outside)}>
                     {link.label}
                   </a>
                 ))}
@@ -161,10 +158,7 @@ export function Builds() {
         <div>
           <p className="work-when">My own, on the side, still building</p>
           <h3 id="counter" className="wall-feature-title v4-display">DawaDaar, a pharmacy counter you talk to.</h3>
-          <p className="work-sub">
-            I am building this for small Indian pharmacies. The person at the counter says the order in
-            Hindi, English or a mix, and it writes the bill. This is a working piece of it. Try an order.
-          </p>
+          <p className="work-sub">Say the order in Hindi, English or a mix, and it writes the bill. Try one.</p>
           <p className="v4-links">
             <a className="v4-link" href={dawadaar.demo} {...outside}>
               Open the full demo
@@ -219,58 +213,36 @@ function Icon({ of: Shape }: { of: LucideIcon }) {
   );
 }
 
+// The stops so far, oldest first, so the line reads the way time does.
+const school = educationData[0];
 const journey = [
+  { company: school.institution, title: school.degree, period: "2020 – 2024" },
+  // by the date each one began
+  ...["Samsung", "Crackle", "Tata 1mg", "Indian Network"].flatMap((word) =>
+    experiences.filter((job) => job.company.includes(word)).map((job) => ({ company: job.company.replace("Research & Development", "R&D"), title: job.title, period: job.duration })),
+  ),
   ...roles.map((role) => {
     const [title, company] = role.title.split(" @ ");
-    return { company, title, period: role.period, summary: role.summary };
+    return { company, title, period: role.period };
   }),
-  ...experiences.map((job) => ({ company: job.company, title: job.title, period: job.duration, summary: job.summary })),
 ];
 
-// The career as one line drawn down the page, with a stop at each job. The line inks
-// itself in as the section is read.
+// The career as one line with a stop at each place: across the page on a wide screen, down it on
+// a phone. The line inks itself in as the section is read.
 function Path() {
   const list = useRef<HTMLOListElement>(null);
-  const wide = useWide(768);
   const calm = useReducedMotion();
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  const { scrollYProgress } = useScroll({ target: list, offset: ["start 75%", "end 55%"] });
-  useEffect(() => {
-    const element = list.current;
-    if (!element) return;
-    const watch = new ResizeObserver(() => setSize({ width: element.clientWidth, height: element.clientHeight }));
-    watch.observe(element);
-    return () => watch.disconnect();
-  }, []);
-
-  const row = size.height / journey.length;
-  const xs = journey.map((_, index) => (wide ? (index % 2 ? 0.6 : 0.4) * size.width : 9));
-  let d = `M ${xs[0]} 0 L ${xs[0]} ${row / 2}`;
-  for (let index = 1; index < journey.length; index += 1) {
-    const from = (index - 0.5) * row;
-    const to = (index + 0.5) * row;
-    d += ` C ${xs[index - 1]} ${from + row / 2}, ${xs[index]} ${to - row / 2}, ${xs[index]} ${to}`;
-  }
-  d += ` L ${xs[journey.length - 1]} ${size.height}`;
-
+  const { scrollYProgress } = useScroll({ target: list, offset: ["start 85%", "end 60%"] });
   return (
     <ol className="path" ref={list}>
-      {size.height > 0 && (
-        <svg className="path-line" width={size.width} height={size.height} aria-hidden="true">
-          <path d={d} className="path-rail" />
-          <motion.path d={d} className="path-ink" style={{ pathLength: calm ? 1 : scrollYProgress }} />
-        </svg>
-      )}
+      <motion.span className="path-ink" aria-hidden="true" style={{ "--p": calm ? 1 : scrollYProgress } as unknown as React.CSSProperties} />
       {journey.map((job, index) => (
-        <li key={job.company} data-side={wide && index % 2 === 0 ? "left" : "right"} style={{ "--x": `${xs[index]}px` } as React.CSSProperties}>
+        <li key={job.company} data-now={index === journey.length - 1}>
           <span className="path-dot" aria-hidden="true" />
-          <div className="path-text">
-            <Logo of={job.company} />
-            <span className="path-when">{job.period}</span>
-            <strong className="path-where v4-display">{job.company}</strong>
-            <span className="path-role">{job.title}</span>
-            <span className="path-sum">{job.summary}</span>
-          </div>
+          <Logo of={job.company} />
+          <span className="path-when">{job.period}</span>
+          <strong className="path-where v4-display">{job.company}</strong>
+          <span className="path-role">{job.title}</span>
         </li>
       ))}
     </ol>
@@ -282,13 +254,11 @@ export function About() {
     <section id="about" className="v4-panel about">
       <div className="about-top">
         <Reveal>
-          <h2 className="v4-h2">I would rather build it than describe it.</h2>
+          <h2 className="v4-h2">Product manager by title. Builder by habit.</h2>
         </Reveal>
         <Reveal className="about-words">
           <p className="v4-lede">
-            My title says product manager, but I am happiest with a prototype open. I talk to customers, write
-            the spec, build the first version myself with coding agents, then ship it alongside engineers.
-            Before Gushwork came Tata 1mg, and electrical engineering at IIT Delhi.
+            I talk to customers, write the spec, build the first version myself with coding agents, then ship it with engineers.
           </p>
           <details className="fold">
             <summary>How I build</summary>
@@ -350,16 +320,30 @@ function Life() {
               ) : (
                 <span className="life-poster v4-display" aria-hidden="true">
                   <i>{topicEmoji(topic.title)}</i>
-                  {item.name}
+                  <b>{item.name}</b>
+                  {item.by && <small>{item.by}</small>}
                 </span>
               )}
             </span>
             <strong className="v4-display">{item.name}</strong>
             <span>{item.why}</span>
-            {item.credit && <small className="more-credit">{item.credit}</small>}
           </li>
         ))}
       </ul>
+      {topic.content.items.some((item) => item.credit) && (
+        <details className="fold credits">
+          <summary>Photo credits</summary>
+          <ul className="about-how">
+            {topic.content.items
+              .filter((item) => item.credit)
+              .map((item) => (
+                <li key={item.name}>
+                  <strong>{item.name}.</strong> {item.credit?.replace("Photo: ", "")}
+                </li>
+              ))}
+          </ul>
+        </details>
+      )}
     </>
   );
 }
@@ -448,6 +432,24 @@ const WAYS = [
   ...socialPlatforms.map((platform) => ({ ...platform, name: platform.name.replace(" Portfolio", "") })),
 ];
 
+// The sign-off under every page: the name as wide as the page, then one quiet line.
+export function SiteFoot() {
+  return (
+    <>
+      {/* The line that clips the name is what gets watched: the name itself starts fully hidden, so it could never count as on screen. */}
+      <motion.p className="site-name v4-display" aria-label="Animesh Jhawar" initial="below" whileInView="up" viewport={{ once: true }}>
+        <motion.span aria-hidden="true" variants={{ below: { y: "105%" }, up: { y: 0 } }} transition={{ duration: 0.9, ease: EASE }}>
+          Animesh Jhawar
+        </motion.span>
+      </motion.p>
+      <p className="v4-small site-end">
+        <span>My own corner of the internet.</span>
+        <span>© 2026, Bengaluru</span>
+      </p>
+    </>
+  );
+}
+
 // A short form that reaches me directly, beside every other way to find me.
 export function Contact() {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
@@ -526,16 +528,7 @@ export function Contact() {
           ))}
         </ul>
       </div>
-      {/* The line that clips the name is what gets watched: the name itself starts fully hidden, so it could never count as on screen. */}
-      <motion.p className="site-name v4-display" aria-label="Animesh Jhawar" initial="below" whileInView="up" viewport={{ once: true }}>
-        <motion.span aria-hidden="true" variants={{ below: { y: "105%" }, up: { y: 0 } }} transition={{ duration: 0.9, ease: EASE }}>
-          Animesh Jhawar
-        </motion.span>
-      </motion.p>
-      <p className="v4-small site-end">
-        <span>My own corner of the internet.</span>
-        <span>© 2026, Bengaluru</span>
-      </p>
+      <SiteFoot />
     </section>
   );
 }

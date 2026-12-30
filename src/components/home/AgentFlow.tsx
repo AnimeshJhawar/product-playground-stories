@@ -23,13 +23,13 @@ function shiftOf(step: Step, half: boolean): { busy: string[]; holder: string; l
         : { busy: crew, holder: crew[0], line: `${stage.group}, several at once` };
     }
     if (half) return { busy: [lead], holder: lead, line: `${stage.lead} collects what came back` };
-    const line = named.length ? `${stage.lead} hands work to ${named.join(", ")}, all at once` : `${stage.lead} runs several at once: ${stage.group?.toLowerCase()}`;
+    const line = named.length ? `${stage.lead} hands work to ${named.join(", ")}, all at once` : `${stage.lead} runs ${stage.count ?? "several"} at once: ${stage.group?.toLowerCase()}`;
     return { busy: [lead, ...crew], holder: lead, line };
   }
   if (stage.kind === "pair") {
     const maker = key("agent", stage.a);
     const checker = key("checker", stage.b);
-    return half ? { busy: [checker], holder: checker, line: `${stage.b} checks it` } : { busy: [maker], holder: maker, line: `${stage.a} makes it` };
+    return half ? { busy: [checker], holder: checker, line: stage.back ? `${stage.b} checks it and sends ${stage.back} back` : `${stage.b} checks it` } : { busy: [maker], holder: maker, line: `${stage.a} makes it` };
   }
   if (stage.kind === "gate") return { busy: [key("person", stage.name)], holder: key("person", stage.name), line: `${stage.name} decides` };
   if (stage.kind === "code") return { busy: [key("code", stage.name)], holder: key("code", stage.name), line: `${stage.name} runs as plain code` };
@@ -38,9 +38,7 @@ function shiftOf(step: Step, half: boolean): { busy: string[]; holder: string; l
 
 export default function AgentFlow() {
   const calm = !!useReducedMotion();
-  const roomy = useWide(1240);
-  const medium = useWide(700);
-  const scale = roomy ? "large" : medium ? "mid" : "small";
+  const scale = useWide(700) ? "wide" : "small";
   const [index, setIndex] = useState(0);
   const [tick, setTick] = useState(0); // half-steps scrolled through; one past the last means finished
   const run = useRef<HTMLDivElement>(null);
@@ -167,7 +165,7 @@ export default function AgentFlow() {
 
       <div className="run-head">
         <h3 className="run-title v4-display">How a team of agents works, roughly.</h3>
-        <p className="run-note">A simplified picture, not the real pipeline. Scroll to run it, or press any step.</p>
+        <p className="run-note">An example run with made-up numbers, not the real pipeline. Scroll to run it, or press any step.</p>
         <div className="v4-tabs" role="tablist" aria-label="Which team to run">
           {CAPABILITIES.map((entry, at) => (
             <button key={entry.id} type="button" role="tab" aria-selected={at === index} className="v4-tab" onClick={() => pick(at)}>

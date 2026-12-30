@@ -5,7 +5,7 @@ import { CAPABILITIES } from "./flows";
 import { goTo } from "./go";
 
 // The first screen: the motto, finished by a small line that keeps changing; the person saying
-// it; two of the roles his agents play; and what those agents produce, along the bottom.
+// it; two of the roles his agents play; and the agents by name, along the bottom.
 
 const OBJECTS = ["agents that do the work.", "products people use."];
 
@@ -72,8 +72,7 @@ export default function Hero({ photo }: { photo: string }) {
 
       <div className="hero-foot">
         <p className="v4-lede">
-          I'm Animesh, a product manager who builds. At Gushwork I work on teams of AI agents that make ads, research keywords and follow up leads
-          for small businesses.
+          I'm Animesh. I build teams of AI agents for small businesses.
         </p>
         <p className="v4-links">
           <a className="v4-link v4-link-solid" href="#agents" onClick={(event) => goTo(event, "agents")}>
@@ -89,8 +88,7 @@ export default function Hero({ photo }: { photo: string }) {
         {CAPABILITIES.map((entry) => (
           <li key={entry.id}>
             <a href="#agents" onClick={(event) => goTo(event, "agents")}>
-              <span>{entry.name}</span>
-              <strong className="v4-display">{entry.short}</strong>
+              <strong className="v4-display">{entry.name}</strong>
             </a>
           </li>
         ))}

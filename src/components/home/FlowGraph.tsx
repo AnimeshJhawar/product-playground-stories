@@ -1,4 +1,4 @@
-import React, { useId, useMemo } from "react";
+import React, { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { LayoutGroup, motion } from "framer-motion";
 import { KIND_LABEL, type Kind, type Step } from "./flows";
 
@@ -10,25 +10,32 @@ import { KIND_LABEL, type Kind, type Step } from "./flows";
 // stop the run has a dashed way out. Lines the work is moving along are dashed and moving.
 
 // Sizes for a wide screen and for a phone. COL is one step.
-const SIZES = {
-  large: { COL: 290, W: 228, H: 78, SUB_H: 64, INDENT: 36 },
-  mid: { COL: 190, W: 152, H: 56, SUB_H: 48, INDENT: 26 },
-  small: { COL: 150, W: 128, H: 50, SUB_H: 50, INDENT: 18 },
-};
+type Size = { COL: number; W: number; H: number; SUB_H: number; INDENT: number };
+const SMALL: Size = { COL: 150, W: 128, H: 50, SUB_H: 50, INDENT: 18 };
+// On a wide screen the cards are sized so the whole line fits the room there is, within limits.
+function fit(room: number, count: number): Size {
+  const W = Math.max(124, Math.min(228, Math.floor((room - PAD * 2 - 4) / (count + (count - 1) * 0.42))));
+  const H = Math.round(Math.max(54, Math.min(78, W * 0.38)));
+  return { COL: Math.round(W * 1.42), W, H, SUB_H: Math.round(H * 0.84), INDENT: Math.round(W * 0.16) };
+}
 // The phone drawing: a column of steps, helpers to the right of each.
 const TALL = { PADX: 12, TOP: 30, SIDE: 26, W2: 116, STEP: 44, ROW: 8, LINE: 16 };
-export type GraphSize = keyof typeof SIZES;
-type Size = (typeof SIZES)[GraphSize];
+export type GraphSize = "wide" | "small";
 const PAD = 22;
 const TOP = 44; // room for the step's caption
 const DROP = 30; // from the main line down to whoever hangs below
 const GAP = 12;
 
-type Node = { id: string; step: number; name: string; kind: Kind; x: number; y: number; w: number; h: number; main: boolean; stack?: boolean };
+// note: a count shown under the name, such as how many run at once or how many were sent back
+type Node = { id: string; step: number; name: string; kind: Kind; x: number; y: number; w: number; h: number; main: boolean; stack?: boolean; note?: string };
 // when: 0 in the first half of the step, 1 in the second, 2 through both (down, then back up)
 type Edge = { id: string; d: string; step: number; when: 0 | 1 | 2; arrow?: boolean; back?: boolean };
 type Stop = { id: string; x: number; y: number };
 type Cap = { x: number; y: number };
+// What one step hands to the next, written on the arrow between them
+type Tag = { id: string; step: number; x: number; y: number; text: string };
+const many = (count?: number) => (count ? `${count} at once` : "Several at once");
+const returned = (back?: number) => (back ? `Sent ${back} back` : undefined);
 
 function layoutTall(steps: Step[], size: Size) {
   const { W, H, SUB_H } = size;
@@ -56,13 +63,13 @@ function layoutTall(steps: Step[], size: Size) {
       crew.forEach((member, row) => {
         const top = y + row * (SUB_H + ROW);
         const mid = top + SUB_H / 2;
-        nodes.push({ id: `m${index}w${row}`, step: index, name: member.name, kind: "agent", x: x2, y: top, w: W2, h: SUB_H, main: false, stack: member.stack });
+        nodes.push({ id: `m${index}w${row}`, step: index, name: member.name, kind: "agent", x: x2, y: top, w: W2, h: SUB_H, main: false, stack: member.stack, note: member.stack ? many(stage.count) : undefined });
         edges.push({ id: `b${index}-${row}`, d: `M${x + W} ${y + H / 2} H${x + W + SIDE / 2} V${mid} H${x2}`, step: index, when: 2 });
       });
       tall = Math.max(H, crew.length * (SUB_H + ROW) - ROW);
     } else if (stage.kind === "pair") {
       main(stage.a, "agent");
-      nodes.push({ id: `m${index}w0`, step: index, name: stage.b, kind: "checker", x: x2, y, w: W2, h: SUB_H, main: false });
+      nodes.push({ id: `m${index}w0`, step: index, name: stage.b, kind: "checker", x: x2, y, w: W2, h: SUB_H, main: false, note: returned(stage.back) });
       edges.push({ id: `d${index}`, d: `M${x + W} ${y + H * 0.32} H${x2 - 8}`, step: index, when: 1, arrow: true });
       edges.push({ id: `u${index}`, d: `M${x2} ${y + H * 0.68} H${x + W + 8}`, step: index, when: 1, arrow: true, back: true });
     } else {
@@ -76,7 +83,7 @@ function layoutTall(steps: Step[], size: Size) {
     y += tall + STEP;
   });
 
-  return { nodes, edges, stops, caps, width: x2 + W2 + PADX + 10, height: y - STEP + 18 };
+  return { nodes, edges, stops, caps, tags: [] as Tag[], width: x2 + W2 + PADX + 10, height: y - STEP + 18 };
 }
 
 function layout(steps: Step[], size: Size) {
@@ -84,6 +91,7 @@ function layout(steps: Step[], size: Size) {
   const nodes: Node[] = [];
   const edges: Edge[] = [];
   const stops: Stop[] = [];
+  const tags: Tag[] = [];
   let deepest = 0;
   const below = (row: number) => TOP + H + DROP + row * (SUB_H + GAP);
 
@@ -92,6 +100,8 @@ function layout(steps: Step[], size: Size) {
     const { stage } = step;
     const main = (name: string, kind: Kind) => nodes.push({ id: `m${index}`, step: index, name, kind, x, y: TOP, w: W, h: H, main: true });
     if (index > 0) edges.push({ id: `in${index}`, d: `M${x - (COL - W) + 2} ${TOP + H / 2} H${x - 9}`, step: index, when: 0, arrow: true });
+    const gives = index > 0 ? steps[index - 1].gives : undefined;
+    if (gives) tags.push({ id: `t${index}`, step: index, x: x - (COL - W) / 2, y: TOP + H / 2 - 22, text: gives });
 
     if (stage.kind === "fan") {
       main(stage.lead, stage.checks ? "checker" : "lead");
@@ -100,14 +110,14 @@ function layout(steps: Step[], size: Size) {
       crew.forEach((member, row) => {
         const y = below(row);
         const mid = y + SUB_H / 2;
-        nodes.push({ id: `m${index}w${row}`, step: index, name: member.name, kind: "agent", x: x + INDENT, y, w: W - INDENT, h: SUB_H, main: false, stack: member.stack });
+        nodes.push({ id: `m${index}w${row}`, step: index, name: member.name, kind: "agent", x: x + INDENT, y, w: W - INDENT, h: SUB_H, main: false, stack: member.stack, note: member.stack ? many(stage.count) : undefined });
         edges.push({ id: `b${index}-${row}`, d: `M${x + 11} ${TOP + H} V${mid - 9} Q${x + 11} ${mid} ${x + 20} ${mid} H${x + INDENT}`, step: index, when: 2 });
       });
       deepest = Math.max(deepest, crew.length);
     } else if (stage.kind === "pair") {
       main(stage.a, "agent");
       const y = below(0);
-      nodes.push({ id: `m${index}w0`, step: index, name: stage.b, kind: "checker", x, y, w: W, h: SUB_H, main: false });
+      nodes.push({ id: `m${index}w0`, step: index, name: stage.b, kind: "checker", x, y, w: W, h: SUB_H, main: false, note: returned(stage.back) });
       edges.push({ id: `d${index}`, d: `M${x + W * 0.34} ${TOP + H} V${y - 9}`, step: index, when: 1, arrow: true });
       edges.push({ id: `u${index}`, d: `M${x + W * 0.66} ${y} V${TOP + H + 9}`, step: index, when: 1, arrow: true, back: true });
       deepest = Math.max(deepest, 1);
@@ -125,7 +135,7 @@ function layout(steps: Step[], size: Size) {
   const width = PAD * 2 + (steps.length - 1) * COL + W;
   const height = TOP + H + (deepest ? DROP + deepest * (SUB_H + GAP) - GAP : 0) + PAD;
   const caps: Cap[] = steps.map((_, index) => ({ x: PAD + index * COL, y: 12 }));
-  return { nodes, edges, stops, caps, width, height };
+  return { nodes, edges, stops, caps, tags, width, height };
 }
 
 type State = "idle" | "busy" | "done";
@@ -176,14 +186,24 @@ type Props = {
 };
 
 export default function FlowGraph({ id, steps, at, half, finished, calm, scale, track, cue, onPick, onStep }: Props) {
-  const size = SIZES[scale];
   const uid = useId().replace(/:/g, "");
   const tall = scale === "small";
-  const { nodes, edges, stops, caps, width, height } = useMemo(() => (tall ? layoutTall(steps, size) : layout(steps, size)), [steps, size, tall]);
+  const wrap = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(1100);
+  useLayoutEffect(() => {
+    const element = wrap.current;
+    if (!element) return;
+    setRoom(element.clientWidth);
+    const watch = new ResizeObserver(() => setRoom(element.clientWidth));
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
+  const size = useMemo(() => (tall ? SMALL : fit(room, steps.length)), [tall, room, steps.length]);
+  const { nodes, edges, stops, caps, tags, width, height } = useMemo(() => (tall ? layoutTall(steps, size) : layout(steps, size)), [steps, size, tall]);
   const holder = finished ? null : holderOf(steps[at], at, half);
 
   return (
-    <div className="graph-wrap">
+    <div className="graph-wrap" ref={wrap}>
       <ul className="graph-key">
         {KEY.map((kind) => (
           <li key={kind}>
@@ -199,7 +219,7 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
       <LayoutGroup id={id}>
         <motion.div
           className="graph"
-          data-size={scale}
+          data-size={tall ? "small" : size.W >= 200 ? "large" : "mid"}
           ref={track}
           layoutScroll
           tabIndex={0}
@@ -240,7 +260,14 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
               <button key={step.title} type="button" tabIndex={-1} className="gcap" data-on={!finished && index === at} style={{ left: caps[index].x, top: caps[index].y }} onClick={() => onPick(index, false)}>
                 <b>{index + 1}</b>
                 {step.label}
+                {tall && index > 0 && steps[index - 1].gives && <span className="gcap-gets">gets {steps[index - 1].gives}</span>}
               </button>
+            ))}
+
+            {tags.map((tag) => (
+              <span key={tag.id} className="gtag" data-on={finished || tag.step <= at} style={{ left: tag.x, top: tag.y }}>
+                {tag.text}
+              </span>
             ))}
 
             {stops.map((stop) => (
@@ -264,7 +291,7 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
                   >
                     <span className="glyph" data-kind={node.kind} aria-hidden="true" />
                     <strong>{node.name}</strong>
-                    <small>{node.stack ? "Several at once" : state === "busy" ? "Working" : KIND_LABEL[node.kind]}</small>
+                    <small>{node.stack ? node.note : state === "busy" ? "Working" : state === "done" && node.note ? node.note : KIND_LABEL[node.kind]}</small>
                     {node.id === holder && (
                       <motion.span layoutId="work" className="work-token" aria-hidden="true" transition={calm ? { duration: 0 } : { type: "spring", stiffness: 240, damping: 26 }} />
                     )}
