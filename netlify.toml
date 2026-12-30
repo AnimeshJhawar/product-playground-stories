@@ -9,6 +9,14 @@
   publish = "dist"
 # The page used to live at /recap/. Old links, and lines people already copied, keep working.
 [[redirects]]
+  from = "/recap/year-recap-2026.png"
+  to = "/agent-wrapped/agent-wrapped-2026.png"
+  status = 301
+[[redirects]]
+  from = "/agent-wrapped/year-recap-2026.png"
+  to = "/agent-wrapped/agent-wrapped-2026.png"
+  status = 301
+[[redirects]]
   from = "/recap"
   to = "/agent-wrapped/"
   status = 301
