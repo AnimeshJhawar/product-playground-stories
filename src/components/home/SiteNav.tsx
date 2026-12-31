@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { goTo } from "./go";
+import Mascot from "./Mascot";
 
 // One set of links, shown two ways by the stylesheet: a tall bar across the top on wide screens
 // that tightens into a floating pill once the page scrolls, and a dock under the thumb on phones. The link for the section on screen is marked.
@@ -106,12 +108,71 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
     return () => watch.disconnect();
   }, [spot]);
 
+  // On a phone the bar keeps only what is used most. Everything else is in a menu that opens from
+  // its button as a growing circle, with the small cartoon of me waiting inside.
+  type Box = { x: number; y: number; w: number; h: number };
+  const [menu, setMenu] = useState(false);
+  const [from, setFrom] = useState<Box>({ x: 0, y: 0, w: 44, h: 44 });
+  const [host, setHost] = useState<Element | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const closer = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  useEffect(() => setHost(document.querySelector(".v4") ?? document.body), []);
+  const openMenu = () => {
+    const box = opener.current?.getBoundingClientRect();
+    if (box) setFrom({ x: box.left, y: box.top, w: box.width, h: box.height });
+    setMenu(true);
+  };
+  const shutMenu = useCallback((refocus = true) => {
+    setMenu(false);
+    if (refocus) opener.current?.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    if (!menu) return;
+    const page = document.documentElement;
+    const before = page.style.overflow;
+    page.style.overflow = "hidden";
+    closer.current?.focus({ preventScroll: true });
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") shutMenu();
+      if (event.key !== "Tab") return;
+      // Keep the keyboard inside the menu while it is open.
+      const stops = sheet.current?.querySelectorAll<HTMLElement>("a, button");
+      if (!stops?.length) return;
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      const wrap = event.shiftKey ? document.activeElement === first && last : document.activeElement === last && first;
+      if (!wrap) return;
+      event.preventDefault();
+      wrap.focus();
+    };
+    const wide = () => window.innerWidth >= 768 && shutMenu(false);
+    window.addEventListener("keydown", key);
+    window.addEventListener("resize", wide);
+    return () => {
+      page.style.overflow = before;
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("resize", wide);
+    };
+  }, [menu, shutMenu]);
+  const pick = (id: string) => (event: React.MouseEvent) => {
+    shutMenu(false);
+    if (!away) goTo(event, id);
+  };
+
   return (
+    <>
     <nav ref={bar} className={flipped ? "v4-nav v4-dark" : "v4-nav"} data-scrolled={scrolled} data-away={away || undefined} aria-label={away ? "Animesh Jhawar's site" : "Sections"}>
       <a className="v4-nav-name v4-display" href={address("top")} onClick={travel("top")}>
         Animesh Jhawar
       </a>
       <span className="v4-nav-links" ref={links}>
+        <button ref={opener} type="button" className="nav-menu" aria-label="Menu" aria-haspopup="dialog" aria-expanded={menu} onClick={openMenu}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M4 7.5h16M4 12h16M4 16.5h10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+          <span className="nav-menu-word">Menu</span>
+        </button>
         {pill && <span className="nav-pill" data-push={sliding ? "" : undefined} style={{ translate: `${pill.left}px ${pill.top}px`, width: pill.width, height: pill.height }} aria-hidden="true" />}
         {LINKS.map((link) => (
           <a
@@ -166,5 +227,41 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
         </button>
       </span>
     </nav>
+    {host &&
+      createPortal(
+        <div
+          ref={sheet}
+          className="menu"
+          data-open={menu || undefined}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          // @ts-expect-error inert is a real attribute that this React version does not type
+          inert={menu ? undefined : ""}
+          style={{ "--mx": `${from.x + from.w / 2}px`, "--my": `${from.y + from.h / 2}px`, "--bx": `${from.x}px`, "--by": `${from.y}px`, "--bh": `${from.h}px` } as React.CSSProperties}
+        >
+          <div className="menu-links">
+            {LINKS.map((link, index) => (
+              <a key={link.id} className="v4-display" href={address(link.id)} aria-current={current === link.id ? "true" : undefined} style={{ "--i": index } as React.CSSProperties} onClick={pick(link.id)}>
+                {link.label}
+              </a>
+            ))}
+            <a className="v4-display menu-wrapped" href="/agent-wrapped/" aria-current={away ? "true" : undefined} style={{ "--i": LINKS.length } as React.CSSProperties} onClick={() => shutMenu(false)}>
+              Agent Wrapped{!away && <small>new</small>}
+            </a>
+          </div>
+          <span className="menu-toon">
+            <Mascot />
+          </span>
+          <button ref={closer} type="button" className="menu-close" onClick={() => shutMenu()}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+            Close
+          </button>
+        </div>,
+        host,
+      )}
+    </>
   );
 }

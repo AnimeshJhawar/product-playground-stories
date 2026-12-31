@@ -88,33 +88,16 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     const nav = document.querySelector<HTMLElement>(HOME_NAV);
     if (nav?.dataset.scrolled !== "true") return null;
     const link = peek.current?.isConnected ? peek.current : nav.querySelector<HTMLElement>('.v4-nav-links a[aria-current="true"]');
-    // A phone's dock leaves some links out; then he stands by the first one it does show.
-    if (link?.offsetWidth) return link;
-    return [...nav.querySelectorAll<HTMLElement>(".v4-nav-links a[data-id]")].find((each) => each.offsetWidth) ?? null;
+    return link?.offsetWidth ? link : null; // on a phone he is in the menu instead, not on the bar
   };
   const x = useTransform([place, held, away, tick], ([value, grip, gap]: number[]) => {
     const at = Math.max(0, Math.min(1, grip >= 0 ? grip : value)) * window.innerWidth;
     if (grip >= 0) return at;
     const link = goal();
-    if (link) {
-      const spot = link.getBoundingClientRect().left - 2 + gap;
-      // On a phone's dock he keeps clear of its rounded corner.
-      return window.innerWidth < 768 ? Math.max((document.querySelector(HOME_NAV)?.getBoundingClientRect().left ?? 0) + 12, spot) : spot;
-    }
+    if (link) return link.getBoundingClientRect().left - 2 + gap;
     return window.innerWidth >= 768 ? Math.max(28, at) : at;
   });
   const shift = useTransform(x, (value) => value + 18); // moved with a transform, so the page is not laid out again each frame
-  // On a phone the bar is a dock under the thumb, so he stands on top of it, and hops up onto the
-  // Agent Wrapped pill where that sits in his way. On a wide screen he hangs from the top edge.
-  const floor = useTransform([x, tick], ([value]: number[]) => {
-    const nav = document.querySelector<HTMLElement>(HOME_NAV);
-    if (window.innerWidth >= 768 || !nav) return 0;
-    let top = nav.getBoundingClientRect().top;
-    const pill = nav.querySelector<HTMLElement>(".nav-wrapped")?.getBoundingClientRect();
-    if (pill?.width && value + 30 > pill.left && value + 6 < pill.right) top = Math.min(top, pill.top);
-    return top - 65;
-  });
-  const lift = useSpring(floor, { stiffness: 520, damping: 34 });
   const speed = useVelocity(x);
   const runner = useRef<HTMLSpanElement>(null);
   const side = useRef<number | null>(null); // which side of the nav bar he is on: -1 left, 0 over it, 1 right
@@ -204,10 +187,9 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
         () => {
           away.jump(0);
           again();
-          lift.jump(floor.get());
           delete element.dataset.off;
         },
-        nav ? (window.innerWidth >= 768 ? 560 : 900) : 0, // a phone's dock takes longer to land
+        nav ? 560 : 0,
       );
     };
     const act = () => (element.dataset.act = document.querySelector<HTMLElement>(HOME_LINK)?.dataset.id ?? "");
@@ -318,7 +300,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   });
   if (!mascot) return null;
   return (
-    <motion.span ref={runner} className="runner" style={{ x: shift, y: lift }} data-run="false" data-back="false" data-off="" aria-hidden="true">
+    <motion.span ref={runner} className="runner" style={{ x: shift }} data-run="false" data-back="false" data-off="" aria-hidden="true">
       <Mascot />
       <span className="runner-grip" title="Drag me to move through the page" onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop} />
     </motion.span>
