@@ -103,7 +103,7 @@ def wispr_words(paths):
     accounts = {}
     for path in paths:
         try:
-            snap = json.loads(Path(path).read_text())["snapshot"]
+            snap = json.loads(Path(path).read_text(encoding="utf-8"))["snapshot"]
             rows, who, when = snap["heatmap"]["days"], snap.get("ownerUuid") or str(path), snap.get("reconciledAt") or 0
         except (OSError, ValueError, KeyError, TypeError):
             continue
@@ -228,16 +228,16 @@ def card(year, title, rows, link):
         side += f'<section style="top:{y0:.1f}px;height:{tall:.1f}px"><h2 style="color:{colour}">{mark(name)}{html.escape(name)}</h2><div class="n">{cells}</div><p class="k">Longest streak: {run} {"day" if run == 1 else "days"}</p></section>'
     foot = f'<p class="foot">Make yours: <b>{html.escape(link)}</b></p>' if link else ""
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>{html.escape(title)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
-<style>*{{margin:0;box-sizing:border-box}}body{{width:1920px;height:1080px;overflow:hidden;background:#0a0a0a;color:#fff;font:400 22px/1.2 Inter,system-ui,sans-serif;position:relative}}
-h1,h2,b{{font-family:Unbounded,Inter,sans-serif;font-weight:500;letter-spacing:-.045em}}
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600&display=block" rel="stylesheet">
+<style>*{{margin:0;box-sizing:border-box}}body{{width:1920px;height:1080px;overflow:hidden;background:#0a0a0a;color:#fff;font:400 22px/1.2 "Schibsted Grotesk",system-ui,sans-serif;position:relative}}
+h1,h2,b{{font-family:Unbounded,"Schibsted Grotesk",sans-serif;font-weight:500;letter-spacing:-.045em}}
 h1{{position:absolute;left:87px;top:112px;width:1745px;font-size:{size:.1f}px;line-height:1.1;{'white-space:nowrap' if one else 'text-wrap:balance'}}}
-.year{{position:absolute;left:90px;top:62px;font:500 30px/1 Unbounded,Inter,sans-serif;letter-spacing:-.04em;color:#a8a8a8}}
-.grid{{position:absolute;inset:0}}.s{{font:500 21px Inter,system-ui,sans-serif;fill:#a8a8a8}}
+.year{{position:absolute;left:90px;top:62px;font:500 30px/1 Unbounded,"Schibsted Grotesk",sans-serif;letter-spacing:-.04em;color:#a8a8a8}}
+.grid{{position:absolute;inset:0}}.s{{font:500 21px "Schibsted Grotesk",system-ui,sans-serif;fill:#a8a8a8}}
 section{{position:absolute;left:90px;width:350px;display:flex;flex-direction:column;justify-content:center;gap:15px}}
 h2{{font-size:28px;line-height:1;display:flex;align-items:center;gap:13px;white-space:nowrap}}.m,h2 img{{width:32px;height:32px;flex:none}}h2 img{{object-fit:contain;filter:brightness(0) invert(1)}}.n{{display:flex;gap:34px}}.n b{{display:block;font-size:50px;line-height:1}}.n p{{margin-top:9px;color:#c4c4c4}}.k{{color:#8f8f8f}}
 .small section{{gap:9px}}.small h2{{font-size:21px;gap:10px}}.small .m,.small h2 img{{width:23px;height:23px}}.small .n{{gap:22px}}.small .n div{{display:flex;align-items:baseline;gap:9px}}.small .n b{{font-size:30px}}.small .n p{{margin:0;font-size:18px}}.small .k{{font-size:17px}}
-.foot,.key{{position:absolute;bottom:46px;color:#a8a8a8}}.foot{{left:90px}}.foot b{{font:600 22px Inter,sans-serif;letter-spacing:0;color:#fff}}.key{{right:90px}}.alone{{right:auto;left:90px}}</style>
+.foot,.key{{position:absolute;bottom:46px;color:#a8a8a8}}.foot{{left:90px}}.foot b{{font:600 22px "Schibsted Grotesk",sans-serif;letter-spacing:0;color:#fff}}.key{{right:90px}}.alone{{right:auto;left:90px}}</style>
 <h1>{headline(title, rows)}</h1><div class="year">Agent Wrapped {year}</div><svg class="grid" width="1920" height="1080">{svg}</svg><main class="{'small' if small else ''}">{side}</main>{foot}<p class="key{"" if link else " alone"}">One square per day. Brighter means more.</p></html>"""
 
 
@@ -261,7 +261,8 @@ def screenshot(src, dst):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--title", default="My year, one square per day")
-    a.add_argument("--year", type=int, default=date.today().year)
+    a.set_defaults(year=2026)  # This card is for 2026, whenever it is run.
+    a.add_argument("--use", default="claude,codex,wispr,github", help="which built-in sources to read, for example claude,github")
     a.add_argument("--out", default="agent-wrapped")
     a.add_argument("--wispr", action="append", default=[], help="extra Wispr Flow insights-cache.json, for a second account")
     a.add_argument("--data", action="append", default=[], help="JSON file of counts per day for any other tool")
@@ -272,16 +273,26 @@ def main():
     a.add_argument("--link", default="", help="optional web address to print at the bottom")
     o = a.parse_args()
     keep = lambda c: Counter({d: n for d, n in c.items() if d.startswith(str(o.year)) and n})
-    claude, codex = keep(claude_tokens()), keep(codex_tokens())
+    use = {u.strip().lower() for u in o.use.split(",") if u.strip()}
+    if use - {"claude", "codex", "wispr", "github", "none"}:
+        sys.exit("--use takes claude, codex, wispr and github, separated by commas, or none")
+    # A source that is not in --use is never opened.
+    claude = keep(claude_tokens()) if "claude" in use else Counter()
+    codex = keep(codex_tokens()) if "codex" in use else Counter()
     base = HOME / "Library/Application Support/Wispr Flow/insights-cache.json"
-    words = keep(wispr_words([base, *o.wispr]))
-    commits, prs = (Counter(), 0) if o.no_github else github(o.year)
+    words = keep(wispr_words([base, *o.wispr])) if "wispr" in use else Counter()
+    commits, prs = github(o.year) if "github" in use and not o.no_github else (Counter(), 0)
     commits, ai = keep(commits), claude + codex
     who = "Claude" if claude and not codex else "Codex" if codex and not claude else "AI"
+    if "github" in use and not o.no_github and not commits:
+        print("GitHub gave no contributions. If the user has some, check `gh auth status`.", file=sys.stderr)
+    # Coding agents can clear old logs, so say where the count starts instead of showing unexplained empty months.
+    start = date.fromisoformat(min(ai)) if ai else None
+    unit = f"tokens since {start.day} {start:%b}" if start and start > date(o.year, 1, 31) else "tokens"
     code = [(short(sum(commits.values())), "contributions")] + ([(short(prs), "PRs merged")] if prs else [])
     found = [r for r in [
         ("Talking", words, [(short(sum(words.values())), "words spoken")]),
-        (f"{who} working", ai, [(short(sum(ai.values())), "tokens")]),
+        (f"{who} working", ai, [(short(sum(ai.values())), unit)]),
         ("Code shipping", commits, code), *other_tools(o.data, o.year)] if r[1]]
     names = [r[0] for r in found]
     if o.rows:
@@ -291,7 +302,7 @@ def main():
             sys.exit(f"No data for: {', '.join(missing)}. Found: {', '.join(names) or 'nothing'}")
         found = [next(r for r in found if r[0].lower() == w) for w in want]
     if not found:
-        sys.exit("No usage found for this year in Claude Code, Codex, Wispr Flow, GitHub or your data files.")
+        sys.exit("No usage found for 2026 in Claude Code, Codex, Wispr Flow, GitHub or your data files.")
     if len(found) < MIN_ROWS:
         sys.exit(f"Only found {found[0][0]}. A card needs at least {MIN_ROWS} tools: connect one more and add it with --data.")
     left_out = []
