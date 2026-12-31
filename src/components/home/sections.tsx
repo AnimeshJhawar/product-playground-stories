@@ -67,30 +67,33 @@ function Reveal({ children, delay = 0, className }: { children: React.ReactNode;
 
 // A thin line across the top that grows as the page is read, with the small cartoon of me at its
 // tip: he runs while the page moves, turns around when it goes back up, and stands when it stops.
-// Where the cartoon stands on a wide screen: just left of the nav link for the section on screen.
-const HOME_LINK = '.v4-nav:not([data-away]) .v4-nav-links a[aria-current="true"]';
-const tabSpot = () => {
-  if (window.innerWidth < 768) return null;
-  const link = document.querySelector(HOME_LINK);
-  return link ? link.getBoundingClientRect().left - 2 : null;
-};
+// The small floating nav bar on the home page, and the link in it for the section on screen.
+const HOME_NAV = ".v4-nav:not([data-away])";
+const HOME_LINK = `${HOME_NAV} .v4-nav-links a[aria-current="true"]`;
 
 export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   const { scrollYProgress } = useScroll();
-  // A tight follow: the line keeps pace with the page with no slow start and no drifting to a stop.
-  const scaleX = useSpring(scrollYProgress, { stiffness: 900, damping: 62, mass: 1 });
+  const place = useSpring(scrollYProgress, { stiffness: 900, damping: 62, mass: 1 });
   // He is also a handle: drag him along the top and the page scrolls with him, start to end.
   const held = useMotionValue(-1);
-  // On a wide screen he lives on the nav bar, beside the link for the section on screen, and runs
-  // from tab to tab when the section changes. `away` is how far he still is from his tab.
-  // Where there is no such link (a phone, the Agent Wrapped page) he runs along the line instead.
+  // On a wide screen he lives on the nav bar once it has shrunk into its floating shape: beside
+  // the link for the section on screen, or beside the link under the pointer. `away` is how far
+  // he still is from that link. Before the bar shrinks he is out of sight, so he never has to
+  // chase a bar that is changing shape. Where there is no such bar (a phone, the Agent Wrapped
+  // page) he runs along the top of the screen instead.
   const away = useMotionValue(0);
-  const tick = useMotionValue(0); // nudged when the nav bar moves or changes shape, so his place is read again
-  const x = useTransform([scaleX, held, away, tick], ([value, grip, gap]: number[]) => {
+  const tick = useMotionValue(0); // nudged when the nav bar moves, so his place is read again
+  const peek = useRef<HTMLElement | null>(null); // the nav link under the pointer
+  const goal = () => {
+    if (window.innerWidth < 768) return null;
+    if (document.querySelector<HTMLElement>(HOME_NAV)?.dataset.scrolled !== "true") return null;
+    return peek.current?.isConnected ? peek.current : document.querySelector<HTMLElement>(HOME_LINK);
+  };
+  const x = useTransform([place, held, away, tick], ([value, grip, gap]: number[]) => {
     const at = Math.max(0, Math.min(1, grip >= 0 ? grip : value)) * window.innerWidth;
     if (grip >= 0) return at;
-    const spot = tabSpot();
-    if (spot !== null) return spot + gap;
+    const link = goal();
+    if (link) return link.getBoundingClientRect().left - 2 + gap;
     return window.innerWidth >= 768 ? Math.max(28, at) : at;
   });
   const left = useTransform(x, (value) => `${value + 18}px`);
@@ -99,26 +102,36 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   const side = useRef<number | null>(null); // which side of the nav bar he is on: -1 left, 0 over it, 1 right
   const over = useRef<Element | null>(null); // the nav item he is passing
   const trip = useRef<ReturnType<typeof animate>>();
+  const press = useRef<{ x: number; dragging: boolean } | null>(null);
 
-  // Run from wherever he is now to his tab, and give the tab a knock on arrival.
+  // Run from wherever he is now to his link, and give the link a knock on arrival.
   const goHome = (from: number) => {
-    const spot = tabSpot();
-    if (spot === null) return;
+    const link = goal();
+    if (!link) return;
+    const spot = link.getBoundingClientRect().left - 2;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     trip.current?.stop();
-    away.set(calm ? 0 : from - spot);
     if (calm || Math.abs(from - spot) < 4) return away.set(0);
+    away.set(from - spot);
     const way = from < spot ? "r" : "l";
     trip.current = animate(away, 0, { type: "spring", stiffness: 150, damping: 21 });
     window.setTimeout(() => {
-      const link = document.querySelector<HTMLElement>(HOME_LINK);
-      if (!link || held.get() >= 0) return;
+      if (goal() !== link || held.get() >= 0 || link.dataset.hit) return;
       link.dataset.hit = way;
       window.setTimeout(() => delete link.dataset.hit, 440);
     }, 330);
   };
 
+  // A press that does not move is a click: he jumps and throws sparks. Only a real drag scrolls.
   const pull = (event: React.PointerEvent) => {
+    const start = press.current;
+    if (!start) return;
+    if (!start.dragging) {
+      if (Math.abs(event.clientX - start.x) < 6) return;
+      start.dragging = true;
+      trip.current?.stop();
+      if (runner.current) runner.current.dataset.held = "";
+    }
     const part = Math.max(0, Math.min(1, event.clientX / window.innerWidth));
     held.set(part);
     window.scrollTo({ top: part * (document.documentElement.scrollHeight - window.innerHeight), behavior: "instant" });
@@ -126,44 +139,103 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   const grab = (event: React.PointerEvent<HTMLSpanElement>) => {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    trip.current?.stop();
-    if (runner.current) runner.current.dataset.held = "";
-    pull(event);
+    press.current = { x: event.clientX, dragging: false };
   };
   const drop = () => {
-    if (held.get() < 0) return;
+    const start = press.current;
+    press.current = null;
+    const element = runner.current;
+    if (!start || !element) return;
+    if (!start.dragging) {
+      const box = element.querySelector(".mascot")?.getBoundingClientRect();
+      if (box) burst(box.left + box.width / 2, box.top + box.height / 2, 12);
+      element.dataset.hop = "";
+      window.setTimeout(() => delete element.dataset.hop, 620);
+      return;
+    }
     const from = held.get() * window.innerWidth;
-    scaleX.jump(held.get());
+    place.jump(held.get());
     held.set(-1);
-    if (runner.current) delete runner.current.dataset.held;
+    delete element.dataset.held;
     goHome(from);
   };
 
   useEffect(() => {
-    if (!mascot) return;
-    const nav = document.querySelector(".v4-nav");
+    const element = runner.current;
+    if (!mascot || !element) return;
+    const nav = document.querySelector<HTMLElement>(HOME_NAV);
     const again = () => tick.set(tick.get() + 1);
     let frame = 0;
+    let show = 0;
+    let quiet = 0;
     const follow = (until: number) => {
-      // the bar is changing shape: keep him glued to his tab until it settles
       again();
       if (performance.now() < until) frame = requestAnimationFrame(() => follow(until));
     };
+    // Out of sight until the bar has finished shrinking; gone again the moment it grows back.
+    const sync = () => {
+      window.clearTimeout(show);
+      const waits = !!nav && window.innerWidth >= 768 && nav.dataset.scrolled !== "true";
+      if (waits) return void (element.dataset.off = "");
+      if (!("off" in element.dataset)) return;
+      show = window.setTimeout(
+        () => {
+          away.set(0);
+          again();
+          delete element.dataset.off;
+        },
+        nav && window.innerWidth >= 768 ? 560 : 0,
+      );
+    };
+    const act = () => (element.dataset.act = document.querySelector<HTMLElement>(HOME_LINK)?.dataset.id ?? "");
     const watch = new MutationObserver((changes) => {
-      if (changes.some((change) => change.attributeName === "aria-current") && held.get() < 0) goHome(x.get());
+      if (changes.some((change) => change.attributeName === "data-scrolled")) sync();
+      if (changes.some((change) => change.attributeName === "aria-current")) {
+        act();
+        if (held.get() < 0 && !peek.current && !("off" in element.dataset)) goHome(x.get());
+      }
       cancelAnimationFrame(frame);
       follow(performance.now() + 700);
     });
     if (nav) watch.observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current", "data-scrolled"] });
-    window.addEventListener("scroll", again, { passive: true });
-    window.addEventListener("resize", again);
+    // While the page is moving he does the move that belongs to the section on screen.
+    const moved = () => {
+      again();
+      element.dataset.busy = "";
+      window.clearTimeout(quiet);
+      quiet = window.setTimeout(() => delete element.dataset.busy, 700);
+    };
+    // Point at a link and he comes over to it; leave the links and he goes back to his own.
+    const look = (to: HTMLElement | null) => {
+      if (to === peek.current || held.get() >= 0 || "off" in element.dataset) return;
+      const from = x.get();
+      peek.current = to;
+      goHome(from);
+    };
+    const links = nav?.querySelector<HTMLElement>(".v4-nav-links");
+    const hover = (event: MouseEvent) => look((event.target as HTMLElement).closest<HTMLElement>("a[data-id]"));
+    const leave = () => look(null);
+    links?.addEventListener("mouseover", hover);
+    links?.addEventListener("mouseleave", leave);
+    const resized = () => {
+      sync();
+      again();
+    };
+    window.addEventListener("scroll", moved, { passive: true });
+    window.addEventListener("resize", resized);
+    act();
+    sync();
     follow(performance.now() + 1500); // fonts and layout settle after load
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(show);
+      window.clearTimeout(quiet);
       trip.current?.stop();
       watch.disconnect();
-      window.removeEventListener("scroll", again);
-      window.removeEventListener("resize", again);
+      links?.removeEventListener("mouseover", hover);
+      links?.removeEventListener("mouseleave", leave);
+      window.removeEventListener("scroll", moved);
+      window.removeEventListener("resize", resized);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mascot]);
@@ -171,7 +243,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   useMotionValueEvent(speed, "change", (value) => {
     const element = runner.current;
     if (!element) return;
-    const moving = Math.abs(value) > 6;
+    const moving = Math.abs(value) > 6 && !("off" in element.dataset);
     element.dataset.run = String(moving);
     if (moving) element.dataset.back = String(value < 0);
   });
@@ -181,7 +253,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     const element = runner.current;
     const nav = document.querySelector<HTMLElement>(".v4-nav");
     if (!mascot || !element || !nav || window.innerWidth < 768) return;
-    const running = held.get() < 0 && Math.abs(speed.get()) > 60; // really running, not the bar shifting under him
+    const running = held.get() < 0 && !("off" in element.dataset) && Math.abs(speed.get()) > 60; // really running, not the bar shifting under him
     const box = nav.getBoundingClientRect();
     const now = nav.dataset.scrolled !== "true" ? null : value < box.left ? -1 : value > box.right ? 1 : 0;
     if (running && now !== null && side.current !== null && now !== side.current) {
@@ -197,28 +269,24 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     side.current = now;
     let item: Element | null = null;
     nav.querySelectorAll(".v4-nav-name, .v4-nav-links > a, .v4-nav-links > button").forEach((each) => {
-      const place = each.getBoundingClientRect();
-      if (place.width && value >= place.left && value <= place.right) item = each;
+      const spot = each.getBoundingClientRect();
+      if (spot.width && value >= spot.left && value <= spot.right) item = each;
     });
     if (item !== over.current) {
       const hit = item as HTMLElement | null;
-      if (hit && running) {
+      if (hit && running && !hit.dataset.hit) {
         hit.dataset.hit = speed.get() < 0 ? "l" : "r";
         window.setTimeout(() => delete hit.dataset.hit, 440);
       }
       over.current = item;
     }
   });
+  if (!mascot) return null;
   return (
-    <>
-      <motion.div className="reading-line" style={{ scaleX }} aria-hidden="true" />
-      {mascot && (
-        <motion.span ref={runner} className="runner" style={{ left }} data-run="false" data-back="false" aria-hidden="true">
-          <Mascot />
-          <span className="runner-grip" title="Drag me to move through the page" onPointerDown={grab} onPointerMove={(event) => held.get() >= 0 && pull(event)} onPointerUp={drop} onPointerCancel={drop} />
-        </motion.span>
-      )}
-    </>
+    <motion.span ref={runner} className="runner" style={{ left }} data-run="false" data-back="false" data-off="" aria-hidden="true">
+      <Mascot />
+      <span className="runner-grip" title="Drag me to move through the page" onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop} />
+    </motion.span>
   );
 }
 

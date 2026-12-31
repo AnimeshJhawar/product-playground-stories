@@ -802,6 +802,31 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .runner[data-held] .runner-grip { cursor: grabbing; }
 .runner:has(.runner-grip:hover) .mascot, .runner[data-held] .mascot { translate: 0 4px; }
 .runner[data-held] .mascot { filter: drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.4)); }
+/* Out of sight until the nav bar has shrunk into its floating shape */
+.runner[data-off] .mascot { opacity: 0; scale: 0.5; translate: 0 -10px; }
+.runner[data-off] .runner-grip { pointer-events: none; }
+/* While the page is moving he does the move that belongs to the section on screen */
+.runner[data-busy][data-run="false"] .mascot-body { animation: mascot-bob 0.4s ease-in-out infinite; }
+.runner[data-busy][data-run="false"][data-act="home"] .mascot-arm.mascot-a { animation: toon-wave 0.3s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="agents"] .mascot-arm.mascot-a { animation: toon-juggle-a 0.32s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="agents"] .mascot-arm.mascot-b { animation: toon-juggle-b 0.32s ease-in-out infinite alternate-reverse; }
+.runner[data-busy][data-run="false"][data-act="built"] .mascot-arm.mascot-a { animation: toon-hammer 0.26s cubic-bezier(0.6, 0, 0.9, 0.4) infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="built"] .mascot-body { animation: toon-squash 0.52s ease-in-out infinite; }
+.runner[data-busy][data-run="false"][data-act="about"] .mascot-body { animation: toon-sway 0.5s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="about"] .mascot-arm.mascot-b { animation: toon-chin 0.5s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="contact"] .mascot-arm.mascot-a { animation: toon-juggle-a 0.2s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="contact"] .mascot-arm.mascot-b { animation: toon-juggle-b 0.2s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="contact"] .mascot-leg.mascot-a { animation: toon-kick 0.2s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="contact"] .mascot-leg.mascot-b { animation: toon-kick 0.2s ease-in-out infinite alternate-reverse; }
+@keyframes toon-wave { from { rotate: -125deg; } to { rotate: -165deg; } }
+@keyframes toon-juggle-a { from { rotate: -50deg; } to { rotate: -150deg; } }
+@keyframes toon-juggle-b { from { rotate: 50deg; } to { rotate: 150deg; } }
+@keyframes toon-hammer { from { rotate: -170deg; } to { rotate: -55deg; } }
+@keyframes toon-squash { 50% { transform: scaleY(0.93) translateY(1px); } }
+@keyframes toon-sway { from { rotate: -6deg; } to { rotate: 6deg; } }
+@keyframes toon-chin { from { rotate: 150deg; } to { rotate: 165deg; } }
+@keyframes toon-kick { from { rotate: -14deg; } to { rotate: 14deg; } }
+@media (prefers-reduced-motion: reduce) { .runner[data-busy] .mascot * { animation: none !important; } }
 .runner[data-hop] .mascot { animation: toon-hop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
 @keyframes toon-hop { 35% { translate: 0 -15px; rotate: -6deg; } 75% { translate: 0 3px; } }
 .runner[data-bonk] .mascot { animation: toon-bonk 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
