@@ -168,7 +168,10 @@ export default function AgentFlow() {
           <span>gushwork.ai</span>
         </a>
         <h2 className="v4-h2">What I build at work.</h2>
-        <p className="v4-lede">Gushwork helps industrial small businesses get found and win customers. These are four teams of AI agents I work on there. Name a client, and a team comes back with finished work that another agent has already checked.</p>
+        <p className="v4-lede">
+          <span className="next-long">Gushwork helps industrial small businesses get found and win customers. These are four teams of AI agents I work on there. Name a client, and a team comes back with finished work that another agent has already checked.</span>
+          <span className="next-short">Four teams of AI agents I work on at Gushwork. Name a client, and a team comes back with finished work.</span>
+        </p>
       </div>
 
       <ul className="caps" ref={caps}>

@@ -1,0 +1,49 @@
+/* Phone only: less crowding. Loaded after home.css, so a rule here wins at equal weight. */
+@media (max-width: 767px) {
+  /* 1. Section intros: a size down, and the long one above the agent cards has a shorter phone wording (in AgentFlow.tsx). */
+  .v4-lede { font-size: 1rem; }
+
+  /* 2. Agent cards: every card is as tall as the tallest, so the short ones had a hole in the
+     middle. Smaller type and tighter rows bring the tallest one down. */
+  .cap { gap: 1rem; padding: 1.25rem 1.1rem; }
+  .cap-get { font-size: 1.7rem; }
+  .cap-side { gap: 0.75rem; }
+  .cap-features { font-size: 0.95rem; }
+  .cap-features li { padding: 0.5rem 0; }
+
+  /* 3. Project cards: two small tags on one line, not three stacked pills. */
+  .work-card-face { min-height: 0; padding: 1.25rem; }
+  .work-facts { flex-wrap: nowrap; overflow: hidden; }
+  .work-facts li { flex: none; font-size: 0.74rem; padding: 0.22rem 0.55rem; white-space: nowrap; }
+  .work-facts li:nth-child(n + 3) { display: none; }
+  .work-sub { font-size: 0.92rem; }
+
+  /* 4. DawaDaar: its two links share a line, and the sample orders are one row to swipe. */
+  .v4 .wall-feature .v4-link { font-size: 0.82rem; padding: 0.38rem 0.75rem; }
+  .till-chips { flex-wrap: nowrap; margin-inline: -1rem; padding-inline: 1rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .till-chips::-webkit-scrollbar { display: none; }
+  .till-chip { flex: none; white-space: nowrap; }
+
+  /* 5. The career line: every stop is as tall as the tallest (the line is drawn on equal rows),
+     so the logo sits beside the dates, and each summary keeps two lines. */
+  .path-title { margin-top: 3rem; }
+  .path li { min-height: 0; padding: 0.8rem 0; }
+  .path-text { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.7rem; align-items: center; margin-left: calc(var(--x) + 1.5rem); }
+  .path-text > * { grid-column: 1 / -1; }
+  .path-text .logo-tile { grid-column: 1; height: 2.1rem; max-width: 6.5rem; margin-bottom: 0.3rem; border-radius: 8px; }
+  .path-text .logo-tile + .path-when { grid-column: 2; margin-bottom: 0.3rem; }
+  .path-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 0.9rem; }
+
+  /* 6. Ways to reach me: email keeps its own row and its address, the other five are a grid of
+     two with their names only (the same six are spelled out again in the sign-off below). */
+  .contact-ways { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1rem; }
+  .contact-ways li:first-child { grid-column: 1 / -1; }
+  .v4 .contact-ways a { gap: 0.7rem; padding: 0.7rem 0; }
+  .contact-ways .icon-tile { width: 2.4rem; height: 2.4rem; }
+  .contact-ways strong { font-size: 1.02rem; }
+  .contact-ways li:not(:first-child) .contact-way span { display: none; }
+
+  /* 7. Agent Wrapped: under the one main button, the other copies are two to a row. */
+  .aw .go .acts button:not(.main), .aw .go .acts a { min-height: 2.6rem; padding: 0 0.7rem; font-size: 0.85rem; }
+  .aw .go .acts svg { margin-right: 0.35rem; }
+}
