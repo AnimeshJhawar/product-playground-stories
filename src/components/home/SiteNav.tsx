@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { goTo } from "./go";
-import Mascot from "./Mascot";
 
 // One set of links, shown two ways by the stylesheet: a tall bar across the top on wide screens
 // that tightens into a floating pill once the page scrolls, and a dock under the thumb on phones. The link for the section on screen is marked.
@@ -77,13 +76,12 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
     return () => observer.disconnect();
   }, [away]);
 
-  // The mark behind the current link is one shape that moves. When the section changes, the small
-  // cartoon of me drops onto the bar behind it and pushes it across to the new link.
+  // The mark behind the current link is one shape that slides from link to link. On a wide screen
+  // the small cartoon of me is standing at that link when it happens (see ReadingLine).
   type Spot = { left: number; top: number; width: number; height: number };
   const links = useRef<HTMLSpanElement>(null);
   const [pill, setPill] = useState<Spot | null>(null);
-  const [push, setPush] = useState<{ left: number; back: boolean; stage: "in" | "go" | "out" } | null>(null);
-  const was = useRef(current);
+  const [sliding, setSliding] = useState(false);
   const now = useRef(current);
   const spot = useCallback((id: string): Spot | null => {
     const link = links.current?.querySelector<HTMLElement>(`a[data-id="${id}"]`);
@@ -91,34 +89,11 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
   }, []);
 
   useEffect(() => {
-    const from = spot(was.current);
-    const to = spot(current);
-    was.current = current;
     now.current = current;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!from || !to || calm || from.left === to.left) return setPill(to);
-    const back = to.left < from.left;
-    const behind = (place: Spot) => (back ? place.left + place.width : place.left);
-    const say = (busy: boolean) => window.dispatchEvent(new CustomEvent("toon-busy", { detail: busy }));
-    setPush({ left: behind(from), back, stage: "in" });
-    say(true);
-    const timers = [
-      window.setTimeout(() => {
-        setPill(to);
-        setPush({ left: behind(to), back, stage: "go" });
-      }, 260),
-      window.setTimeout(() => setPush({ left: behind(to), back, stage: "out" }), 260 + 640),
-      window.setTimeout(() => {
-        setPush(null);
-        say(false);
-      }, 260 + 640 + 300),
-    ];
-    return () => {
-      timers.forEach(window.clearTimeout);
-      setPush(null);
-      setPill(spot(now.current));
-      say(false);
-    };
+    setSliding(true);
+    setPill(spot(current));
+    const done = window.setTimeout(() => setSliding(false), 520);
+    return () => window.clearTimeout(done);
   }, [current, spot]);
 
   // The links change size when the bar tightens and when the font arrives: keep the mark on its link.
@@ -137,12 +112,7 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
         Animesh Jhawar
       </a>
       <span className="v4-nav-links" ref={links}>
-        {pill && <span className="nav-pill" data-push={push ? "" : undefined} style={pill} aria-hidden="true" />}
-        {push && (
-          <span className="nav-toon" data-stage={push.stage} data-run={push.stage === "go"} data-back={push.back} style={{ left: push.left }} aria-hidden="true">
-            <Mascot />
-          </span>
-        )}
+        {pill && <span className="nav-pill" data-push={sliding ? "" : undefined} style={pill} aria-hidden="true" />}
         {LINKS.map((link) => (
           <a
             key={link.id}
