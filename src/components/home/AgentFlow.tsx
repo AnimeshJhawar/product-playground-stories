@@ -60,7 +60,7 @@ export default function AgentFlow() {
     if (!list) return;
     const watch = new IntersectionObserver(
       (entries) => entries.forEach((entry) => entry.isIntersecting && setLit(Number((entry.target as HTMLElement).dataset.cap))),
-      { rootMargin: "-45% 0px -45% 0px" },
+      { rootMargin: "-45% -45% -45% -45%" }, // a small box in the middle of the screen, so it works for a stack and for a row
     );
     list.querySelectorAll(".cap").forEach((card) => watch.observe(card));
     return () => watch.disconnect();

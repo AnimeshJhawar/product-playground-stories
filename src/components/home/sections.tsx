@@ -17,6 +17,7 @@ import {
 import { builds, dawadaar, type Build, type Project } from "./content";
 import { burst } from "./burst";
 import CounterToy from "./CounterToy";
+import HelloToon from "./HelloToon";
 import { goTo } from "./go";
 import { useWide } from "./useWide";
 
@@ -412,6 +413,7 @@ const COLS = 4;
 export function Builds() {
   const calm = !!useReducedMotion();
   const moving = useWide(1200) && !calm;
+  const swipe = !useWide(768); // on a phone the wall is one row you swipe through
   const [open, setOpen] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const [seen, setSeen] = useState(1);
@@ -438,11 +440,12 @@ export function Builds() {
       const cards = section.current?.querySelectorAll(".work-card") ?? [];
       let passed = 0;
       cards.forEach((card) => {
-        if (card.getBoundingClientRect().top < window.innerHeight * 0.72) passed += 1;
+        const box = card.getBoundingClientRect();
+        if (swipe ? box.left < window.innerWidth * 0.72 : box.top < window.innerHeight * 0.72) passed += 1;
       });
       setSeen(Math.max(1, passed));
     },
-    [moving],
+    [moving, swipe],
   );
   useMotionValueEvent(scrollYProgress, "change", place);
   useEffect(() => {
@@ -450,9 +453,13 @@ export function Builds() {
     again();
     window.addEventListener("resize", again);
     window.addEventListener("scroll", again, { passive: true });
+    // The row's own sideways scroll does not reach the window, so catch it on the way down.
+    const here = section.current;
+    here?.addEventListener("scroll", again, { capture: true, passive: true });
     return () => {
       window.removeEventListener("resize", again);
       window.removeEventListener("scroll", again);
+      here?.removeEventListener("scroll", again, { capture: true });
     };
   }, [place, scrollYProgress, all]);
 
@@ -505,7 +512,7 @@ export function Builds() {
     );
   }
 
-  const shown = all ? builds : builds.slice(0, 8);
+  const shown = all || swipe ? builds : builds.slice(0, 8);
   return (
     <section id="built" ref={section} className="v4-panel v4-dark v4-wide wall-panel">
       <Reveal className="wall-head">
@@ -1067,6 +1074,7 @@ export function Contact() {
 
       <div className="contact-grid">
         <form ref={form} className="contact-form" noValidate onSubmit={send} data-shake={shake ? (shake % 2 ? "a" : "b") : undefined}>
+          <HelloToon />
           {state === "sent" ? (
             <div className="contact-sent" role="status">
               <strong className="v4-display">Sent.</strong>
