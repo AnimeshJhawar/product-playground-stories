@@ -1050,3 +1050,13 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .wall-feature-title { font-size: clamp(1.4rem, 4.4vw, 2.2rem); }
 .till-pad-head { padding-block: 0.65rem; }
 .till-say { padding: 0.8rem 1rem; }
+
+/* ---------- Phone: the team pills are one row, and the Next button says less ---------- */
+.next-short { display: none; }
+@media (max-width: 767px) {
+  .run-head .v4-tabs { flex-wrap: nowrap; margin-inline: calc(var(--pad) * -1); padding: 0.15rem var(--pad); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+  .run-head .v4-tabs::-webkit-scrollbar { display: none; }
+  .run-head .v4-tab { flex: none; white-space: nowrap; scroll-snap-align: start; }
+  .next-long { display: none; }
+  .next-short { display: inline; }
+}
