@@ -96,7 +96,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     if (link) return link.getBoundingClientRect().left - 2 + gap;
     return window.innerWidth >= 768 ? Math.max(28, at) : at;
   });
-  const left = useTransform(x, (value) => `${value + 18}px`);
+  const shift = useTransform(x, (value) => value + 18); // moved with a transform, so the page is not laid out again each frame
   const speed = useVelocity(x);
   const runner = useRef<HTMLSpanElement>(null);
   const side = useRef<number | null>(null); // which side of the nav bar he is on: -1 left, 0 over it, 1 right
@@ -112,9 +112,11 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     trip.current?.stop();
     if (calm || Math.abs(from - spot) < 4) return away.set(0);
-    away.set(from - spot);
+    // jump(), not set(): set() would hand the spring the speed of this instant reposition, and he
+    // would be flung far past his tab before coming back.
+    away.jump(from - spot);
     const way = from < spot ? "r" : "l";
-    trip.current = animate(away, 0, { type: "spring", stiffness: 150, damping: 21 });
+    trip.current = animate(away, 0, { type: "spring", stiffness: 150, damping: 21, velocity: 0 });
     window.setTimeout(() => {
       if (goal() !== link || held.get() >= 0 || link.dataset.hit) return;
       link.dataset.hit = way;
@@ -180,7 +182,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
       if (!("off" in element.dataset)) return;
       show = window.setTimeout(
         () => {
-          away.set(0);
+          away.jump(0);
           again();
           delete element.dataset.off;
         },
@@ -283,7 +285,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   });
   if (!mascot) return null;
   return (
-    <motion.span ref={runner} className="runner" style={{ left }} data-run="false" data-back="false" data-off="" aria-hidden="true">
+    <motion.span ref={runner} className="runner" style={{ x: shift }} data-run="false" data-back="false" data-off="" aria-hidden="true">
       <Mascot />
       <span className="runner-grip" title="Drag me to move through the page" onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop} />
     </motion.span>
@@ -691,8 +693,10 @@ function Tabs({ id, label, tabs, active, onPick, className }: { id: string; labe
 function Swap({ id, children }: { id: React.Key; children: React.ReactNode }) {
   const calm = useReducedMotion();
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
+    <div className="swap">
+      {/* the old set leaves while the new one arrives, so a tab never waits on an animation */}
+      <AnimatePresence mode="sync" initial={false}>
+        <motion.div
         key={id}
         initial={calm ? false : { opacity: 0, y: 26 }}
         animate={{ opacity: 1, y: 0 }}
@@ -700,8 +704,9 @@ function Swap({ id, children }: { id: React.Key; children: React.ReactNode }) {
         transition={{ duration: 0.4, ease: EASE }}
       >
         {children}
-      </motion.div>
-    </AnimatePresence>
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }
 

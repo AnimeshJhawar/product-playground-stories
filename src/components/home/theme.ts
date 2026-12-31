@@ -12,6 +12,9 @@ const saved = (): Theme => {
   return "dark"; // the site opens dark until someone picks light
 };
 
+// The curtain that is coming down right now, if any, and how to clear it away early.
+let falling: { skip: () => void; clear: () => void } | null = null;
+
 export function useTheme(): [Theme, (from: HTMLElement) => void] {
   const [theme, setTheme] = useState<Theme>(saved);
   useEffect(() => {
@@ -23,7 +26,12 @@ export function useTheme(): [Theme, (from: HTMLElement) => void] {
     const root = document.documentElement;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (calm || !document.startViewTransition) return setTheme(next);
-    if (root.dataset.flip !== undefined) return;
+    // A click while the curtain is still falling is not ignored: that curtain is dropped where it
+    // is and a new one starts for the new choice.
+    if (falling) {
+      falling.skip();
+      falling.clear();
+    }
     // The new colours come down over the old like a curtain, in one pass with nothing in between:
     // the browser holds a picture of the old page and uncovers the new one from the top. The hem
     // of the curtain is a lime bar with the small cartoon of me hanging from it under the switch.
@@ -51,10 +59,18 @@ export function useTheme(): [Theme, (from: HTMLElement) => void] {
         root.animate({ transform: ["translateY(0)", "translateY(calc(100vh + 120px))"] }, { ...fall, pseudoElement: "::view-transition-new(curtain-hem)" });
       })
       .catch(() => undefined);
-    change.finished.finally(() => {
-      hem.remove();
-      delete root.dataset.flip;
-    });
+    const mine = {
+      skip: () => change.skipTransition(),
+      clear: () => {
+        hem.remove();
+        if (falling === mine) {
+          falling = null;
+          delete root.dataset.flip;
+        }
+      },
+    };
+    falling = mine;
+    change.finished.finally(mine.clear);
   };
   return [theme, flip];
 }

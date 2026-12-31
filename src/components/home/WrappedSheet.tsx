@@ -14,6 +14,8 @@ export default function WrappedSheet() {
   const [ready, setReady] = useState(false);
   const shut = useRef<HTMLButtonElement>(null);
   const since = useRef(0);
+  const back = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
 
   const close = () => {
     if (window.history.state?.sheet) window.history.back();
@@ -29,6 +31,7 @@ export default function WrappedSheet() {
       const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(`a[href="${PAGE}"]`);
       if (!link || link.closest(".sheet")) return;
       event.preventDefault();
+      opener.current = link;
       window.history.pushState({ sheet: true }, "", HASH);
       setOpen(true);
     };
@@ -52,9 +55,12 @@ export default function WrappedSheet() {
     shut.current?.focus({ preventScroll: true });
     const key = (event: KeyboardEvent) => event.key === "Escape" && close();
     window.addEventListener("keydown", key);
+    const layer = back.current;
     return () => {
       root.style.overflow = before;
       window.removeEventListener("keydown", key);
+      if (layer) layer.style.pointerEvents = "none"; // it is on its way out: the page behind is usable at once
+      opener.current?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -64,7 +70,7 @@ export default function WrappedSheet() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="sheet-back" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onMouseDown={(event) => event.target === event.currentTarget && close()}>
+        <motion.div ref={back} className="sheet-back" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onMouseDown={(event) => event.target === event.currentTarget && close()}>
           <motion.div
             className="sheet"
             role="dialog"

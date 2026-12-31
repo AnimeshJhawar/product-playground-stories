@@ -88,6 +88,7 @@ export function flyTo(event: React.MouseEvent, id: string, word: string) {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!element || calm || !("animate" in document.documentElement)) return goTo(event, id);
   event.preventDefault();
+  if (document.querySelector(".fly")) return; // one curtain at a time: a second click rides the first
   const x = event.clientX || window.innerWidth / 2;
   const y = event.clientY || window.innerHeight / 2;
   const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));

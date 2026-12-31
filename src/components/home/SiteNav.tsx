@@ -112,7 +112,7 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
         Animesh Jhawar
       </a>
       <span className="v4-nav-links" ref={links}>
-        {pill && <span className="nav-pill" data-push={sliding ? "" : undefined} style={pill} aria-hidden="true" />}
+        {pill && <span className="nav-pill" data-push={sliding ? "" : undefined} style={{ translate: `${pill.left}px ${pill.top}px`, width: pill.width, height: pill.height }} aria-hidden="true" />}
         {LINKS.map((link) => (
           <a
             key={link.id}

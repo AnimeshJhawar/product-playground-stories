@@ -129,8 +129,8 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .v4 .v4-nav-links a[aria-current="true"] { color: var(--bg); }
 .v4-nav-links > a, .v4-nav-links > button { position: relative; z-index: 1; }
 /* The mark behind the current link: one shape that travels, pushed across by the cartoon */
-.nav-pill { position: absolute; z-index: 0; border-radius: 999px; background: var(--fg); pointer-events: none; }
-.nav-pill[data-push] { transition: left 0.5s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.5s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.nav-pill { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 999px; background: var(--fg); pointer-events: none; }
+.nav-pill[data-push] { transition: translate 0.5s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.5s cubic-bezier(0.3, 1.3, 0.5, 1); }
 @media (prefers-reduced-motion: reduce) { .nav-pill[data-push] { transition: none; } }
 /* Agent Wrapped in the bar: it opens over the page. On a phone it is a small chip riding on the dock. */
 .v4 .v4-nav-links a.nav-wrapped { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: 0.3rem; white-space: nowrap; box-shadow: inset 0 0 0 1.5px var(--fg); }
@@ -177,7 +177,7 @@ html[data-theme="dark"] body { background: #0a0a0a; }
    and new colour, uncovered by the curtain, is what read as a flicker. */
 :root[data-flip] *, :root[data-flip] *::before, :root[data-flip] *::after { transition: none !important; }
 :root[data-flip]::view-transition-group(curtain-hem) { z-index: 2; }
-.curtain-hem { position: fixed; top: -7px; left: 0; right: 0; height: 7px; z-index: 300; pointer-events: none; background: #c8f53b; view-transition-name: curtain-hem; }
+.curtain-hem { position: fixed; top: -7px; left: 0; right: 0; height: 7px; z-index: 300; pointer-events: none; background: var(--lime); view-transition-name: curtain-hem; }
 .curtain-toon { position: absolute; top: 100%; width: 0; height: 0; }
 .curtain-toon .mascot { top: -12px; left: -24px; width: 48px; height: 90px; scale: 1; translate: none; opacity: 1; }
 .curtain-toon .mascot-shade { display: none; }
@@ -192,7 +192,7 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .v4 .hero { padding-top: 7.7rem; } /* room for the dock and its Agent Wrapped chip while they sit at the top */
   .v4-nav {
     position: fixed; top: auto; bottom: max(0.75rem, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-    padding: 0.35rem; width: max-content; max-width: calc(100vw - 1rem);
+    padding: 0.35rem; width: max-content; max-width: calc(100% - 1rem);
     background: var(--fg); border-radius: 999px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
   }
   /* On the home page the dock starts at the top of the screen and drops to the thumb once the
@@ -477,7 +477,7 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 /* Every card is a way to jump to its step */
 .gnode[data-open], .gnode[data-open][data-state="busy"] { box-shadow: inset 0 0 0 3px currentColor; }
 /* The explainer for a pressed card. It lives outside the page's own box, so it sets its own type. */
-.gnote.v4 { position: fixed; z-index: 70; width: min(21rem, calc(100vw - 24px)); min-height: 0; box-sizing: border-box; padding: 1.1rem 1.2rem 1.15rem; border-radius: 20px; background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1.5px var(--fg), 0 24px 60px rgba(0, 0, 0, 0.4); overflow: hidden; }
+.gnote.v4 { position: fixed; z-index: 70; width: min(21rem, calc(100% - 24px)); min-height: 0; box-sizing: border-box; padding: 1.1rem 1.2rem 1.15rem; border-radius: 20px; background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1.5px var(--fg), 0 24px 60px rgba(0, 0, 0, 0.4); overflow: hidden; }
 .gnote::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--lime); }
 .gnote[data-kind="checker"]::before, .gnote[data-kind="person"]::before { background: var(--fg); }
 .gnote[data-sheet] { left: 12px; right: 12px; bottom: 5.4rem; width: auto; }
@@ -796,7 +796,7 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 }
 .agent-card[data-kind="agent"] { background: var(--fg); color: var(--bg); }
 .agent-card[data-kind="agent"] .glyph { --bg: var(--fg); }
-.runner { position: fixed; top: 0; z-index: 61; width: 0; height: 0; pointer-events: none; }
+.runner { position: fixed; top: 0; left: 0; z-index: 61; width: 0; height: 0; pointer-events: none; }
 .mascot { position: absolute; top: 3px; left: -36px; display: block; width: 36px; height: 67.5px; overflow: visible; filter: drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3)); transition: scale 0.25s ease, translate 0.26s ease, opacity 0.2s ease; }
 .runner-grip { position: absolute; top: 0; left: -42px; width: 48px; height: 74px; pointer-events: auto; cursor: grab; touch-action: none; }
 .runner[data-held] .runner-grip { cursor: grabbing; }
@@ -805,29 +805,32 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 /* Out of sight until the nav bar has shrunk into its floating shape */
 .runner[data-off] .mascot { opacity: 0; scale: 0.5; translate: 0 -10px; }
 .runner[data-off] .runner-grip { pointer-events: none; }
-/* While the page is moving he does the move that belongs to the section on screen */
+/* While the page is moving he does the move that belongs to the section on screen. Each move is
+   a pose the limb eases into and back out of, with a small wiggle on top, so nothing snaps back
+   to standing when the page stops. */
+.mascot-arm, .mascot-leg { transition: rotate 0.28s cubic-bezier(0.23, 1, 0.32, 1); }
 .runner[data-busy][data-run="false"] .mascot-body { animation: mascot-bob 0.4s ease-in-out infinite; }
-.runner[data-busy][data-run="false"][data-act="home"] .mascot-arm.mascot-a { animation: toon-wave 0.3s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="agents"] .mascot-arm.mascot-a { animation: toon-juggle-a 0.32s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="agents"] .mascot-arm.mascot-b { animation: toon-juggle-b 0.32s ease-in-out infinite alternate-reverse; }
-.runner[data-busy][data-run="false"][data-act="built"] .mascot-arm.mascot-a { animation: toon-hammer 0.26s cubic-bezier(0.6, 0, 0.9, 0.4) infinite alternate; }
+.runner[data-busy][data-run="false"] .mascot-arm, .runner[data-busy][data-run="false"] .mascot-leg { transform-box: view-box; }
+.runner[data-busy][data-run="false"][data-act="home"] .mascot-arm.mascot-a { rotate: -145deg; animation: toon-wiggle 0.3s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="agents"] .mascot-arm.mascot-a { rotate: -100deg; animation: toon-wiggle-big 0.32s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="agents"] .mascot-arm.mascot-b { rotate: 100deg; animation: toon-wiggle-big 0.32s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="built"] .mascot-arm.mascot-a { rotate: -112deg; animation: toon-wiggle-big 0.26s cubic-bezier(0.6, 0, 0.9, 0.4) infinite alternate; }
 .runner[data-busy][data-run="false"][data-act="built"] .mascot-body { animation: toon-squash 0.52s ease-in-out infinite; }
 .runner[data-busy][data-run="false"][data-act="about"] .mascot-body { animation: toon-sway 0.5s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="about"] .mascot-arm.mascot-b { animation: toon-chin 0.5s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="contact"] .mascot-arm.mascot-a { animation: toon-juggle-a 0.2s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="contact"] .mascot-arm.mascot-b { animation: toon-juggle-b 0.2s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="contact"] .mascot-leg.mascot-a { animation: toon-kick 0.2s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="contact"] .mascot-leg.mascot-b { animation: toon-kick 0.2s ease-in-out infinite alternate-reverse; }
-@keyframes toon-wave { from { rotate: -125deg; } to { rotate: -165deg; } }
-@keyframes toon-juggle-a { from { rotate: -50deg; } to { rotate: -150deg; } }
-@keyframes toon-juggle-b { from { rotate: 50deg; } to { rotate: 150deg; } }
-@keyframes toon-hammer { from { rotate: -170deg; } to { rotate: -55deg; } }
+.runner[data-busy][data-run="false"][data-act="about"] .mascot-arm.mascot-b { rotate: 158deg; animation: toon-wiggle 0.5s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="contact"] .mascot-arm.mascot-a { rotate: -150deg; animation: toon-wiggle 0.2s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="contact"] .mascot-arm.mascot-b { rotate: 150deg; animation: toon-wiggle 0.2s ease-in-out infinite alternate-reverse; }
+.runner[data-busy][data-run="false"][data-act="contact"] .mascot-leg.mascot-a { animation: toon-wiggle 0.2s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="contact"] .mascot-leg.mascot-b { animation: toon-wiggle 0.2s ease-in-out infinite alternate-reverse; }
+@keyframes toon-wiggle { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes toon-wiggle-big { from { transform: rotate(-45deg); } to { transform: rotate(45deg); } }
 @keyframes toon-squash { 50% { transform: scaleY(0.93) translateY(1px); } }
 @keyframes toon-sway { from { rotate: -6deg; } to { rotate: 6deg; } }
-@keyframes toon-chin { from { rotate: 150deg; } to { rotate: 165deg; } }
-@keyframes toon-kick { from { rotate: -14deg; } to { rotate: 14deg; } }
 @media (prefers-reduced-motion: reduce) { .runner[data-busy] .mascot * { animation: none !important; } }
 .runner[data-hop] .mascot { animation: toon-hop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
+/* Tab contents share one cell, so the set leaving and the set arriving overlap instead of stacking */
+.swap { display: grid; }
+.swap > * { grid-area: 1 / 1; min-width: 0; }
 @keyframes toon-hop { 35% { translate: 0 -15px; rotate: -6deg; } 75% { translate: 0 3px; } }
 .runner[data-bonk] .mascot { animation: toon-bonk 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes toon-bonk { 25% { transform: scaleX(0.72) scaleY(1.08) rotate(-12deg); } 60% { transform: scaleX(1.08) rotate(5deg); } }
@@ -843,7 +846,7 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 @keyframes mascot-bob { 50% { translate: 0 -2px; } }
 
 /* ---------- The green curtain that carries you to a section ---------- */
-.fly { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow: hidden; background: #c8f53b; color: #0a0a0a; }
+.fly { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow: hidden; background: var(--lime); color: #0a0a0a; }
 .fly span { font-family: "Unbounded", "Schibsted Grotesk", system-ui, sans-serif; font-weight: 500; font-size: clamp(3.5rem, 17vw, 14rem); line-height: 1; letter-spacing: -0.045em; }
 
 /* ---------- Everything built, pinned: a count in the middle, columns of cards travelling past ---------- */
