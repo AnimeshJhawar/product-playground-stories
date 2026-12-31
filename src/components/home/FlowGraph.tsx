@@ -1,6 +1,7 @@
-import React, { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { LayoutGroup, motion } from "framer-motion";
-import { KIND_LABEL, type Kind, type Step } from "./flows";
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { KIND_LABEL, KIND_WHY, type Kind, type Step } from "./flows";
 
 // One run drawn as a node graph. On a wide screen the steps sit on a main line, left to
 // right, joined by arrows, and whoever works under a step hangs below it. On a phone the line
@@ -178,6 +179,20 @@ function secondHalf(node: Node, step: Step) {
   return stage.kind === "fan" && !!stage.checks && node.main;
 }
 
+// What a card on the graph does, said for someone who pressed it to find out.
+function explain(node: Node, step: Step) {
+  const { stage } = step;
+  if (stage.kind === "fan") {
+    if (node.main) return "Splits the job into parts, hands each part to another agent, then gathers what comes back.";
+    return node.stack ? `${stage.count ?? "Several"} copies of the same agent, each given one part of the job, all working at the same moment.` : `Does the ${node.name.toLowerCase()} part while the others do theirs, at the same moment.`;
+  }
+  if (stage.kind === "pair") {
+    if (node.main) return "Does the making, then does it again for whatever the checker sends back.";
+    return stage.back ? `Judges every piece and sends the weak ones back to be redone. In this example run it sent ${stage.back} back.` : "Judges every piece and sends the weak ones back to be redone.";
+  }
+  return step.does;
+}
+
 type Props = {
   id: string; steps: Step[]; at: number; half: boolean; finished: boolean; calm: boolean; scale: GraphSize; track: React.RefObject<HTMLDivElement>;
   cue: boolean; // nothing has run yet: say how to run it
@@ -201,6 +216,55 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
   const size = useMemo(() => (tall ? SMALL : fit(room, steps.length)), [tall, room, steps.length]);
   const { nodes, edges, stops, caps, tags, width, height } = useMemo(() => (tall ? layoutTall(steps, size) : layout(steps, size)), [steps, size, tall]);
   const holder = finished ? null : holderOf(steps[at], at, half);
+
+  // The card someone pressed, explained in a small card beside it, in the opposite colours to
+  // the page so it reads as something on top. It follows its card while
+  // the page moves, and goes away once the run has moved on to another step.
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = nodes.find((node) => node.id === openId) ?? null;
+  const card = useRef<HTMLDivElement>(null);
+  const reached = useRef(false);
+  const [spot, setSpot] = useState<{ left: number; top: number; up: boolean } | null>(null);
+  const close = () => setOpenId(null);
+  useEffect(() => {
+    if (!open) return;
+    if (!finished && open.step === at) reached.current = true;
+    else if (reached.current) setOpenId(null);
+  }, [open, at, finished]);
+  useLayoutEffect(() => {
+    if (!openId || tall) return;
+    const place = () => {
+      const anchor = wrap.current?.querySelector<HTMLElement>(`[data-node="${openId}"]`)?.getBoundingClientRect();
+      const box = card.current;
+      if (!anchor || !box) return;
+      const left = Math.max(12, Math.min(window.innerWidth - box.offsetWidth - 12, anchor.left + anchor.width / 2 - box.offsetWidth / 2));
+      const up = anchor.bottom + 14 + box.offsetHeight > window.innerHeight - 12 && anchor.top - 14 - box.offsetHeight > 70;
+      setSpot({ left, top: up ? anchor.top - 14 - box.offsetHeight : anchor.bottom + 14, up });
+    };
+    place();
+    window.addEventListener("scroll", place, { passive: true, capture: true });
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, { capture: true });
+      window.removeEventListener("resize", place);
+    };
+  }, [openId, tall, at, half]);
+  useEffect(() => {
+    if (!openId) return;
+    const key = (event: KeyboardEvent) => event.key === "Escape" && setOpenId(null);
+    const press = (event: PointerEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest(".gnote, .gnode-hit")) setOpenId(null);
+    };
+    window.addEventListener("keydown", key);
+    window.addEventListener("pointerdown", press);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("pointerdown", press);
+    };
+  }, [openId]);
+  const gets = open && open.step > 0 ? steps[open.step - 1].gives : undefined;
+  const gives = open ? steps[open.step].gives : undefined;
 
   return (
     <div className="graph-wrap" ref={wrap}>
@@ -287,6 +351,8 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
                     data-state={state}
                     data-stack={node.stack || undefined}
                     data-holder={node.id === holder}
+                    data-node={node.id}
+                    data-open={node.id === openId || undefined}
                     style={{ left: node.x, top: node.y, width: node.w, height: node.h }}
                   >
                     <span className="glyph" data-kind={node.kind} aria-hidden="true" />
@@ -295,7 +361,15 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
                     {node.id === holder && (
                       <motion.span layoutId="work" className="work-token" aria-hidden="true" transition={calm ? { duration: 0 } : { type: "spring", stiffness: 240, damping: 26 }} />
                     )}
-                    <button type="button" className="gnode-hit" aria-label={`Step ${node.step + 1}, ${node.name}`} aria-current={node.id === holder ? "step" : undefined} onClick={() => onPick(node.step, secondHalf(node, steps[node.step]))} />
+                    <button type="button" className="gnode-hit" aria-label={`Step ${node.step + 1}, ${node.name}`} aria-current={node.id === holder ? "step" : undefined}
+                      aria-expanded={node.id === openId}
+                      onClick={() => {
+                        reached.current = !finished && node.step === at;
+                        setSpot(null);
+                        setOpenId(node.id === openId ? null : node.id);
+                        onPick(node.step, secondHalf(node, steps[node.step]));
+                      }}
+                    />
                   </li>
                 );
               })}
@@ -305,8 +379,60 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
       </LayoutGroup>
       {cue && (
         <p className="graph-cue" aria-hidden="true">
-          Scroll down, or press any step
+          Scroll down, or press any card to see what it does
         </p>
+      )}
+      {createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              key={open.id}
+              ref={card}
+              className="gnote v4"
+              data-theme={wrap.current?.closest<HTMLElement>(".v4")?.dataset.theme === "dark" ? "light" : "dark"}
+              data-kind={open.kind}
+              data-sheet={tall || undefined}
+              role="dialog"
+              aria-label={`${open.name}, explained`}
+              style={tall ? undefined : { left: spot?.left ?? 0, top: spot?.top ?? 0, visibility: spot ? "visible" : "hidden", transformOrigin: spot?.up ? "50% 100%" : "50% 0%" }}
+              initial={calm ? false : tall ? { opacity: 0, y: 60 } : { opacity: 0, scale: 0.6, y: spot?.up ? 18 : -18, rotate: -2.5 }}
+              animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+              exit={calm ? { opacity: 0 } : tall ? { opacity: 0, y: 40, transition: { duration: 0.18 } } : { opacity: 0, scale: 0.85, transition: { duration: 0.14 } }}
+              transition={{ type: "spring", stiffness: 380, damping: 22, mass: 0.8 }}
+            >
+              <p className="gnote-kind">
+                <span className="glyph" data-kind={open.kind} aria-hidden="true" />
+                {KIND_LABEL[open.kind]}
+                <span className="gnote-step">
+                  Step {open.step + 1}, {steps[open.step].label}
+                </span>
+              </p>
+              <strong className="gnote-name v4-display">{open.name}</strong>
+              <p className="gnote-does">{explain(open, steps[open.step])}</p>
+              {(gets || gives) && (
+                <dl className="gnote-flow">
+                  {gets && (
+                    <div>
+                      <dt>Gets</dt>
+                      <dd>{gets}</dd>
+                    </div>
+                  )}
+                  {gives && (
+                    <div>
+                      <dt>Hands on</dt>
+                      <dd>{gives}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+              <p className="gnote-why">{KIND_WHY[open.kind]}</p>
+              <button type="button" className="gnote-close" aria-label="Close" onClick={close}>
+                <span aria-hidden="true">×</span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
       )}
     </div>
   );

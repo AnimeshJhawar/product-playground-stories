@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { CalendarClock, FileText, Plus, Trophy, type LucideIcon } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { CupMark, DayMark, PageMark, PlusMark, type Glyph } from "./icons";
 import behanceIcon from "@/assets/behance-logo.png";
 import mckLogo from "@/assets/mck.png";
 import {
@@ -13,7 +13,8 @@ import {
   socialPlatforms,
   systems,
 } from "./content";
-import { builds, dawadaar, type Project } from "./content";
+import { builds, dawadaar, type Build, type Project } from "./content";
+import { burst } from "./burst";
 import CounterToy from "./CounterToy";
 import { goTo } from "./go";
 import { useWide } from "./useWide";
@@ -36,7 +37,7 @@ function Row({
     <li className="v4-row" data-open={open}>
       <button type="button" className="v4-row-head" aria-expanded={open} onClick={onToggle}>
         <span className="v4-row-headtext">{head}</span>
-        <Plus className="v4-row-mark" size={24} aria-hidden="true" />
+        <PlusMark className="v4-row-mark" size={24} aria-hidden="true" />
       </button>
       <div className="v4-row-body">
         <div className="v4-row-inner">{children}</div>
@@ -63,11 +64,69 @@ function Reveal({ children, delay = 0, className }: { children: React.ReactNode;
   );
 }
 
-// A thin line across the top that fills as the page is read.
-export function ReadingLine() {
+// Me, drawn small: the figure that runs along the reading line. Legs and arms are separate
+// parts so the stylesheet can swing them while the page is moving.
+function Mascot() {
+  return (
+    <svg className="mascot" viewBox="6 0 32 60" aria-hidden="true">
+      <ellipse className="mascot-shade" cx="22" cy="57.5" rx="10" ry="1.8" />
+      <g className="mascot-arm mascot-b">
+        <path d="M17 28v9" stroke="#0c6f67" strokeWidth="4.6" strokeLinecap="round" />
+        <circle cx="17" cy="38.5" r="2.5" fill="#c58e68" />
+      </g>
+      <g className="mascot-leg mascot-b">
+        <path d="M20 41v10.5" stroke="#15151b" strokeWidth="5.4" strokeLinecap="round" />
+        <path d="M17.6 52.4h6.6a2.3 2.3 0 0 1 2.3 2.3v1H17.6z" fill="#fff" stroke="#0a0a0a" strokeWidth="1" strokeLinejoin="round" />
+      </g>
+      <g className="mascot-body">
+        <rect x="13.5" y="23.5" width="17" height="20" rx="6.5" fill="#12897f" />
+        <path d="M22 24.5v8" stroke="#0c6f67" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M18.6 24.2 22 27l3.4-2.8" fill="none" stroke="#0c6f67" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="22.5" cy="13.5" r="10.2" fill="#c58e68" />
+        <path d="M12.6 15.2c.3 6.2 4.4 9 9.9 9s9.7-2.8 9.9-9c-1.3 2.7-3.3 3.5-5.7 3.3-1.7-.2-2.8-.800-4.2-.800s-2.5.6-4.2.8c-2.4.2-4.4-.6-5.7-3.3z" fill="#17120e" />
+        <path d="M19.4 19.3c1.9 1.9 5 1.9 6.9 0z" fill="#fff" />
+        <path d="M11.8 13.4C10 5.6 15.6 0.8 22 1.6c2.6-1.8 7.4-1.2 9.6 1.6 2.8 3.4 2.4 7.4 1.2 10.2-.8-3-2.8-4.8-5.6-5.2-2.8 1.8-8 2.2-12.2 1.4-1.8 1-2.8 2.2-3.2 3.8z" fill="#17120e" />
+        <ellipse cx="19.2" cy="13.6" rx="1.25" ry="1.55" fill="#17120e" />
+        <ellipse cx="27" cy="13.6" rx="1.25" ry="1.55" fill="#17120e" />
+        <path d="M17 10.7c1.4-.9 2.9-.9 4.2-.2M25 10.5c1.4-.7 2.9-.7 4.2.2" fill="none" stroke="#17120e" strokeWidth="1.3" strokeLinecap="round" />
+      </g>
+      <g className="mascot-leg mascot-a">
+        <path d="M24.5 41v10.5" stroke="#22222b" strokeWidth="5.4" strokeLinecap="round" />
+        <path d="M22.1 52.4h6.6a2.3 2.3 0 0 1 2.3 2.3v1H22.1z" fill="#fff" stroke="#0a0a0a" strokeWidth="1" strokeLinejoin="round" />
+      </g>
+      <g className="mascot-arm mascot-a">
+        <path d="M27.5 28v9" stroke="#17a096" strokeWidth="4.6" strokeLinecap="round" />
+        <circle cx="27.5" cy="38.5" r="2.5" fill="#c58e68" />
+      </g>
+    </svg>
+  );
+}
+
+// A thin line across the top that fills as the page is read, with a small cartoon of me at its
+// tip: he runs while the page moves, turns around when it goes back up, and stands when it stops.
+export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28 });
-  return <motion.div className="reading-line" style={{ scaleX }} aria-hidden="true" />;
+  const left = useTransform(scaleX, (value) => `${Math.max(0, Math.min(1, value)) * 100}%`);
+  const speed = useVelocity(scaleX);
+  const runner = useRef<HTMLSpanElement>(null);
+  useMotionValueEvent(speed, "change", (value) => {
+    const element = runner.current;
+    if (!element) return;
+    const moving = Math.abs(value) > 0.004;
+    element.dataset.run = String(moving);
+    if (moving) element.dataset.back = String(value < 0);
+  });
+  return (
+    <>
+      <motion.div className="reading-line" style={{ scaleX }} aria-hidden="true" />
+      {mascot && (
+        <motion.span ref={runner} className="runner" style={{ left }} data-run="false" data-back="false" aria-hidden="true">
+          <Mascot />
+        </motion.span>
+      )}
+    </>
+  );
 }
 
 // The portrait drifts a little slower than the page.
@@ -85,8 +144,6 @@ function Portrait({ photo }: { photo: string }) {
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
 const line = { hidden: { opacity: 0, y: 24 }, shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } };
-const card = { hidden: { opacity: 0, y: 40 }, shown: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } };
-const oneByOne = { hidden: {}, shown: { transition: { staggerChildren: 0.09 } } };
 const inView = { once: true, margin: "0px 0px -12% 0px" };
 
 // A card that leans toward the pointer.
@@ -107,71 +164,202 @@ function settle(event: React.PointerEvent<HTMLElement>) {
   event.currentTarget.style.setProperty("--rx", "0deg");
 }
 
+// Whose work it was, as a small logo. My own projects carry my initials.
+function Mark({ of }: { of: string }) {
+  const mark = MARKS.find(([word]) => of.toLowerCase().includes(word.toLowerCase()));
+  return mark ? (
+    <img className="work-logo" src={mark[1]} alt="" />
+  ) : (
+    <span className="work-logo work-logo-me" aria-hidden="true">
+      AJ
+    </span>
+  );
+}
+
+// One project. The card turns green under the pointer and swaps its tags for my part in it. A tap does the same on a phone.
+function BuildFace({ build, onToggle }: { build: Build; onToggle: () => void }) {
+  return (
+    <div className="work-card-face" onClick={onToggle}>
+      <p className="work-when">
+        <Mark of={build.where} />
+        <span>{build.year ? `${build.where}, ${build.year}` : build.where}</span>
+      </p>
+      <h3 className="work-title v4-display">{build.title}</h3>
+      <div className="work-swap">
+        <ul className="work-facts">
+          {build.facts.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+        <p className="work-sub">{build.made}</p>
+      </div>
+      {build.links?.map((link) => (
+        <a key={link.href} className="work-more" href={link.href} onClick={(event) => event.stopPropagation()} {...(link.href.startsWith("/") ? {} : outside)}>
+          {link.label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function Feature() {
+  return (
+    <Reveal className="wall-feature">
+      <div>
+        <p className="work-when">
+          <Mark of="My own" />
+          <span>My own, on the side, still building</span>
+        </p>
+        <h3 id="counter" className="wall-feature-title v4-display">DawaDaar, a pharmacy counter you talk to.</h3>
+        <p className="work-sub">Say the order in Hindi, English or a mix, and it writes the bill. Try one.</p>
+        <p className="v4-links">
+          <a className="v4-link" href={dawadaar.demo} {...outside}>
+            Open the full demo
+          </a>
+          <a className="v4-link" href={dawadaar.video} {...outside}>
+            Watch the video
+          </a>
+        </p>
+      </div>
+      <CounterToy />
+    </Reveal>
+  );
+}
+
 // One wall for everything: work and my own projects side by side, no ranking by employer.
+// On a wide screen the wall is pinned: the heading and a running count hold the middle while
+// four columns of cards travel past it, two going up and two going down. On smaller screens
+// the cards are an ordinary list and the count rides along at the top.
+const COLS = 4;
 export function Builds() {
-  const calm = useReducedMotion();
+  const calm = !!useReducedMotion();
+  const moving = useWide(1200) && !calm;
   const [open, setOpen] = useState<string | null>(null);
   const [all, setAll] = useState(false);
-  const shown = all ? builds : builds.slice(0, 8);
+  const [seen, setSeen] = useState(1);
+  const section = useRef<HTMLElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const cols = useRef<(HTMLUListElement | null)[]>([]);
+  const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
+  const toggle = (id: string) => setOpen((now) => (now === id ? null : id));
 
+  const place = useCallback(
+    (part: number) => {
+      if (moving) {
+        const height = pin.current?.clientHeight ?? 0;
+        cols.current.forEach((col, index) => {
+          if (!col) return;
+          const travel = Math.max(0, col.scrollHeight - height * 0.78);
+          const from = index % 2 ? -travel : height * 0.2;
+          const to = index % 2 ? height * 0.2 : -travel;
+          col.style.transform = `translate3d(0, ${(from + (to - from) * part).toFixed(1)}px, 0)`;
+        });
+        setSeen(Math.min(builds.length, Math.round(COLS + part * (builds.length - COLS))));
+        return;
+      }
+      const cards = section.current?.querySelectorAll(".work-card") ?? [];
+      let passed = 0;
+      cards.forEach((card) => {
+        if (card.getBoundingClientRect().top < window.innerHeight * 0.72) passed += 1;
+      });
+      setSeen(Math.max(1, passed));
+    },
+    [moving],
+  );
+  useMotionValueEvent(scrollYProgress, "change", place);
+  useEffect(() => {
+    const again = () => place(scrollYProgress.get());
+    again();
+    window.addEventListener("resize", again);
+    window.addEventListener("scroll", again, { passive: true });
+    return () => {
+      window.removeEventListener("resize", again);
+      window.removeEventListener("scroll", again);
+    };
+  }, [place, scrollYProgress, all]);
+
+  const count = (
+    <p className="deck-count v4-display" aria-label={`${builds.length} things built`}>
+      <span key={seen} aria-hidden="true">
+        {seen}
+      </span>
+      <small aria-hidden="true">of {builds.length} built</small>
+    </p>
+  );
+
+  if (moving) {
+    const column = (index: number) => (
+      <div className="deck-col" key={index}>
+        <ul
+          ref={(element) => {
+            cols.current[index] = element;
+          }}
+        >
+          {builds
+            .filter((_, at) => at % COLS === index)
+            .map((build) => (
+              <li key={build.id} className="work-card" data-open={open === build.id} data-mine={build.mine}>
+                <BuildFace build={build} onToggle={() => toggle(build.id)} />
+              </li>
+            ))}
+        </ul>
+      </div>
+    );
+    return (
+      <>
+        <section id="built" ref={section} className="v4-dark deck">
+          <div className="deck-pin" ref={pin}>
+            {column(0)}
+            {column(1)}
+            <div className="deck-head">
+              {count}
+              <h2 className="v4-h2">Everything I have built.</h2>
+              <p className="v4-lede">Work and side projects on one wall. Keep scrolling and it fills up.</p>
+            </div>
+            {column(2)}
+            {column(3)}
+          </div>
+        </section>
+        <section className="v4-panel v4-dark v4-wide wall-panel wall-after">
+          <Feature />
+        </section>
+      </>
+    );
+  }
+
+  const shown = all ? builds : builds.slice(0, 8);
   return (
-    <section id="built" className="v4-panel v4-dark v4-wide wall-panel">
+    <section id="built" ref={section} className="v4-panel v4-dark v4-wide wall-panel">
       <Reveal className="wall-head">
         <h2 className="v4-h2">Everything I have built.</h2>
-        <p className="v4-lede">
-          Work and side projects on one wall.
-        </p>
+        <p className="v4-lede">Work and side projects on one wall.</p>
       </Reveal>
-
-      <motion.ul className="wall" variants={oneByOne} initial={calm ? false : "hidden"} whileInView="shown" viewport={{ once: true, margin: "0px 0px -5% 0px" }}>
-        {shown.map((build) => {
-          const isOpen = open === build.id;
-          return (
-            <motion.li key={build.id} className="work-card" variants={card} onPointerMove={tilt} onPointerLeave={settle} data-open={isOpen} data-mine={build.mine}>
-              {/* The card turns green under the pointer and swaps its tags for my part in it. A tap does the same on a phone. */}
-              <div className="work-card-face" onClick={() => setOpen(isOpen ? null : build.id)}>
-                <p className="work-when">{build.year ? `${build.where}, ${build.year}` : build.where}</p>
-                <h3 className="work-title v4-display">{build.title}</h3>
-                <div className="work-swap">
-                  <ul className="work-facts">
-                    {build.facts.map((fact) => (
-                      <li key={fact}>{fact}</li>
-                    ))}
-                  </ul>
-                  <p className="work-sub">{build.made}</p>
-                </div>
-                {build.links?.map((link) => (
-                  <a key={link.href} className="work-more" href={link.href} onClick={(event) => event.stopPropagation()} {...(link.href.startsWith("/") ? {} : outside)}>
-                    {link.label}
-                  </a>
-                ))}
-              </div>
-            </motion.li>
-          );
-        })}
-      </motion.ul>
+      <div className="wall-count">{count}</div>
+      <ul className="wall">
+        {shown.map((build, index) => (
+          // Each card arrives by itself. Cards added later by the button below must not wait for a parent that has already finished.
+          <motion.li
+            key={build.id}
+            className="work-card"
+            initial={calm ? false : { opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+            transition={{ duration: 0.6, ease: EASE, delay: (index % 3) * 0.07 }}
+            onPointerMove={tilt}
+            onPointerLeave={settle}
+            data-open={open === build.id}
+            data-mine={build.mine}
+          >
+            <BuildFace build={build} onToggle={() => toggle(build.id)} />
+          </motion.li>
+        ))}
+      </ul>
       {!all && builds.length > shown.length && (
         <button type="button" className="wall-all" onClick={() => setAll(true)}>
           Show all {builds.length} builds
         </button>
       )}
-
-      <Reveal className="wall-feature">
-        <div>
-          <p className="work-when">My own, on the side, still building</p>
-          <h3 id="counter" className="wall-feature-title v4-display">DawaDaar, a pharmacy counter you talk to.</h3>
-          <p className="work-sub">Say the order in Hindi, English or a mix, and it writes the bill. Try one.</p>
-          <p className="v4-links">
-            <a className="v4-link" href={dawadaar.demo} {...outside}>
-              Open the full demo
-            </a>
-            <a className="v4-link" href={dawadaar.video} {...outside}>
-              Watch the video
-            </a>
-          </p>
-        </div>
-        <CounterToy />
-      </Reveal>
+      <Feature />
     </section>
   );
 }
@@ -196,7 +384,7 @@ const MARKS: [string, string][] = [
   ["Indian Institute of Technology", `${UPLOADS}d687c6b1-d050-4cb4-867a-c0c07f79897a.png`],
 ];
 // A logo where there is one, and an icon in the same tile where there is not.
-function Logo({ of, or: Fallback }: { of: string; or?: LucideIcon }) {
+function Logo({ of, or: Fallback }: { of: string; or?: Glyph }) {
   const mark = MARKS.find(([word]) => of.toLowerCase().includes(word.toLowerCase()));
   // Loaded up front, not lazily: a logo's width is only known once it arrives, and a late one
   // narrows the text beside it, which makes the page grow under someone scrolling past.
@@ -207,7 +395,7 @@ function Logo({ of, or: Fallback }: { of: string; or?: LucideIcon }) {
     </span>
   ) : null;
 }
-function Icon({ of: Shape }: { of: LucideIcon }) {
+function Icon({ of: Shape }: { of: Glyph }) {
   return (
     <span className="icon-tile" aria-hidden="true">
       <Shape size={22} strokeWidth={1.75} />
@@ -274,27 +462,37 @@ function Path() {
 }
 
 export function About() {
+  const calm = useReducedMotion();
   return (
     <section id="about" className="v4-panel about">
       <div className="about-top">
         <Reveal>
-          <h2 className="v4-h2">Product manager by title. Builder by habit.</h2>
+          <h2 className="v4-h2">A product manager who builds the first version.</h2>
+          <p className="v4-lede about-lede">I talk to customers, write the spec, then build the first version myself with coding agents before engineers take it to production.</p>
         </Reveal>
-        <Reveal className="about-words">
-          <p className="v4-lede">
-            I talk to customers, write the spec, build the first version myself with coding agents, then ship it with engineers.
-          </p>
-          <details className="fold">
-            <summary>How I build</summary>
-            <ul className="about-how">
-              {systems.map((system) => (
-                <li key={system.title}>
-                  <strong>{system.title}.</strong> {system.description}
-                </li>
-              ))}
-            </ul>
-          </details>
-        </Reveal>
+        <div className="about-words">
+          <h3 className="about-how-title">How I build</h3>
+          <ul className="how-grid">
+            {systems.map((system, index) => (
+              <motion.li
+                key={system.title}
+                className="how-card"
+                initial={calm ? false : { opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+                transition={{ duration: 0.55, ease: EASE, delay: index * 0.08 }}
+              >
+                <strong className="v4-display">{system.title}</strong>
+                <p>{system.description}</p>
+                <ul className="how-tags">
+                  {system.metrics.map((metric) => (
+                    <li key={metric}>{metric}</li>
+                  ))}
+                </ul>
+              </motion.li>
+            ))}
+          </ul>
+        </div>
       </div>
       <h3 className="path-title v4-display">The story so far</h3>
       <Path />
@@ -313,61 +511,104 @@ function linkFor(project: Project) {
 const topicName = (title: string) => title.replace(/^[^A-Za-z]+/, "");
 
 // Each topic's title starts with its emoji.
-const topicEmoji = (title: string) => title.match(/^[^A-Za-z]+/)?.[0].trim() ?? "";
+
+// A row of tabs where the chosen one is a pill that slides over from the last choice.
+function Tabs({ id, label, tabs, active, onPick, className }: { id: string; label: string; tabs: { key: string; label: React.ReactNode }[]; active: number; onPick: (index: number) => void; className?: string }) {
+  return (
+    <div className={className ? `v4-tabs ${className}` : "v4-tabs"} role="tablist" aria-label={label}>
+      {tabs.map((tab, index) => (
+        <button key={tab.key} type="button" role="tab" aria-selected={index === active} className="v4-tab tab-slide" onClick={() => onPick(index)}>
+          {index === active && <motion.span layoutId={id} className="tab-pill" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          <span>{tab.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// What is under the tabs: the old set drifts up and out, the new one comes up into place.
+function Swap({ id, children }: { id: React.Key; children: React.ReactNode }) {
+  const calm = useReducedMotion();
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={id}
+        initial={calm ? false : { opacity: 0, y: 26 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={calm ? undefined : { opacity: 0, y: -16, transition: { duration: 0.16 } }}
+        transition={{ duration: 0.4, ease: EASE }}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+// The picture at the top of a card: the organisation's own logo, or an icon where there is none.
+function Art({ of, or: Fallback }: { of: string; or?: Glyph }) {
+  const mark = MARKS.find(([word]) => of.toLowerCase().includes(word.toLowerCase()));
+  return (
+    <span className="more-art" data-logo={mark ? "" : undefined} aria-hidden="true">
+      {mark ? <img src={mark[1]} alt="" /> : Fallback ? <Fallback size={56} strokeWidth={1.5} /> : null}
+    </span>
+  );
+}
+const lean = (index: number) => ({ className: "more-card life-card", style: { "--i": index } as React.CSSProperties, onPointerMove: tilt, onPointerLeave: settle });
 
 function Life() {
   const [active, setActive] = useState(0);
   const topic = lifeTopics[active];
   return (
     <>
-      <div className="v4-tabs" role="tablist" aria-label="Topics">
-        {lifeTopics.map((entry, index) => (
-          <button
-            key={entry.title}
-            type="button"
-            role="tab"
-            aria-selected={index === active}
-            className="v4-tab"
-            onClick={() => setActive(index)}
-          >
-            <span aria-hidden="true">{topicEmoji(entry.title)} </span>
-            {topicName(entry.title)}
-          </button>
-        ))}
-      </div>
-      <ul className="more-cards" key={topic.title}>
-        {topic.content.items.map((item, index) => (
-          <li key={item.name} className="more-card life-card" style={{ "--i": index } as React.CSSProperties} onPointerMove={tilt} onPointerLeave={settle}>
-            <span className="life-art" data-tone={index % 2 ? "ink" : "lime"}>
-              {item.image ? (
-                <img src={item.image} alt={item.alt} loading="lazy" />
-              ) : (
-                <span className="life-poster v4-display" aria-hidden="true">
-                  <i>{topicEmoji(topic.title)}</i>
-                  <b>{item.name}</b>
-                  {item.by && <small>{item.by}</small>}
-                </span>
+      <Tabs
+        id="life-pill"
+        label="Topics"
+        active={active}
+        onPick={setActive}
+        tabs={lifeTopics.map((entry) => ({
+          key: entry.title,
+          label: topicName(entry.title),
+        }))}
+      />
+      <Swap id={topic.title}>
+        <ul className="more-cards">
+          {topic.content.items.map((item, index) => (
+            <li key={item.name} {...lean(index)}>
+              <span className="life-art" data-tone={index % 2 ? "ink" : "lime"}>
+                {item.image ? (
+                  <img src={item.image} alt={item.alt} loading="lazy" style={item.at ? { objectPosition: item.at } : undefined} />
+                ) : (
+                  <span className="life-poster v4-display" aria-hidden="true">
+                    <b>{item.name}</b>
+                    {item.by && <small>{item.by}</small>}
+                  </span>
+                )}
+              </span>
+              <strong className="v4-display">{item.name}</strong>
+              <span>{item.why}</span>
+              {item.link && (
+                <a className="v4-link life-link" href={item.link.href} {...outside}>
+                  {item.link.label}
+                </a>
               )}
-            </span>
-            <strong className="v4-display">{item.name}</strong>
-            <span>{item.why}</span>
-          </li>
-        ))}
-      </ul>
-      {topic.content.items.some((item) => item.credit) && (
-        <details className="fold credits">
-          <summary>Photo credits</summary>
-          <ul className="about-how">
-            {topic.content.items
-              .filter((item) => item.credit)
-              .map((item) => (
-                <li key={item.name}>
-                  <strong>{item.name}.</strong> {item.credit?.replace("Photo: ", "")}
-                </li>
-              ))}
-          </ul>
-        </details>
-      )}
+            </li>
+          ))}
+        </ul>
+        {topic.content.items.some((item) => item.credit) && (
+          <details className="fold credits">
+            <summary>Photo credits</summary>
+            <ul className="about-how">
+              {topic.content.items
+                .filter((item) => item.credit)
+                .map((item) => (
+                  <li key={item.name}>
+                    <strong>{item.name}.</strong> {item.credit?.replace("Photo: ", "")}
+                  </li>
+                ))}
+            </ul>
+          </details>
+        )}
+      </Swap>
     </>
   );
 }
@@ -378,9 +619,9 @@ const chapters = [
     title: "Studied",
     body: () => (
       <ul className="more-cards">
-        {educationData.map((school) => (
-          <li key={school.degree} className="more-card">
-            <Logo of={school.institution} />
+        {educationData.map((school, index) => (
+          <li key={school.degree} {...lean(index)}>
+            <Art of={school.institution} />
             <strong className="v4-display">{school.institution}</strong>
             <span>{school.degree}</span>
             <span className="more-when">{school.duration}</span>
@@ -393,9 +634,9 @@ const chapters = [
     title: "Awards",
     body: () => (
       <ul className="more-cards">
-        {awards.map((award) => (
-          <li key={award.name} className="more-card">
-            <Logo of={award.detail} or={Trophy} />
+        {awards.map((award, index) => (
+          <li key={award.name} {...lean(index)}>
+            <Art of={award.detail} or={CupMark} />
             <span className="more-when">{award.year}</span>
             <strong className="v4-display">{award.name}</strong>
             <span>{award.detail.replace("Issued by ", "")}</span>
@@ -408,11 +649,11 @@ const chapters = [
     title: "Case studies",
     body: () => (
       <ul className="more-cards">
-        {caseStudies.map((project) => {
+        {caseStudies.map((project, index) => {
           const link = linkFor(project);
           return (
-            <li key={project.name} className="more-card">
-              <Logo of={project.name} or={FileText} />
+            <li key={project.name} {...lean(index)}>
+              <Art of={project.name} or={PageMark} />
               <strong className="v4-display">{project.name}</strong>
               <span>{project.impact}</span>
               {link && (
@@ -434,15 +675,9 @@ export function More() {
   return (
     <section id="more" className="v4-panel v4-wide more">
       <h2 className="v4-h2">The rest of me.</h2>
-      <div className="v4-tabs more-tabs" role="tablist" aria-label="The rest of me">
-        {chapters.map((chapter, index) => (
-          <button key={chapter.title} type="button" role="tab" aria-selected={index === open} className="v4-tab" onClick={() => setOpen(index)}>
-            {chapter.title}
-          </button>
-        ))}
-      </div>
-      <div className="more-body" key={open}>
-        {chapters[open].body()}
+      <Tabs id="more-pill" label="The rest of me" className="more-tabs" active={open} onPick={setOpen} tabs={chapters.map((chapter) => ({ key: chapter.title, label: chapter.title }))} />
+      <div className="more-body">
+        <Swap id={open}>{chapters[open].body()}</Swap>
       </div>
     </section>
   );
@@ -456,27 +691,6 @@ const WAYS = [
   ...socialPlatforms.map((platform) => ({ ...platform, name: platform.name.replace(" Portfolio", "") })),
 ];
 
-// What the clock in Bengaluru says, and a guess at what I am doing at that hour.
-function Clock() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 20000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const time = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true }).format(now);
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(now)) % 24;
-  const guess = hour < 1 ? "I should be asleep" : hour < 7 ? "I am probably asleep" : hour < 10 ? "I am probably planning the day" : hour < 19 ? "I am probably building" : hour < 23 ? "I am probably building something of my own" : "I should be asleep";
-  // How far the reader's own clock is from mine. India is five and a half hours ahead of GMT.
-  const gap = 330 + now.getTimezoneOffset();
-  const span = [Math.floor(Math.abs(gap) / 60) ? `${Math.floor(Math.abs(gap) / 60)} h` : "", Math.abs(gap) % 60 ? `${Math.abs(gap) % 60} min` : ""].filter(Boolean).join(" ");
-  const apart = gap === 0 ? "Same time as you." : `That is ${span} ${gap > 0 ? "ahead of" : "behind"} you.`;
-  return (
-    <span className="site-clock">
-      <i aria-hidden="true" />
-      It is {time} in Bengaluru, so {guess}. {apart}
-    </span>
-  );
-}
 
 const FOOT_LINKS = [
   { id: "top", label: "Home" },
@@ -487,14 +701,62 @@ const FOOT_LINKS = [
 ];
 const NAME = "Animesh Jhawar";
 
-// The sign-off under every page, centred: the name as wide as the page with letters that hop
-// under the pointer, the way around the site, where else to find me, and the time where I am.
+// The letters of the name rise toward the pointer and fall away on either side of it, like a
+// wave following the hand. Each letter is told how near the pointer is; the stylesheet does the rest.
+function wave(event: React.PointerEvent<HTMLElement>) {
+  if (event.pointerType !== "mouse") return;
+  const reach = parseFloat(getComputedStyle(event.currentTarget).fontSize) * 1.7;
+  event.currentTarget.querySelectorAll<HTMLElement>("b").forEach((letter) => {
+    const box = (letter.parentElement as HTMLElement).getBoundingClientRect();
+    const near = Math.max(0, 1 - Math.abs(event.clientX - (box.left + box.width / 2)) / reach);
+    letter.style.setProperty("--lift", (near * near).toFixed(3));
+  });
+}
+function still(event: React.PointerEvent<HTMLElement>) {
+  event.currentTarget.querySelectorAll<HTMLElement>("b").forEach((letter) => letter.style.setProperty("--lift", "0"));
+}
+
+// The sign-off under every page, centred: the name as wide as the page, the way around the
+// site, and where else to find me. On the home page it sits under the last section and is
+// uncovered as that section scrolls away (`under`), growing into place as it appears.
 // On any other page (`away`) the links lead back to the home page.
-export function SiteFoot({ away = false }: { away?: boolean }) {
+export function SiteFoot({ away = false, under = false }: { away?: boolean; under?: boolean }) {
+  const foot = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!under) return;
+    const read = () => {
+      const element = foot.current;
+      const holder = element?.parentElement;
+      if (!element || !holder) return;
+      const page = document.documentElement;
+      const part = Math.max(0, Math.min(1, (window.scrollY + window.innerHeight - (page.scrollHeight - holder.offsetHeight)) / holder.offsetHeight));
+      element.style.setProperty("--show", part.toFixed(3));
+      if (part > 0.45) setShown(true);
+    };
+    read();
+    window.addEventListener("scroll", read, { passive: true });
+    window.addEventListener("resize", read);
+    return () => {
+      window.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
+    };
+  }, [under]);
+
   return (
-    <div className="site-foot">
+    <div className="site-foot" ref={foot} data-under={under || undefined}>
       {/* The line that clips the name is what gets watched: the letters start hidden, so they could never count as on screen. */}
-      <motion.p className="site-name v4-display" aria-label={NAME} initial="below" whileInView="up" viewport={{ once: true }} transition={{ staggerChildren: 0.035 }}>
+      <motion.p
+        className="site-name v4-display"
+        aria-label={NAME}
+        initial="below"
+        animate={shown ? "up" : "below"}
+        onViewportEnter={under ? undefined : () => setShown(true)}
+        viewport={{ once: true }}
+        transition={{ staggerChildren: 0.035 }}
+        onPointerMove={wave}
+        onPointerLeave={still}
+      >
         {[...NAME].map((letter, index) =>
           letter === " " ? (
             <span key={index} className="site-gap" aria-hidden="true" />
@@ -511,7 +773,9 @@ export function SiteFoot({ away = false }: { away?: boolean }) {
             {link.label}
           </a>
         ))}
-        <a href="/agent-wrapped/">Agent Wrapped</a>
+        <a className="site-links-new" href="/agent-wrapped/">
+          Agent Wrapped <small>new</small>
+        </a>
       </nav>
       <ul className="site-social">
         {WAYS.map((way) => (
@@ -523,30 +787,89 @@ export function SiteFoot({ away = false }: { away?: boolean }) {
         ))}
       </ul>
       <p className="v4-small site-end">
-        <Clock />
-        <span>My own corner of the internet. © 2026</span>
+        <span>My own corner of the internet. © 2027</span>
       </p>
     </div>
   );
 }
 
-// A short form that reaches me directly, beside every other way to find me.
+type Fields = { name: string; email: string; phone: string; message: string };
+const BLANK: Fields = { name: "", email: "", phone: "", message: "" };
+const LONGEST = 1200;
+
+// What is wrong with what has been typed, said the way I would say it across a table.
+function problems(fields: Fields) {
+  const found: Partial<Record<keyof Fields, string>> = {};
+  const email = fields.email.trim();
+  const phone = fields.phone.trim();
+  if (fields.name.trim().length < 2) found.name = "Tell me your name.";
+  if (!email) found.email = "I need an email to reply to.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) found.email = "That email does not look right. Check for a typo.";
+  if (phone && (/[^\d\s()+-]/.test(phone) || phone.replace(/\D/g, "").length < 7 || phone.replace(/\D/g, "").length > 15)) found.phone = "Digits only, 7 to 15 of them. Add the country code if you are outside India.";
+  if (fields.message.trim().length < 10) found.message = "A line or two helps me reply well.";
+  return found;
+}
+
+function Field({ id, label, hint, error, ok, grow, children }: { id: string; label: string; hint?: string; error?: string; ok?: boolean; grow?: boolean; children: React.ReactNode }) {
+  return (
+    <label className="field" data-bad={error ? "" : undefined} data-ok={ok ? "" : undefined} data-grow={grow ? "" : undefined}>
+      <span className="field-top">
+        <span>{label}</span>
+        {hint && <small>{hint}</small>}
+      </span>
+      {children}
+      <span className="field-msg" id={`${id}-msg`} aria-live="polite">
+        {error}
+      </span>
+    </label>
+  );
+}
+
+// A short form that reaches me directly, beside every other way to find me. Each field is
+// checked when you leave it, and again when you send.
 export function Contact() {
+  const [values, setValues] = useState<Fields>(BLANK);
+  const [touched, setTouched] = useState<Partial<Record<keyof Fields, boolean>>>({});
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [shake, setShake] = useState(0);
+  const form = useRef<HTMLFormElement>(null);
+  const errors = problems(values);
+  const bad = (key: keyof Fields) => (touched[key] ? errors[key] : undefined);
+  const good = (key: keyof Fields) => !!touched[key] && !errors[key] && values[key].trim().length > 0;
+  const bind = (key: keyof Fields) => ({
+    name: key,
+    value: values[key],
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setValues((old) => ({ ...old, [key]: event.target.value })),
+    onBlur: () => setTouched((old) => ({ ...old, [key]: true })),
+    "aria-invalid": bad(key) ? true : undefined,
+    "aria-describedby": `${key}-msg`,
+  });
+
   const send = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
+    setTouched({ name: true, email: true, phone: true, message: true });
+    const first = (["name", "email", "phone", "message"] as const).find((key) => errors[key]);
+    if (first) {
+      setShake((count) => count + 1);
+      form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return;
+    }
     setState("sending");
     try {
+      const phone = values.phone.trim();
+      const message = values.message.trim();
       const response = await fetch("/.netlify/functions/saveContact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: data.get("name"), email: data.get("email"), message: data.get("message"), useCase: "Portfolio" }),
+        // The number rides along inside the message, so nothing about how messages are stored has to change.
+        body: JSON.stringify({ name: values.name.trim(), email: values.email.trim(), message: phone ? `${message}\n\nPhone: ${phone}` : message, useCase: "Portfolio" }),
       });
       if (!response.ok) throw new Error("not saved");
-      form.reset();
+      const box = form.current?.getBoundingClientRect();
+      setValues(BLANK);
+      setTouched({});
       setState("sent");
+      if (box) burst(box.left + box.width / 2, box.top + box.height / 2, 40);
     } catch {
       setState("failed");
     }
@@ -562,30 +885,46 @@ export function Contact() {
       <p className="v4-lede">Happy to talk about AI agents, product work, or pharmacies that still bill on paper.</p>
 
       <div className="contact-grid">
-        <form className="contact-form" onSubmit={send}>
-          <label>
-            Your name
-            <input name="name" type="text" autoComplete="name" required />
-          </label>
-          <label>
-            Your email
-            <input name="email" type="email" autoComplete="email" required />
-          </label>
-          <label>
-            What is on your mind
-            <textarea name="message" rows={4} required />
-          </label>
-          <button type="submit" className="v4-run" disabled={state === "sending"}>
-            {state === "sending" ? "Sending" : "Send message"}
-          </button>
-          <p className="contact-note" role="status">
-            {state === "sent" && "Sent. I will reply by email."}
-            {state === "failed" && (
-              <>
-                That did not send. Email me at <a href="mailto:jhawaranimesh12@gmail.com">jhawaranimesh12@gmail.com</a> instead.
-              </>
-            )}
-          </p>
+        <form ref={form} className="contact-form" noValidate onSubmit={send} data-shake={shake ? (shake % 2 ? "a" : "b") : undefined}>
+          {state === "sent" ? (
+            <div className="contact-sent" role="status">
+              <strong className="v4-display">Sent.</strong>
+              <p>Thank you for writing. I will reply by email.</p>
+              <button type="button" className="v4-tab" onClick={() => setState("idle")}>
+                Send another
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="field-pair">
+                <Field id="name" label="Your name" error={bad("name")} ok={good("name")}>
+                  <input type="text" autoComplete="name" {...bind("name")} />
+                </Field>
+                <Field id="email" label="Your email" error={bad("email")} ok={good("email")}>
+                  <input type="email" inputMode="email" autoComplete="email" {...bind("email")} />
+                </Field>
+              </div>
+              <Field id="phone" label="Your number" hint="Optional" error={bad("phone")} ok={good("phone")}>
+                <input type="tel" inputMode="tel" autoComplete="tel" {...bind("phone")} />
+              </Field>
+              <Field id="message" label="What is on your mind" hint={`${values.message.length} of ${LONGEST}`} error={bad("message")} grow>
+                <textarea rows={5} maxLength={LONGEST} {...bind("message")} />
+              </Field>
+              <div className="contact-send">
+                <button type="submit" className="v4-run" disabled={state === "sending"}>
+                  {state === "sending" ? "Sending" : "Send message"}
+                </button>
+                <p className="contact-private">Your details reach only me. I use them to reply, and for nothing else.</p>
+                <p className="contact-note" role="status">
+                  {state === "failed" && (
+                    <>
+                      That did not send. Email me at <a href="mailto:jhawaranimesh12@gmail.com">jhawaranimesh12@gmail.com</a> instead.
+                    </>
+                  )}
+                </p>
+              </div>
+            </>
+          )}
         </form>
 
         <ul className="contact-ways">
@@ -597,7 +936,7 @@ export function Contact() {
                     <img src={SITE_ICONS[way.name]} alt="" loading="lazy" />
                   </span>
                 ) : (
-                  <Icon of={CalendarClock} />
+                  <Icon of={DayMark} />
                 )}
                 <span className="contact-way">
                   <strong className="v4-display">{way.name}</strong>
@@ -608,7 +947,6 @@ export function Contact() {
           ))}
         </ul>
       </div>
-      <SiteFoot />
     </section>
   );
 }

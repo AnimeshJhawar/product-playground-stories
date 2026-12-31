@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { burst } from "./burst";
 import { goTo } from "./go";
 
-// Two small extras for people who use a keyboard the way I do. Press / (or Cmd K) for a quick
+// Small extras. Every press sends a ring out from what was pressed. And two for people who use a keyboard the way I do. Press / (or Cmd K) for a quick
 // menu that goes anywhere on the site. Type the word "build" anywhere and the page celebrates.
 
 const PLACES = [
@@ -57,11 +57,23 @@ export default function Play({ away = false }: { away?: boolean }) {
       burst();
       say("You typed build. Same here, most days.");
     };
+    // Every press sends a ring out from the thing pressed (the stylesheet draws it).
+    const ping = (event: PointerEvent) => {
+      const hit = (event.target as HTMLElement).closest<HTMLElement>("button, .v4-link, .work-more, .work-at, .v4-nav-links a, .site-links a, .site-social a, .contact-ways a");
+      const target = hit?.classList.contains("gnode-hit") ? hit.parentElement : hit;
+      if (!target || target.closest(".theme-flip")) return;
+      target.removeAttribute("data-ping");
+      void target.offsetWidth;
+      target.setAttribute("data-ping", "");
+      target.addEventListener("animationend", () => target.removeAttribute("data-ping"), { once: true });
+    };
     window.addEventListener("keydown", key);
     window.addEventListener("quick-menu", show);
+    window.addEventListener("pointerdown", ping);
     return () => {
       window.removeEventListener("keydown", key);
       window.removeEventListener("quick-menu", show);
+      window.removeEventListener("pointerdown", ping);
     };
   }, []);
 

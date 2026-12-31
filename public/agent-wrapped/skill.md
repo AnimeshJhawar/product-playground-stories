@@ -16,6 +16,19 @@ description: Make an Agent Wrapped card, one 16:9 image of the user's year with 
 
 Which calendars appear depends on the person. Build the card from what they really use. Do not copy the example.
 
+A good card is one the user would post without explaining it: every number on it is real, every calendar has enough days filled to read as a year, and the title says what the three to five rows are.
+
+## 0. Check what you have
+
+Before you ask anything, check these quietly and remember what is missing:
+
+| Check | Why | If it is missing |
+|---|---|---|
+| `python3 --version` is 3.9 or later | Runs the script | Stop and tell the user |
+| Chrome, Edge, Brave or Chromium is installed | Turns the card into an image | The script still writes the HTML. Take the screenshot yourself in step 5 |
+| `gh auth status` shows a login | Counts code shipped | Leave code shipping out, or ask the user to run `gh auth login` |
+| Which connectors and command line tools this session has | They become the extra calendars | Ask in step 1 |
+
 ## 1. Ask in the chat
 
 Look at the connectors and command line tools you have in this session. Then send one message that:
@@ -54,7 +67,22 @@ Good ones have a dated record for every day of use. This list is only a starting
 | Granola, Fathom | Calls | calls recorded |
 | Music, fitness, reading or language apps | Listening, Training, Reading, Learning | plays, workouts, pages, lessons |
 
-Count only what the user did, by their local date, from 1 January to today. Read every page of results. Write one file, `tools.json`, with counts and nothing else:
+What counts as one, for the common ones:
+
+| Calendar | Count | Do not count |
+|---|---|---|
+| Meetings | Each meeting the user accepted or organised, once per occurrence of a repeating one | Declined or cancelled meetings, all-day events, holidays, focus blocks with no guests |
+| Email | Each email the user sent | Drafts, automatic replies, mail sent by a tool in their name |
+| Chat | Each message the user wrote | Bot and app messages, reactions |
+| Tasks | Each task the user closed, on the day it was closed | Tasks closed by someone else, tasks cancelled or moved |
+| Writing, Designing | One per document or file per day the user edited it | Views, comments by others |
+| Calls | Each call recorded that the user was on | Calls shared with them that they did not join |
+
+Count only what the user did, by their local date, from 1 January to today. Read every page of results: a first page of 50 or 100 is not the year. If the same item can come back twice (a meeting on two calendars, a message in two searches), count it once.
+
+Before you write the file, look at your own counts. A day ten times busier than any other, a month with nothing in it, or a total that ends on a round number such as 100 or 500 usually means a page limit or a double count. Find out which before you go on.
+
+Write one file, `tools.json`, with counts and nothing else:
 
 ```json
 [
@@ -76,7 +104,21 @@ Count only what the user did, by their local date, from 1 January to today. Read
 
 ## 5. Make the card
 
-Write a title from the tools you ended up with. Python 3.9 or later, nothing to install:
+Write a title from the tools you ended up with: one past-tense word per calendar, in the order of the rows.
+
+| Calendar | Words that work |
+|---|---|
+| Talking | Said. Spoke. Dictated. |
+| Claude, Codex or AI working | Built. Made. Prompted. |
+| Code shipping | Shipped. Merged. |
+| Meetings | Met. |
+| Email | Replied. Sent. |
+| Chat | Messaged. |
+| Tasks | Closed. Finished. |
+| Writing, Designing | Wrote. Drew. |
+| Calls | Called. |
+
+Python 3.9 or later, nothing to install:
 
 ```bash
 python3 recap.py --title "Met. Built. Closed." --theme neon --data tools.json --rows "Meetings,Claude working,Tasks"
@@ -92,11 +134,38 @@ python3 recap.py --title "Met. Built. Closed." --theme neon --data tools.json --
 | `--wispr FILE` | Add a saved `insights-cache.json` from a second Wispr Flow account |
 | `--out FOLDER` | Where to save, `agent-wrapped` by default |
 
-Open the PNG and look at it before you show it. If `image` is null, no Chrome, Edge, Brave or Chromium was found: open the HTML at 1920 x 1080 and take a screenshot.
+The script prints a summary. `image` is the PNG, `html` is the page it was made from, `sources` has each calendar's total, days with activity, longest streak and first and last day, and `left_out` lists calendars dropped for space.
+
+If `image` is null, no Chrome, Edge, Brave or Chromium was found: open the HTML at 1920 x 1080 and take a screenshot.
+
+### Check the card before anyone sees it
+
+Open the PNG and look at it. Then go down this list. If anything fails, change what you gave the script and run it again. Never edit the image.
+
+1. **The title** is on one line, has one word per calendar in the same order, and each word is in its calendar's colour.
+2. **Every calendar reads as a year.** In `sources`, a calendar with fewer than about 20 days of activity looks empty on the card. Tell the user and offer to swap it for a tool they use more.
+3. **The numbers are the same** on the card and in `sources`, and each one is believable for one person in one year.
+4. **Every logo is drawn.** A missing logo means the file was not next to `tools.json`.
+5. **Nothing is cut off** at the edges, and no name runs into its calendar.
+6. **The size is 3840 x 2160**, which is 1920 x 1080 at double sharpness. That is large enough to post anywhere.
+7. **The order tells a story**: the tool that explains the others is on top.
+
+### When the script stops
+
+| It says | What to do |
+|---|---|
+| `No usage found for this year` | Nothing local was found. Count connectors in step 3 and pass them with `--data` |
+| `Only found ...` | One tool is not a card. Ask the user to connect one more |
+| `No data for: ...` | A name in `--rows` does not match. Use the names it lists after `Found:` |
+| `--rows takes at most 5 calendars` | Drop to five. Keep the ones used on the most days |
+| `... needs a number of 0 or more` | A value in `tools.json` is not a count. Fix that day |
+| `logo must be an .svg or .png file` | Save the logo next to `tools.json`, or leave `logo` out |
 
 ## 6. Show the image in the chat
 
-The image is the whole result. Show it in the chat, not as a link, a web page or a file path. Do not write a post, publish it or upload it anywhere.
+The image is the whole result. Show it in the chat, not as a link, a web page or a file path. Say where the PNG is saved, so the user can post it. Do not publish it or upload it anywhere yourself.
+
+If the user asks for words to post with it, write two or three plain lines using only numbers from `sources`. No adjectives the numbers do not earn, and nothing about their employer or clients.
 
 Under it, add a line only when one of these applies:
 

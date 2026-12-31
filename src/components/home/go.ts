@@ -80,3 +80,36 @@ export function springEnds(top: HTMLElement | null, bottom: HTMLElement | null) 
     window.clearTimeout(rest);
   };
 }
+
+// A louder way to travel, for the one button that deserves it: a green curtain opens from the
+// button, the page jumps underneath, and the curtain lifts away to show the section.
+export function flyTo(event: React.MouseEvent, id: string, word: string) {
+  const element = document.getElementById(id);
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!element || calm || !("animate" in document.documentElement)) return goTo(event, id);
+  event.preventDefault();
+  const x = event.clientX || window.innerWidth / 2;
+  const y = event.clientY || window.innerHeight / 2;
+  const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  const curtain = document.createElement("div");
+  curtain.className = "fly";
+  curtain.setAttribute("aria-hidden", "true");
+  const text = document.createElement("span");
+  text.textContent = word;
+  curtain.append(text);
+  document.body.append(curtain);
+  const ease = "cubic-bezier(0.7, 0, 0.2, 1)";
+  text.animate([{ translate: "0 60%", opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 420, delay: 160, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "both" });
+  const open = curtain.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${reach}px at ${x}px ${y}px)` }], { duration: 520, easing: ease, fill: "forwards" });
+  open.finished.then(() => {
+    element.scrollIntoView({ behavior: "instant", block: "start" });
+    if (window.location.hash !== `#${id}`) window.history.pushState(null, "", `#${id}`);
+    if (!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "-1");
+    element.dataset.landed = "";
+    element.focus({ preventScroll: true });
+    window.setTimeout(() => {
+      text.animate([{ translate: "0 0" }, { translate: "0 -40%" }], { duration: 560, easing: ease, fill: "forwards" });
+      curtain.animate([{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 100% 0)" }], { duration: 620, easing: ease, fill: "forwards" }).finished.then(() => curtain.remove());
+    }, 260);
+  });
+}

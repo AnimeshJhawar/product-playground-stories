@@ -228,16 +228,16 @@ def card(year, title, rows, link):
         side += f'<section style="top:{y0:.1f}px;height:{tall:.1f}px"><h2 style="color:{colour}">{mark(name)}{html.escape(name)}</h2><div class="n">{cells}</div><p class="k">Longest streak: {run} {"day" if run == 1 else "days"}</p></section>'
     foot = f'<p class="foot">Make yours: <b>{html.escape(link)}</b></p>' if link else ""
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>{html.escape(title)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
-<style>*{{margin:0;box-sizing:border-box}}body{{width:1920px;height:1080px;overflow:hidden;background:#0a0a0a;color:#fff;font:400 22px/1.2 Inter,system-ui,sans-serif;position:relative}}
-h1,h2,b{{font-family:Unbounded,Inter,sans-serif;font-weight:500;letter-spacing:-.045em}}
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600&display=block" rel="stylesheet">
+<style>*{{margin:0;box-sizing:border-box}}body{{width:1920px;height:1080px;overflow:hidden;background:#0a0a0a;color:#fff;font:400 22px/1.2 "Schibsted Grotesk",system-ui,sans-serif;position:relative}}
+h1,h2,b{{font-family:Unbounded,"Schibsted Grotesk",sans-serif;font-weight:500;letter-spacing:-.045em}}
 h1{{position:absolute;left:87px;top:112px;width:1745px;font-size:{size:.1f}px;line-height:1.1;{'white-space:nowrap' if one else 'text-wrap:balance'}}}
-.year{{position:absolute;left:90px;top:62px;font:500 30px/1 Unbounded,Inter,sans-serif;letter-spacing:-.04em;color:#a8a8a8}}
-.grid{{position:absolute;inset:0}}.s{{font:500 21px Inter,system-ui,sans-serif;fill:#a8a8a8}}
+.year{{position:absolute;left:90px;top:62px;font:500 30px/1 Unbounded,"Schibsted Grotesk",sans-serif;letter-spacing:-.04em;color:#a8a8a8}}
+.grid{{position:absolute;inset:0}}.s{{font:500 21px "Schibsted Grotesk",system-ui,sans-serif;fill:#a8a8a8}}
 section{{position:absolute;left:90px;width:350px;display:flex;flex-direction:column;justify-content:center;gap:15px}}
 h2{{font-size:28px;line-height:1;display:flex;align-items:center;gap:13px;white-space:nowrap}}.m,h2 img{{width:32px;height:32px;flex:none}}h2 img{{object-fit:contain;filter:brightness(0) invert(1)}}.n{{display:flex;gap:34px}}.n b{{display:block;font-size:50px;line-height:1}}.n p{{margin-top:9px;color:#c4c4c4}}.k{{color:#8f8f8f}}
 .small section{{gap:9px}}.small h2{{font-size:21px;gap:10px}}.small .m,.small h2 img{{width:23px;height:23px}}.small .n{{gap:22px}}.small .n div{{display:flex;align-items:baseline;gap:9px}}.small .n b{{font-size:30px}}.small .n p{{margin:0;font-size:18px}}.small .k{{font-size:17px}}
-.foot,.key{{position:absolute;bottom:46px;color:#a8a8a8}}.foot{{left:90px}}.foot b{{font:600 22px Inter,sans-serif;letter-spacing:0;color:#fff}}.key{{right:90px}}.alone{{right:auto;left:90px}}</style>
+.foot,.key{{position:absolute;bottom:46px;color:#a8a8a8}}.foot{{left:90px}}.foot b{{font:600 22px "Schibsted Grotesk",sans-serif;letter-spacing:0;color:#fff}}.key{{right:90px}}.alone{{right:auto;left:90px}}</style>
 <h1>{headline(title, rows)}</h1><div class="year">Agent Wrapped {year}</div><svg class="grid" width="1920" height="1080">{svg}</svg><main class="{'small' if small else ''}">{side}</main>{foot}<p class="key{"" if link else " alone"}">One square per day. Brighter means more.</p></html>"""
 
 

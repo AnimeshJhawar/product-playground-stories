@@ -41,6 +41,7 @@ export default function AgentFlow() {
   const calm = !!useReducedMotion();
   const scale = useWide(700) ? "wide" : "small";
   const [index, setIndex] = useState(0);
+  const [lit, setLit] = useState(-1); // on a touch screen, the card crossing the middle of the screen turns green
   const [tick, setTick] = useState(0); // half-steps scrolled through; one past the last means finished
   const run = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -52,6 +53,18 @@ export default function AgentFlow() {
   const half = finished || tick % 2 === 1; // the second half of a step: the checker answers, the lead collects
   const step = product.steps[at];
   const shift = shiftOf(step, half);
+
+  const caps = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const list = caps.current;
+    if (!list) return;
+    const watch = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setLit(Number((entry.target as HTMLElement).dataset.cap))),
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    list.querySelectorAll(".cap").forEach((card) => watch.observe(card));
+    return () => watch.disconnect();
+  }, []);
 
   // Which teams this visit has run to the end. The first finish of each one is marked.
   const [ran, setRan] = useState<string[]>(() => {
@@ -141,16 +154,22 @@ export default function AgentFlow() {
   return (
     <>
       <div className="agents-head">
+        <a className="work-at" href="https://www.gushwork.ai" target="_blank" rel="noreferrer">
+          <img src="/gushwork-symbol.svg" alt="" />
+          <strong className="v4-display">Gushwork</strong>
+          <span>gushwork.ai</span>
+        </a>
         <h2 className="v4-h2">What I build at work.</h2>
         <p className="v4-lede">Gushwork helps industrial small businesses get found and win customers. These are four teams of AI agents I work on there. Name a client, and a team comes back with finished work that another agent has already checked.</p>
       </div>
 
-      <ul className="caps">
+      <ul className="caps" ref={caps}>
         {CAPABILITIES.map((entry, at) => (
           <motion.li
             key={entry.id}
             className="cap"
-            data-tone={at === CAPABILITIES.length - 1 ? "lime" : undefined}
+            data-lit={lit === at}
+            data-cap={at}
             initial={calm ? false : { opacity: 0, y: 48, scale: 0.97 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, margin: "0px 0px -12% 0px" }}
@@ -184,7 +203,7 @@ export default function AgentFlow() {
 
       <div className="run-head">
         <h3 className="run-title v4-display">How a team of agents works, roughly.</h3>
-        <p className="run-note">An example run with made-up numbers, not the real pipeline. Scroll to run it, or press any step.</p>
+        <p className="run-note">An example run with made-up numbers, not the real pipeline. Scroll to run it, or press any card to see what it does.</p>
         <div className="v4-tabs" role="tablist" aria-label="Which team to run">
           {CAPABILITIES.map((entry, at) => (
             <button key={entry.id} type="button" role="tab" aria-selected={at === index} className="v4-tab" onClick={() => pick(at)}>

@@ -32,7 +32,19 @@ function Nav() {
   );
 }
 
+// Opened inside the home page's sheet (?embed), the page drops its own header and sign-off, since
+// the home page is still there behind it, and its links leave the sheet for the whole window.
+const embedded = new URLSearchParams(window.location.search).has("embed");
 const nav = document.getElementById("site-nav");
 const foot = document.getElementById("site-foot");
-if (nav) createRoot(nav).render(<Nav />);
-if (foot) createRoot(foot).render(<SiteFoot away />);
+if (embedded) {
+  document.documentElement.dataset.embed = "";
+  foot?.remove();
+  document.addEventListener("click", (event) => {
+    const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[href]");
+    if (link && !link.hasAttribute("download") && !link.getAttribute("href")?.startsWith("#")) link.target = "_top";
+  });
+} else {
+  if (nav) createRoot(nav).render(<Nav />);
+  if (foot) createRoot(foot).render(<SiteFoot away />);
+}
