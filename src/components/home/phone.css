@@ -46,4 +46,7 @@
   /* 7. Agent Wrapped: under the one main button, the other copies are two to a row. */
   .aw .go .acts button:not(.main), .aw .go .acts a { min-height: 2.6rem; padding: 0 0.7rem; font-size: 0.85rem; }
   .aw .go .acts svg { margin-right: 0.35rem; }
+
+  /* 8. The dock: the theme switch is in the menu, so the dock is the menu and two actions. */
+  .v4-nav .theme-flip { display: none; }
 }

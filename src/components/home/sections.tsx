@@ -492,7 +492,7 @@ export function Builds() {
     );
     return (
       <>
-        <section id="built" ref={section} className="v4-dark deck">
+        <section id="built" ref={section} className="deck">
           <div className="deck-pin" ref={pin}>
             {column(0)}
             {column(1)}
@@ -505,7 +505,7 @@ export function Builds() {
             {column(3)}
           </div>
         </section>
-        <section className="v4-panel v4-dark v4-wide wall-panel wall-after">
+        <section className="v4-panel v4-wide wall-panel wall-after">
           <Feature />
         </section>
       </>
@@ -514,7 +514,7 @@ export function Builds() {
 
   const shown = all || swipe ? builds : builds.slice(0, 8);
   return (
-    <section id="built" ref={section} className="v4-panel v4-dark v4-wide wall-panel">
+    <section id="built" ref={section} className="v4-panel v4-wide wall-panel">
       <Reveal className="wall-head">
         <h2 className="v4-h2">Everything I have built.</h2>
         <p className="v4-lede">Work and side projects on one wall.</p>

@@ -249,8 +249,8 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
             <a className="v4-display menu-wrapped" href="/agent-wrapped/" aria-current={away ? "true" : undefined} style={{ "--i": LINKS.length } as React.CSSProperties} onClick={() => shutMenu(false)}>
               Agent Wrapped{!away && <small>new</small>}
             </a>
-            {away && (
-              // This page's top row has no room for the switch, so it lives here.
+            {
+              // On a phone the theme switch lives in the menu, on every page, so the dock stays short.
               <button
                 type="button"
                 className="menu-theme"
@@ -261,7 +261,7 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
               >
                 {theme === "dark" ? "Switch to light" : "Switch to dark"}
               </button>
-            )}
+            }
           </div>
           <span className="menu-toon">
             <Mascot />
