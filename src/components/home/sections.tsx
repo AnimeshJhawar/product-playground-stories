@@ -65,64 +65,27 @@ function Reveal({ children, delay = 0, className }: { children: React.ReactNode;
   );
 }
 
-// Where the cartoon stands for a given scroll position. On the home page on a wide screen he walks
-// along the nav bar itself: when a section becomes the current one he is at its link, and he
-// reaches the next link as the next section arrives, so he and the highlight never disagree.
-// Anywhere else (a phone, where the links sit in a dock at the bottom, or another page) he simply
-// crosses the screen as the page is read. Each stop is [scroll position, x of his middle].
-const STOPS = ["agents", "built", "about", "contact"];
-function stops(): [number, number][] {
-  const width = window.innerWidth;
-  const end = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const links = STOPS.map((id) => document.querySelector<HTMLElement>(`.v4-nav:not([data-away]) .v4-nav-links a[data-id="${id}"]`));
-  if (width < 768 || links.some((link) => !link)) return [[0, 0], [end, width]];
-  const path: [number, number][] = [[0, 28]];
-  STOPS.forEach((id, index) => {
-    const section = document.getElementById(id);
-    const box = links[index]!.getBoundingClientRect();
-    // the nav marks a section once its top passes the middle of the screen
-    const from = section ? section.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2 : 0;
-    const last = path[path.length - 1];
-    path.push([Math.max(from, last[0] + 1), box.left + 6]); // he steps onto a link as it lights up
-    if (index === STOPS.length - 1) path.push([Math.max(end, path[path.length - 1][0] + 1), box.right - 14]);
-  });
-  return path;
-}
-const along = (path: [number, number][], at: number, from: 0 | 1) => {
-  const to = from === 0 ? 1 : 0;
-  if (at <= path[0][from]) return path[0][to];
-  for (let index = 1; index < path.length; index += 1) {
-    const [a, b] = [path[index - 1], path[index]];
-    if (at <= b[from]) return a[to] + ((at - a[from]) / (b[from] - a[from] || 1)) * (b[to] - a[to]);
-  }
-  return path[path.length - 1][to];
-};
-
 // A thin line across the top that grows as the page is read, with the small cartoon of me at its
 // tip: he runs while the page moves, turns around when it goes back up, and stands when it stops.
 export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   const { scrollYProgress } = useScroll();
-  const read = useSpring(scrollYProgress, { stiffness: 140, damping: 28 });
-  // He is also a handle: drag him and the page scrolls with him. While he is held he sits under
-  // the pointer; let go and he goes back to following the page.
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28 });
+  // He is also a handle: drag him along the top and the page scrolls with him, start to end.
+  // While he is held he sits under the pointer; let go and he goes back to following the page.
   const held = useMotionValue(-1);
-  const tick = useMotionValue(0); // nudged when the nav bar changes shape, so his place is worked out again
-  const x = useTransform([read, held, tick], ([value, grip]: number[]) => {
-    if (grip >= 0) return grip;
-    const end = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    return along(stops(), Math.max(0, Math.min(1, value)) * end, 0);
+  const x = useTransform([scaleX, held], ([value, grip]: number[]) => {
+    const at = Math.max(0, Math.min(1, grip >= 0 ? grip : value)) * window.innerWidth;
+    return window.innerWidth >= 768 ? Math.max(28, at) : at; // on a wide screen he waits in view at the start, ready to be picked up
   });
   const left = useTransform(x, (value) => `${value + 18}px`);
-  const scaleX = useTransform(x, (value) => Math.max(0, Math.min(1, value / window.innerWidth)));
   const speed = useVelocity(x);
   const runner = useRef<HTMLSpanElement>(null);
   const side = useRef<number | null>(null); // which side of the nav bar he is on: -1 left, 0 over it, 1 right
 
   const pull = (event: React.PointerEvent) => {
-    const path = stops();
-    const at = Math.max(path[0][1], Math.min(path[path.length - 1][1], event.clientX));
-    held.set(at);
-    window.scrollTo({ top: along(path, at, 1), behavior: "instant" });
+    const part = Math.max(0, Math.min(1, event.clientX / window.innerWidth));
+    held.set(part);
+    window.scrollTo({ top: part * (document.documentElement.scrollHeight - window.innerHeight), behavior: "instant" });
   };
   const grab = (event: React.PointerEvent<HTMLSpanElement>) => {
     event.preventDefault();
@@ -132,7 +95,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   };
   const drop = () => {
     if (held.get() < 0) return;
-    read.jump(window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight));
+    scaleX.jump(held.get());
     held.set(-1);
     if (runner.current) delete runner.current.dataset.held;
   };
@@ -164,23 +127,6 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     }
     side.current = now;
   });
-  // The nav bar tightens and its links change size as the page moves: work his place out again.
-  useEffect(() => {
-    const nav = document.querySelector(".v4-nav");
-    if (!nav) return;
-    const again = () => tick.set(tick.get() + 1);
-    const watch = new ResizeObserver(again);
-    watch.observe(nav);
-    nav.querySelectorAll(".v4-nav-links a").forEach((link) => watch.observe(link));
-    watch.observe(document.body);
-    nav.addEventListener("transitionend", again);
-    window.addEventListener("resize", again);
-    return () => {
-      watch.disconnect();
-      nav.removeEventListener("transitionend", again);
-      window.removeEventListener("resize", again);
-    };
-  }, [tick]);
   return (
     <>
       <motion.div className="reading-line" style={{ scaleX }} aria-hidden="true" />

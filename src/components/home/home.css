@@ -165,9 +165,11 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 [data-theme="dark"] .theme-orb { scale: 1.7; }
 [data-theme="dark"] .theme-bite { translate: -8px 5px; }
 [data-theme="dark"] .theme-rays { opacity: 0; rotate: -90deg; scale: 0.4; }
-/* Changing theme: a curtain in the new colour comes down, pulled by the cartoon hanging from its hem */
-.curtain { position: fixed; inset: 0; z-index: 300; pointer-events: none; background: #0a0a0a; box-shadow: 0 7px 0 #c8f53b; }
-.curtain[data-to="light"] { background: #f4f4f0; }
+/* Changing theme: the new colours come down over the old like a curtain. The script moves it. */
+:root[data-flip]::view-transition-old(root), :root[data-flip]::view-transition-new(root), :root[data-flip]::view-transition-new(curtain-hem) { animation: none; mix-blend-mode: normal; }
+:root[data-flip]::view-transition-new(root) { z-index: 1; }
+:root[data-flip]::view-transition-group(curtain-hem) { z-index: 2; }
+.curtain-hem { position: fixed; top: -7px; left: 0; right: 0; height: 7px; z-index: 300; pointer-events: none; background: #c8f53b; view-transition-name: curtain-hem; }
 .curtain-toon { position: absolute; top: 100%; width: 0; height: 0; }
 .curtain-toon .mascot { top: -12px; left: -24px; width: 48px; height: 90px; scale: 1; translate: none; opacity: 1; }
 .curtain-toon .mascot-shade { display: none; }

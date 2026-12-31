@@ -103,7 +103,7 @@ def wispr_words(paths):
     accounts = {}
     for path in paths:
         try:
-            snap = json.loads(Path(path).read_text())["snapshot"]
+            snap = json.loads(Path(path).read_text(encoding="utf-8"))["snapshot"]
             rows, who, when = snap["heatmap"]["days"], snap.get("ownerUuid") or str(path), snap.get("reconciledAt") or 0
         except (OSError, ValueError, KeyError, TypeError):
             continue
@@ -261,7 +261,8 @@ def screenshot(src, dst):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--title", default="My year, one square per day")
-    a.add_argument("--year", type=int, default=date.today().year)
+    a.set_defaults(year=2026)  # This card is for 2026, whenever it is run.
+    a.add_argument("--use", default="claude,codex,wispr,github", help="which built-in sources to read, for example claude,github")
     a.add_argument("--out", default="agent-wrapped")
     a.add_argument("--wispr", action="append", default=[], help="extra Wispr Flow insights-cache.json, for a second account")
     a.add_argument("--data", action="append", default=[], help="JSON file of counts per day for any other tool")
@@ -272,16 +273,26 @@ def main():
     a.add_argument("--link", default="", help="optional web address to print at the bottom")
     o = a.parse_args()
     keep = lambda c: Counter({d: n for d, n in c.items() if d.startswith(str(o.year)) and n})
-    claude, codex = keep(claude_tokens()), keep(codex_tokens())
+    use = {u.strip().lower() for u in o.use.split(",") if u.strip()}
+    if use - {"claude", "codex", "wispr", "github", "none"}:
+        sys.exit("--use takes claude, codex, wispr and github, separated by commas, or none")
+    # A source that is not in --use is never opened.
+    claude = keep(claude_tokens()) if "claude" in use else Counter()
+    codex = keep(codex_tokens()) if "codex" in use else Counter()
     base = HOME / "Library/Application Support/Wispr Flow/insights-cache.json"
-    words = keep(wispr_words([base, *o.wispr]))
-    commits, prs = (Counter(), 0) if o.no_github else github(o.year)
+    words = keep(wispr_words([base, *o.wispr])) if "wispr" in use else Counter()
+    commits, prs = github(o.year) if "github" in use and not o.no_github else (Counter(), 0)
     commits, ai = keep(commits), claude + codex
     who = "Claude" if claude and not codex else "Codex" if codex and not claude else "AI"
+    if "github" in use and not o.no_github and not commits:
+        print("GitHub gave no contributions. If the user has some, check `gh auth status`.", file=sys.stderr)
+    # Coding agents can clear old logs, so say where the count starts instead of showing unexplained empty months.
+    start = date.fromisoformat(min(ai)) if ai else None
+    unit = f"tokens since {start.day} {start:%b}" if start and start > date(o.year, 1, 31) else "tokens"
     code = [(short(sum(commits.values())), "contributions")] + ([(short(prs), "PRs merged")] if prs else [])
     found = [r for r in [
         ("Talking", words, [(short(sum(words.values())), "words spoken")]),
-        (f"{who} working", ai, [(short(sum(ai.values())), "tokens")]),
+        (f"{who} working", ai, [(short(sum(ai.values())), unit)]),
         ("Code shipping", commits, code), *other_tools(o.data, o.year)] if r[1]]
     names = [r[0] for r in found]
     if o.rows:
@@ -291,7 +302,7 @@ def main():
             sys.exit(f"No data for: {', '.join(missing)}. Found: {', '.join(names) or 'nothing'}")
         found = [next(r for r in found if r[0].lower() == w) for w in want]
     if not found:
-        sys.exit("No usage found for this year in Claude Code, Codex, Wispr Flow, GitHub or your data files.")
+        sys.exit("No usage found for 2026 in Claude Code, Codex, Wispr Flow, GitHub or your data files.")
     if len(found) < MIN_ROWS:
         sys.exit(f"Only found {found[0][0]}. A card needs at least {MIN_ROWS} tools: connect one more and add it with --data.")
     left_out = []

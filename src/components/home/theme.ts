@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 
 // The light or dark choice, shared by every page that shows the site header. It is remembered
-// between visits, and a change comes down like a curtain.
+// between visits, and a change comes down like a curtain where the browser can do that.
 
 export type Theme = "light" | "dark";
 
@@ -22,13 +22,13 @@ export function useTheme(): [Theme, (from: HTMLElement) => void] {
     window.localStorage.setItem("theme", next);
     const root = document.documentElement;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (calm || !document.body.animate) return setTheme(next);
-    if (document.querySelector(".curtain")) return;
-    // A curtain in the new colour comes down over the page, pulled by the small cartoon of me
-    // hanging from its hem under the switch. The colours change behind it, then it clears.
-    const curtain = document.createElement("div");
-    curtain.className = "curtain";
-    curtain.dataset.to = next;
+    if (calm || !document.startViewTransition) return setTheme(next);
+    if (root.dataset.flip !== undefined) return;
+    // The new colours come down over the old like a curtain, in one pass with nothing in between:
+    // the browser holds a picture of the old page and uncovers the new one from the top. The hem
+    // of the curtain is a lime bar with the small cartoon of me hanging from it under the switch.
+    const hem = document.createElement("div");
+    hem.className = "curtain-hem";
     const figure = document.querySelector(".runner .mascot")?.cloneNode(true);
     if (figure) {
       const box = from.getBoundingClientRect();
@@ -36,18 +36,25 @@ export function useTheme(): [Theme, (from: HTMLElement) => void] {
       holder.className = "curtain-toon";
       holder.style.left = `${box.left + box.width / 2}px`;
       holder.append(figure);
-      curtain.append(holder);
+      hem.append(holder);
     }
-    document.body.append(curtain);
-    curtain
-      .animate({ transform: ["translateY(-100%)", "translateY(0)"] }, { duration: 680, easing: "cubic-bezier(0.5, 0, 0.75, 0.5)", fill: "forwards" })
-      .finished.then(() => {
-        flushSync(() => setTheme(next));
-        root.dataset.theme = next;
-        return curtain.animate({ opacity: [1, 0] }, { duration: 280, easing: "ease-out", fill: "forwards" }).finished;
+    root.dataset.flip = "";
+    const change = document.startViewTransition(() => {
+      flushSync(() => setTheme(next));
+      root.dataset.theme = next;
+      document.body.append(hem);
+    });
+    const fall = { duration: 760, easing: "cubic-bezier(0.6, 0, 0.3, 1)", fill: "both" as const };
+    change.ready
+      .then(() => {
+        root.animate({ clipPath: ["inset(0 0 100% 0)", "inset(0 0 0 0)"] }, { ...fall, pseudoElement: "::view-transition-new(root)" });
+        root.animate({ transform: ["translateY(0)", "translateY(100vh)"] }, { ...fall, pseudoElement: "::view-transition-new(curtain-hem)" });
       })
-      .catch(() => setTheme(next))
-      .finally(() => curtain.remove());
+      .catch(() => undefined);
+    change.finished.finally(() => {
+      hem.remove();
+      delete root.dataset.flip;
+    });
   };
   return [theme, flip];
 }
