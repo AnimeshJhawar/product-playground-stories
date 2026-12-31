@@ -751,6 +751,7 @@ function Life() {
       <Tabs
         id="life-pill"
         label="Topics"
+        className="tabs-sub"
         active={active}
         onPick={setActive}
         tabs={lifeTopics.map((entry) => ({

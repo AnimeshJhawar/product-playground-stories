@@ -1021,6 +1021,8 @@ html[data-theme="dark"] body { background: #0a0a0a; }
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; perspective: none;
   }
   .caps::-webkit-scrollbar, .wall::-webkit-scrollbar, .more-cards::-webkit-scrollbar, .how-grid::-webkit-scrollbar { display: none; }
+  /* A row moves sideways only: an up or down drag on it scrolls the page, never the row. */
+  .caps, .wall, .more-cards, .how-grid { overflow-y: hidden; align-items: stretch; }
   .caps > li, .wall > li, .how-grid > li { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
   .more-cards > li { flex: 0 0 68%; min-width: 0; scroll-snap-align: start; }
   .caps { margin-bottom: 2.25rem; }
@@ -1032,3 +1034,19 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .wall-count { position: static; margin-bottom: 0.6rem; }
   .more-card { min-height: 0; }
 }
+
+/* ---------- The second row of pills, inside Outside work ----------
+   They pick within the pill above, so they are smaller, and their marker is lime, not white. */
+.v4-tabs.tabs-sub { gap: 0.4rem; margin-top: -0.35rem; }
+.tabs-sub .v4-tab { padding: 0.3rem 0.8rem; font-size: 0.86rem; border-width: 1px; }
+.tabs-sub .tab-pill { background: var(--lime); }
+.v4 .tabs-sub .v4-tab[aria-selected="true"] { color: var(--on-lime); }
+
+/* ---------- DawaDaar, smaller ----------
+   The empty bill, its total and its footer stay out of the way until something is billed. */
+.till-pad:has(.till-bill-empty) .till-bill, .till-pad:has(.till-bill-empty) .till-total, .till-pad:has(.till-bill-empty) .till-pad-foot { display: none; }
+.till-pad:has(.till-bill-empty) .till-say { border-bottom: 0; }
+.wall-feature { margin-top: 2rem; gap: 1.25rem; padding: 1.25rem; }
+.wall-feature-title { font-size: clamp(1.4rem, 4.4vw, 2.2rem); }
+.till-pad-head { padding-block: 0.65rem; }
+.till-say { padding: 0.8rem 1rem; }
