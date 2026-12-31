@@ -146,6 +146,11 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .v4-nav[data-bump="r"] { animation: nav-bump-r 0.48s cubic-bezier(0.3, 1.5, 0.5, 1); }
   .v4-nav[data-bump="l"] { animation: nav-bump-l 0.48s cubic-bezier(0.3, 1.5, 0.5, 1); }
 }
+/* Each item on the bar that he runs past gets a knock in the way he is going */
+.v4-nav [data-hit="r"] { animation: nav-hit-r 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.v4-nav [data-hit="l"] { animation: nav-hit-l 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes nav-hit-r { 30% { translate: 5px 3px; rotate: 5deg; } }
+@keyframes nav-hit-l { 30% { translate: -5px 3px; rotate: -5deg; } }
 @keyframes nav-bump-r { 25% { translate: 11px 0; rotate: 0.7deg; } }
 @keyframes nav-bump-l { 25% { translate: -11px 0; rotate: -0.7deg; } }
 .v4 .v4-nav-links a:not([aria-current="true"]):hover { background: color-mix(in srgb, var(--fg) 9%, transparent); }
@@ -167,7 +172,10 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 [data-theme="dark"] .theme-rays { opacity: 0; rotate: -90deg; scale: 0.4; }
 /* Changing theme: the new colours come down over the old like a curtain. The script moves it. */
 :root[data-flip]::view-transition-old(root), :root[data-flip]::view-transition-new(root), :root[data-flip]::view-transition-new(curtain-hem) { animation: none; mix-blend-mode: normal; }
-:root[data-flip]::view-transition-new(root) { z-index: 1; }
+:root[data-flip]::view-transition-new(root) { z-index: 1; clip-path: inset(0 0 100% 0); }
+/* Nothing fades its own colours while the curtain is moving: a link half way between the old
+   and new colour, uncovered by the curtain, is what read as a flicker. */
+:root[data-flip] *, :root[data-flip] *::before, :root[data-flip] *::after { transition: none !important; }
 :root[data-flip]::view-transition-group(curtain-hem) { z-index: 2; }
 .curtain-hem { position: fixed; top: -7px; left: 0; right: 0; height: 7px; z-index: 300; pointer-events: none; background: #c8f53b; view-transition-name: curtain-hem; }
 .curtain-toon { position: absolute; top: 100%; width: 0; height: 0; }
@@ -794,6 +802,8 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .runner[data-held] .runner-grip { cursor: grabbing; }
 .runner:has(.runner-grip:hover) .mascot, .runner[data-held] .mascot { translate: 0 4px; }
 .runner[data-held] .mascot { filter: drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.4)); }
+.runner[data-hop] .mascot { animation: toon-hop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes toon-hop { 35% { translate: 0 -15px; rotate: -6deg; } 75% { translate: 0 3px; } }
 .runner[data-bonk] .mascot { animation: toon-bonk 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes toon-bonk { 25% { transform: scaleX(0.72) scaleY(1.08) rotate(-12deg); } 60% { transform: scaleX(1.08) rotate(5deg); } }
 .runner[data-back="true"] .mascot { scale: -1 1; }

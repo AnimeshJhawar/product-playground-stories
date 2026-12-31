@@ -48,7 +48,7 @@ export function useTheme(): [Theme, (from: HTMLElement) => void] {
     change.ready
       .then(() => {
         root.animate({ clipPath: ["inset(0 0 100% 0)", "inset(0 0 0 0)"] }, { ...fall, pseudoElement: "::view-transition-new(root)" });
-        root.animate({ transform: ["translateY(0)", "translateY(100vh)"] }, { ...fall, pseudoElement: "::view-transition-new(curtain-hem)" });
+        root.animate({ transform: ["translateY(0)", "translateY(calc(100vh + 120px))"] }, { ...fall, pseudoElement: "::view-transition-new(curtain-hem)" });
       })
       .catch(() => undefined);
     change.finished.finally(() => {

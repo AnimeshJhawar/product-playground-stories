@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import Mascot from "./Mascot";
 import { CupMark, DayMark, PageMark, PlusMark, type Glyph } from "./icons";
 import behanceIcon from "@/assets/behance-logo.png";
@@ -69,18 +69,28 @@ function Reveal({ children, delay = 0, className }: { children: React.ReactNode;
 // tip: he runs while the page moves, turns around when it goes back up, and stands when it stops.
 export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28 });
+  // A tight follow: he keeps pace with the page with no slow start and no drifting to a stop.
+  const scaleX = useSpring(scrollYProgress, { stiffness: 900, damping: 62, mass: 1 });
   // He is also a handle: drag him along the top and the page scrolls with him, start to end.
   // While he is held he sits under the pointer; let go and he goes back to following the page.
   const held = useMotionValue(-1);
-  const x = useTransform([scaleX, held], ([value, grip]: number[]) => {
+  // When the page comes to rest on a wide screen he hops off the line onto the nav link for the
+  // section on screen, to say "you are here". 0 is running on the line, 1 is standing on the link.
+  const perch = useMotionValue(0);
+  const tick = useMotionValue(0); // nudged when the nav bar changes shape, so his place on it is read again
+  const x = useTransform([scaleX, held, perch, tick], ([value, grip, on]: number[]) => {
+    const wide = window.innerWidth >= 768;
     const at = Math.max(0, Math.min(1, grip >= 0 ? grip : value)) * window.innerWidth;
-    return window.innerWidth >= 768 ? Math.max(28, at) : at; // on a wide screen he waits in view at the start, ready to be picked up
+    const run = wide ? Math.max(28, at) : at; // on a wide screen he waits in view at the start, ready to be picked up
+    if (on <= 0) return run;
+    const link = document.querySelector('.v4-nav:not([data-away]) .v4-nav-links a[aria-current="true"]');
+    return link ? run + (link.getBoundingClientRect().left - 2 - run) * on : run;
   });
   const left = useTransform(x, (value) => `${value + 18}px`);
   const speed = useVelocity(x);
   const runner = useRef<HTMLSpanElement>(null);
   const side = useRef<number | null>(null); // which side of the nav bar he is on: -1 left, 0 over it, 1 right
+  const over = useRef<Element | null>(null); // the nav item he is passing
 
   const pull = (event: React.PointerEvent) => {
     const part = Math.max(0, Math.min(1, event.clientX / window.innerWidth));
@@ -100,6 +110,50 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     if (runner.current) delete runner.current.dataset.held;
   };
 
+  // Running while the page moves, standing on the current link once it has been still a moment.
+  useEffect(() => {
+    if (!mascot) return;
+    let rest = 0;
+    let landed = false;
+    let move: ReturnType<typeof animate> | undefined;
+    const land = () => {
+      const link = document.querySelector('.v4-nav:not([data-away]) .v4-nav-links a[aria-current="true"]');
+      if (!link || window.innerWidth < 768 || held.get() >= 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const element = runner.current;
+      if (element) {
+        element.dataset.hop = "";
+        window.setTimeout(() => delete element.dataset.hop, 620);
+      }
+      landed = true;
+      move?.stop();
+      move = animate(perch, 1, { type: "spring", stiffness: 210, damping: 24 });
+    };
+    const moved = () => {
+      window.clearTimeout(rest);
+      rest = window.setTimeout(land, 550);
+      if (!landed) return; // already on his way back to the line: let that finish
+      landed = false;
+      move?.stop();
+      move = animate(perch, 0, { duration: 0.22, ease: "easeOut" });
+    };
+    const again = () => tick.set(tick.get() + 1);
+    const nav = document.querySelector(".v4-nav");
+    const watch = new MutationObserver(again); // the highlighted link changed
+    if (nav) watch.observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
+    nav?.addEventListener("transitionend", again);
+    window.addEventListener("scroll", moved, { passive: true });
+    window.addEventListener("resize", moved);
+    rest = window.setTimeout(land, 1400);
+    return () => {
+      window.clearTimeout(rest);
+      move?.stop();
+      watch.disconnect();
+      nav?.removeEventListener("transitionend", again);
+      window.removeEventListener("scroll", moved);
+      window.removeEventListener("resize", moved);
+    };
+  }, [mascot, perch, held, tick]);
+
   useMotionValueEvent(speed, "change", (value) => {
     const element = runner.current;
     if (!element) return;
@@ -107,15 +161,16 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     element.dataset.run = String(moving);
     if (moving) element.dataset.back = String(value < 0);
   });
-  // Stepping onto the floating nav bar, or off it, knocks the bar sideways.
+  // On a wide screen his run crosses the nav bar. Running into either end knocks the whole bar,
+  // and every item he passes on it (the name, each link, the buttons) gets a knock of its own.
   useMotionValueEvent(x, "change", (value) => {
     const element = runner.current;
     const nav = document.querySelector<HTMLElement>(".v4-nav");
-    if (!mascot || !element || !nav) return;
-    const floating = nav.dataset.scrolled === "true" && window.innerWidth >= 768;
+    if (!mascot || !element || !nav || window.innerWidth < 768) return;
+    const running = held.get() < 0 && perch.get() < 0.9 && !("hop" in element.dataset); // not while held, standing on a tab or hopping onto one
     const box = nav.getBoundingClientRect();
-    const now = !floating ? null : value < box.left ? -1 : value > box.right ? 1 : 0;
-    if (now !== null && side.current !== null && now !== side.current && held.get() < 0) {
+    const now = nav.dataset.scrolled !== "true" ? null : value < box.left ? -1 : value > box.right ? 1 : 0;
+    if (running && now !== null && side.current !== null && now !== side.current) {
       const edge = (now === 0 ? side.current : now) < 0 ? box.left : box.right;
       nav.dataset.bump = now > side.current ? "r" : "l";
       element.dataset.bonk = "";
@@ -126,6 +181,19 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
       }, 480);
     }
     side.current = now;
+    let item: Element | null = null;
+    nav.querySelectorAll(".v4-nav-name, .v4-nav-links > a, .v4-nav-links > button").forEach((each) => {
+      const place = each.getBoundingClientRect();
+      if (place.width && value >= place.left && value <= place.right) item = each;
+    });
+    if (item !== over.current) {
+      const hit = item as HTMLElement | null;
+      if (hit && running) {
+        hit.dataset.hit = speed.get() < 0 ? "l" : "r";
+        window.setTimeout(() => delete hit.dataset.hit, 440);
+      }
+      over.current = item;
+    }
   });
   return (
     <>
