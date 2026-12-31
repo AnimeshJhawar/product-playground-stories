@@ -1,0 +1,29 @@
+/* Light and dark themes: corrections. Loaded after home.css and phone.css. */
+
+/* 1. Dark surfaces: cards and hairlines sat too close to the black behind them, so form fields,
+   card edges and dividers nearly vanished. Both are lifted a step, wherever a dark surface shows
+   (the dark page, and the sections that flip to dark on the light page). */
+.v4[data-theme="dark"] { --rule: #3d3d3d; --card: #1e1e1e; }
+.v4[data-theme="light"] { --irule: #3d3d3d; --icard: #1e1e1e; }
+
+/* 2. Light surfaces: the same hairline, a step darker, so outlines of fields and waiting cards read. */
+.v4[data-theme="light"] { --rule: #c4c4be; }
+.v4[data-theme="dark"] { --irule: #c4c4be; }
+
+/* 3. Say hello: the calendar drawing on its green tile picked up the grey of the small text
+   beside it, which washed out on a dark surface. On green it is always black. */
+.v4 .contact-ways .icon-tile { color: var(--on-lime); }
+
+/* 4. My own "AJ" mark is a black tile: on a dark card it lost its shape. A thin edge in the
+   text colour keeps the tile visible (it cannot be seen on a light card, where it is not needed). */
+.work-logo-me { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--fg) 38%, transparent); }
+
+/* 5. Agent Wrapped, dark theme: the two black posters sat on a black page with an edge too faint
+   to see. A clearer edge gives them a frame. (On the light page they already stand out.) */
+.aw[data-theme="dark"] .try { box-shadow: inset 0 0 0 1.5px #4a4a4a; }
+.aw[data-theme="dark"] .try .card { border-color: #3d3d3d; }
+.aw[data-theme="dark"] .mine img { box-shadow: 0 0 0 1.5px #4a4a4a; }
+
+/* 6. The projects wall follows the page colour now (it no longer flips), so it paints the page
+   colour itself: without this the sign-off that waits under the page shows through it. */
+.deck { background: var(--bg); }

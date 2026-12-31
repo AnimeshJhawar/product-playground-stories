@@ -55,12 +55,20 @@ export default function AgentFlow() {
   const shift = shiftOf(step, half);
 
   const caps = useRef<HTMLUListElement>(null);
+  // On a phone the team pills are one row you slide: keep the chosen one in the middle of it.
+  const teams = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = teams.current;
+    const tab = row?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!row || !tab || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
+  }, [index]);
   useEffect(() => {
     const list = caps.current;
     if (!list) return;
     const watch = new IntersectionObserver(
       (entries) => entries.forEach((entry) => entry.isIntersecting && setLit(Number((entry.target as HTMLElement).dataset.cap))),
-      { rootMargin: "-45% 0px -45% 0px" },
+      { rootMargin: "-45% -45% -45% -45%" }, // a small box in the middle of the screen, so it works for a stack and for a row
     );
     list.querySelectorAll(".cap").forEach((card) => watch.observe(card));
     return () => watch.disconnect();
@@ -160,7 +168,10 @@ export default function AgentFlow() {
           <span>gushwork.ai</span>
         </a>
         <h2 className="v4-h2">What I build at work.</h2>
-        <p className="v4-lede">Gushwork helps industrial small businesses get found and win customers. These are four teams of AI agents I work on there. Name a client, and a team comes back with finished work that another agent has already checked.</p>
+        <p className="v4-lede">
+          <span className="next-long">Gushwork helps industrial small businesses get found and win customers. These are four teams of AI agents I work on there. Name a client, and a team comes back with finished work that another agent has already checked.</span>
+          <span className="next-short">Four teams of AI agents I work on at Gushwork. Name a client, and a team comes back with finished work.</span>
+        </p>
       </div>
 
       <ul className="caps" ref={caps}>
@@ -204,7 +215,7 @@ export default function AgentFlow() {
       <div className="run-head">
         <h3 className="run-title v4-display">How a team of agents works, roughly.</h3>
         <p className="run-note">An example run with made-up numbers, not the real pipeline. Scroll to run it, or press any card to see what it does.</p>
-        <div className="v4-tabs" role="tablist" aria-label="Which team to run">
+        <div className="v4-tabs" role="tablist" aria-label="Which team to run" ref={teams}>
           {CAPABILITIES.map((entry, at) => (
             <button key={entry.id} type="button" role="tab" aria-selected={at === index} className="v4-tab" onClick={() => pick(at)}>
               {entry.name}
@@ -250,7 +261,8 @@ export default function AgentFlow() {
                       Back
                     </button>
                     <button type="button" className="v4-run" onClick={() => pick(next, true)}>
-                      Next: {CAPABILITIES[next].name.toLowerCase()}
+                      <span className="next-long">Next: {CAPABILITIES[next].name.toLowerCase().replace(/ (generation )?agent$/, "")}</span>
+                      <span className="next-short">Next team</span>
                     </button>
                     <button type="button" className="floor-skip" onClick={() => go("start")}>
                       Run it again

@@ -9,6 +9,8 @@ import { useTheme } from "@/components/home/theme";
 import { About, Builds, Contact, More, ReadingLine, SiteFoot } from "@/components/home/sections";
 import WrappedSheet from "@/components/home/WrappedSheet";
 import "@/components/home/home.css";
+import "@/components/home/phone.css";
+import "@/components/home/themes.css";
 
 // The home page: the motto, a run of agents to watch, a wall of every agent, then everything built.
 

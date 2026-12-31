@@ -82,7 +82,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;margin-bottom:
 #site-foot{padding-top:clamp(1rem,3vw,2rem);padding-bottom:2.5rem}
 #site-foot .site-foot{margin-top:0;border-top:0;padding-top:0}
 @media(max-width:47.9rem){
-  .aw-top{display:block;position:sticky;top:0;z-index:19;text-align:right;padding:.85rem var(--pad);background:var(--bg);font-size:1.05rem;text-decoration:none}
+  .aw main{padding-top:3.4rem}
+  [data-embed] .aw main,[data-embed].aw main{padding-top:0}
+  #site-foot{padding-bottom:2.5rem!important}
   .pick{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:.7rem;margin-top:1.75rem}
   .acts button:not(.main),.acts a{flex:1 1 auto;padding:0 .9rem}
   .try{margin-inline:calc(var(--pad) * -.5);border-radius:22px}

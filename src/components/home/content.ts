@@ -454,7 +454,6 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
     content: {
       title: "Games & Sports Philosophy",
       items: [
-        { name: "Football", image: "/life/football.jpg", alt: "Two football teams lined up before a match", credit: "Photo: Krish Dulal, CC BY-SA 3.0, Wikimedia Commons", why: "Teamwork, strategy, and adapting quickly in dynamic situations." },
         { name: "Gym", image: "/life/gym.jpg", alt: "A lifter on a bench press, seen from above", credit: "Photo: US Marine Corps, public domain", why: "Discipline, consistency, and incremental growth mindset." },
         { name: "Table Tennis", image: "/life/tt.jpg", alt: "Two players in a table tennis match", credit: "Photo: Pierre-Yves Beaudouin, CC BY-SA 3.0, Wikimedia Commons", why: "Quick decision-making under pressure and reflex training." },
         { name: "Random Insta Ad Games", image: "/life/game.jpg", alt: "Two hands holding a phone sideways, playing a small space game", at: "50% 50%", credit: "Photo: Santeri Viinamäki, CC BY-SA 4.0, Wikimedia Commons", why: "Exploring quick design psychology – downloading, playing, then deleting reveals user retention challenges." }
