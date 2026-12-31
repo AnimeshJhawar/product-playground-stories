@@ -67,8 +67,8 @@ function Reveal({ children, delay = 0, className }: { children: React.ReactNode;
 
 // A thin line across the top that grows as the page is read, with the small cartoon of me at its
 // tip: he runs while the page moves, turns around when it goes back up, and stands when it stops.
-// The small floating nav bar on the home page, and the link in it for the section on screen.
-const HOME_NAV = ".v4-nav:not([data-away])";
+// The small floating nav bar, and the link in it for the section (or page) on screen.
+const HOME_NAV = ".v4-nav";
 const HOME_LINK = `${HOME_NAV} .v4-nav-links a[aria-current="true"]`;
 
 export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
@@ -85,18 +85,36 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   const tick = useMotionValue(0); // nudged when the nav bar moves, so his place is read again
   const peek = useRef<HTMLElement | null>(null); // the nav link under the pointer
   const goal = () => {
-    if (window.innerWidth < 768) return null;
-    if (document.querySelector<HTMLElement>(HOME_NAV)?.dataset.scrolled !== "true") return null;
-    return peek.current?.isConnected ? peek.current : document.querySelector<HTMLElement>(HOME_LINK);
+    const nav = document.querySelector<HTMLElement>(HOME_NAV);
+    if (nav?.dataset.scrolled !== "true") return null;
+    const link = peek.current?.isConnected ? peek.current : nav.querySelector<HTMLElement>('.v4-nav-links a[aria-current="true"]');
+    // A phone's dock leaves some links out; then he stands by the first one it does show.
+    if (link?.offsetWidth) return link;
+    return [...nav.querySelectorAll<HTMLElement>(".v4-nav-links a[data-id]")].find((each) => each.offsetWidth) ?? null;
   };
   const x = useTransform([place, held, away, tick], ([value, grip, gap]: number[]) => {
     const at = Math.max(0, Math.min(1, grip >= 0 ? grip : value)) * window.innerWidth;
     if (grip >= 0) return at;
     const link = goal();
-    if (link) return link.getBoundingClientRect().left - 2 + gap;
+    if (link) {
+      const spot = link.getBoundingClientRect().left - 2 + gap;
+      // On a phone's dock he keeps clear of its rounded corner.
+      return window.innerWidth < 768 ? Math.max((document.querySelector(HOME_NAV)?.getBoundingClientRect().left ?? 0) + 12, spot) : spot;
+    }
     return window.innerWidth >= 768 ? Math.max(28, at) : at;
   });
   const shift = useTransform(x, (value) => value + 18); // moved with a transform, so the page is not laid out again each frame
+  // On a phone the bar is a dock under the thumb, so he stands on top of it, and hops up onto the
+  // Agent Wrapped pill where that sits in his way. On a wide screen he hangs from the top edge.
+  const floor = useTransform([x, tick], ([value]: number[]) => {
+    const nav = document.querySelector<HTMLElement>(HOME_NAV);
+    if (window.innerWidth >= 768 || !nav) return 0;
+    let top = nav.getBoundingClientRect().top;
+    const pill = nav.querySelector<HTMLElement>(".nav-wrapped")?.getBoundingClientRect();
+    if (pill?.width && value + 30 > pill.left && value + 6 < pill.right) top = Math.min(top, pill.top);
+    return top - 65;
+  });
+  const lift = useSpring(floor, { stiffness: 520, damping: 34 });
   const speed = useVelocity(x);
   const runner = useRef<HTMLSpanElement>(null);
   const side = useRef<number | null>(null); // which side of the nav bar he is on: -1 left, 0 over it, 1 right
@@ -151,6 +169,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     if (!start.dragging) {
       const box = element.querySelector(".mascot")?.getBoundingClientRect();
       if (box) burst(box.left + box.width / 2, box.top + box.height / 2, 12);
+      delete element.dataset.sleep;
       element.dataset.hop = "";
       window.setTimeout(() => delete element.dataset.hop, 620);
       return;
@@ -170,6 +189,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     let frame = 0;
     let show = 0;
     let quiet = 0;
+    let doze = 0;
     const follow = (until: number) => {
       again();
       if (performance.now() < until) frame = requestAnimationFrame(() => follow(until));
@@ -177,16 +197,17 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     // Out of sight until the bar has finished shrinking; gone again the moment it grows back.
     const sync = () => {
       window.clearTimeout(show);
-      const waits = !!nav && window.innerWidth >= 768 && nav.dataset.scrolled !== "true";
+      const waits = !!nav && nav.dataset.scrolled !== "true";
       if (waits) return void (element.dataset.off = "");
       if (!("off" in element.dataset)) return;
       show = window.setTimeout(
         () => {
           away.jump(0);
           again();
+          lift.jump(floor.get());
           delete element.dataset.off;
         },
-        nav && window.innerWidth >= 768 ? 560 : 0,
+        nav ? (window.innerWidth >= 768 ? 560 : 900) : 0, // a phone's dock takes longer to land
       );
     };
     const act = () => (element.dataset.act = document.querySelector<HTMLElement>(HOME_LINK)?.dataset.id ?? "");
@@ -201,11 +222,20 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     });
     if (nav) watch.observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current", "data-scrolled"] });
     // While the page is moving he does the move that belongs to the section on screen.
+    // And when the reader reaches the very end and stops, he nods off. Any scroll wakes him.
     const moved = () => {
       again();
+      delete element.dataset.sleep;
       element.dataset.busy = "";
       window.clearTimeout(quiet);
-      quiet = window.setTimeout(() => delete element.dataset.busy, 700);
+      window.clearTimeout(doze);
+      quiet = window.setTimeout(() => delete element.dataset.busy, 1600);
+      doze = window.setTimeout(() => {
+        const page = document.documentElement;
+        if (window.scrollY < 200 || window.scrollY + window.innerHeight < page.scrollHeight - 80 || held.get() >= 0) return;
+        delete element.dataset.busy;
+        element.dataset.sleep = "";
+      }, 1700);
     };
     // Point at a link and he comes over to it; leave the links and he goes back to his own.
     const look = (to: HTMLElement | null) => {
@@ -232,6 +262,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
       cancelAnimationFrame(frame);
       window.clearTimeout(show);
       window.clearTimeout(quiet);
+      window.clearTimeout(doze);
       trip.current?.stop();
       watch.disconnect();
       links?.removeEventListener("mouseover", hover);
@@ -247,7 +278,9 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
     if (!element) return;
     const moving = Math.abs(value) > 6 && !("off" in element.dataset);
     element.dataset.run = String(moving);
-    if (moving) element.dataset.back = String(value < 0);
+    // He faces the way the page reads. He turns round only while really running back to a tab on
+    // his left, never because the bar shifted a little under him.
+    element.dataset.back = String(moving && value < -120);
   });
   // Running into either end of the nav bar knocks the whole bar, and every item he runs past on
   // it (the name, each link, the buttons) gets a knock of its own.
@@ -285,7 +318,7 @@ export function ReadingLine({ mascot = false }: { mascot?: boolean }) {
   });
   if (!mascot) return null;
   return (
-    <motion.span ref={runner} className="runner" style={{ x: shift }} data-run="false" data-back="false" data-off="" aria-hidden="true">
+    <motion.span ref={runner} className="runner" style={{ x: shift, y: lift }} data-run="false" data-back="false" data-off="" aria-hidden="true">
       <Mascot />
       <span className="runner-grip" title="Drag me to move through the page" onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop} />
     </motion.span>

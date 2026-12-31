@@ -210,6 +210,7 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .v4 .v4-nav[data-away] .v4-nav-links a:not(:first-of-type) { display: none; }
   .v4 .v4-nav[data-away] .v4-nav-links a:first-of-type { display: block; padding-inline: 0.9rem; }
   .v4-nav-act { display: block; min-width: 8.6rem; padding: 0.6rem 1.1rem; border: 0; border-radius: 999px; background: var(--lime); color: var(--on-lime); font: inherit; font-size: 0.9rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: scale 0.45s var(--spring); }
+  .v4 .v4-nav .v4-nav-act { color: var(--on-lime); } /* the page's own button colours must not win here */
   .v4-nav-act:active { scale: 0.94; transition-duration: 0.09s; }
   .theme-flip { --w: 3.6rem; --h: 2.1rem; margin-left: 0.25rem; background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
   .theme-knob { background: var(--bg); color: var(--fg); }
@@ -800,33 +801,64 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .mascot { position: absolute; top: 3px; left: -36px; display: block; width: 36px; height: 67.5px; overflow: visible; filter: drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3)); transition: scale 0.25s ease, translate 0.26s ease, opacity 0.2s ease; }
 .runner-grip { position: absolute; top: 0; left: -42px; width: 48px; height: 74px; pointer-events: auto; cursor: grab; touch-action: none; }
 .runner[data-held] .runner-grip { cursor: grabbing; }
+@media (max-width: 767px) { .runner-grip { height: 56px; } }
 .runner:has(.runner-grip:hover) .mascot, .runner[data-held] .mascot { translate: 0 4px; }
 .runner[data-held] .mascot { filter: drop-shadow(0 0 0.7px #fff) drop-shadow(0 0 0.7px #fff) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.4)); }
 /* Out of sight until the nav bar has shrunk into its floating shape */
 .runner[data-off] .mascot { opacity: 0; scale: 0.5; translate: 0 -10px; }
 .runner[data-off] .runner-grip { pointer-events: none; }
-/* While the page is moving he does the move that belongs to the section on screen. Each move is
-   a pose the limb eases into and back out of, with a small wiggle on top, so nothing snaps back
-   to standing when the page stops. */
+/* While the page is moving he does the act that belongs to the section on screen, with its own
+   prop. Each act is a pose the limb eases into and back out of, with a small wiggle on top, so
+   nothing snaps back to standing when the page stops. */
 .mascot-arm, .mascot-leg { transition: rotate 0.28s cubic-bezier(0.23, 1, 0.32, 1); }
+.mascot .prop { opacity: 0; transition: opacity 0.2s ease; }
+.mascot-eye { transform-box: fill-box; transform-origin: center; transition: scale 0.2s ease; }
 .runner[data-busy][data-run="false"] .mascot-body { animation: mascot-bob 0.4s ease-in-out infinite; }
-.runner[data-busy][data-run="false"] .mascot-arm, .runner[data-busy][data-run="false"] .mascot-leg { transform-box: view-box; }
-.runner[data-busy][data-run="false"][data-act="home"] .mascot-arm.mascot-a { rotate: -145deg; animation: toon-wiggle 0.3s ease-in-out infinite alternate; }
+/* Home: a wave hello */
+.runner[data-busy][data-run="false"][data-act="top"] .mascot-arm.mascot-a { rotate: -145deg; animation: toon-wiggle 0.3s ease-in-out infinite alternate; }
+/* Agents: juggling three of them */
 .runner[data-busy][data-run="false"][data-act="agents"] .mascot-arm.mascot-a { rotate: -100deg; animation: toon-wiggle-big 0.32s ease-in-out infinite alternate; }
 .runner[data-busy][data-run="false"][data-act="agents"] .mascot-arm.mascot-b { rotate: 100deg; animation: toon-wiggle-big 0.32s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="built"] .mascot-arm.mascot-a { rotate: -112deg; animation: toon-wiggle-big 0.26s cubic-bezier(0.6, 0, 0.9, 0.4) infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="built"] .mascot-body { animation: toon-squash 0.52s ease-in-out infinite; }
-.runner[data-busy][data-run="false"][data-act="about"] .mascot-body { animation: toon-sway 0.5s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="about"] .mascot-arm.mascot-b { rotate: 158deg; animation: toon-wiggle 0.5s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="contact"] .mascot-arm.mascot-a { rotate: -150deg; animation: toon-wiggle 0.2s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="contact"] .mascot-arm.mascot-b { rotate: 150deg; animation: toon-wiggle 0.2s ease-in-out infinite alternate-reverse; }
-.runner[data-busy][data-run="false"][data-act="contact"] .mascot-leg.mascot-a { animation: toon-wiggle 0.2s ease-in-out infinite alternate; }
-.runner[data-busy][data-run="false"][data-act="contact"] .mascot-leg.mascot-b { animation: toon-wiggle 0.2s ease-in-out infinite alternate-reverse; }
+.runner[data-busy][data-run="false"][data-act="agents"] .prop-balls { opacity: 1; }
+.runner[data-busy][data-run="false"][data-act="agents"] .ball { animation: toon-toss 0.64s ease-in-out infinite; }
+.runner[data-busy][data-run="false"][data-act="agents"] .ball-b { animation-delay: -0.21s; }
+.runner[data-busy][data-run="false"][data-act="agents"] .ball-c { animation-delay: -0.42s; }
+/* Projects: hammering something together */
+.runner[data-busy][data-run="false"][data-act="built"] .mascot-arm.mascot-a { rotate: -105deg; animation: toon-wiggle-big 0.24s cubic-bezier(0.6, 0, 0.9, 0.4) infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="built"] .prop-hammer { opacity: 1; }
+.runner[data-busy][data-run="false"][data-act="built"] .mascot-body { animation: toon-squash 0.48s ease-in-out infinite; }
+/* About: reading, swaying a little */
+.runner[data-busy][data-run="false"][data-act="about"] .mascot-arm.mascot-a { rotate: -22deg; }
+.runner[data-busy][data-run="false"][data-act="about"] .mascot-arm.mascot-b { rotate: 22deg; }
+.runner[data-busy][data-run="false"][data-act="about"] .prop-book { opacity: 1; }
+.runner[data-busy][data-run="false"][data-act="about"] .mascot-body { animation: toon-sway 0.9s ease-in-out infinite alternate; }
+/* Contact: on the phone to you, waving you over with the other hand */
+.runner[data-busy][data-run="false"][data-act="contact"] .mascot-arm.mascot-a { rotate: -117deg; }
+.runner[data-busy][data-run="false"][data-act="contact"] .prop-phone { opacity: 1; }
+.runner[data-busy][data-run="false"][data-act="contact"] .prop-ring { opacity: 1; animation: toon-ring 0.5s ease-in-out infinite alternate; }
+.runner[data-busy][data-run="false"][data-act="contact"] .mascot-arm.mascot-b { rotate: 125deg; animation: toon-wiggle-big 0.28s ease-in-out infinite alternate; }
+/* Agent Wrapped: holding the present */
+.runner[data-busy][data-run="false"][data-act="wrapped"] .mascot-arm.mascot-a { rotate: -25deg; }
+.runner[data-busy][data-run="false"][data-act="wrapped"] .mascot-arm.mascot-b { rotate: 25deg; }
+.runner[data-busy][data-run="false"][data-act="wrapped"] .prop-gift { opacity: 1; }
+.runner[data-busy][data-run="false"][data-act="wrapped"] .mascot-body { animation: toon-hold 0.5s ease-in-out infinite; }
+/* The end of the page: he nods off until the page moves again */
+.runner[data-sleep][data-run="false"] .mascot-body { rotate: 9deg; animation: toon-nod 2.4s ease-in-out infinite; }
+.runner[data-sleep][data-run="false"] .mascot-eye { scale: 1 0.14; }
+.runner[data-sleep][data-run="false"] .prop-zzz { opacity: 1; }
+.runner[data-sleep][data-run="false"] .zed { animation: toon-zed 2.4s ease-in-out infinite; }
+.runner[data-sleep][data-run="false"] .zed-b { animation-delay: 0.5s; }
+.runner[data-sleep][data-run="false"] .zed-c { animation-delay: 1s; }
 @keyframes toon-wiggle { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
 @keyframes toon-wiggle-big { from { transform: rotate(-45deg); } to { transform: rotate(45deg); } }
 @keyframes toon-squash { 50% { transform: scaleY(0.93) translateY(1px); } }
-@keyframes toon-sway { from { rotate: -6deg; } to { rotate: 6deg; } }
-@media (prefers-reduced-motion: reduce) { .runner[data-busy] .mascot * { animation: none !important; } }
+@keyframes toon-sway { from { rotate: -5deg; } to { rotate: 5deg; } }
+@keyframes toon-toss { 0%, 100% { transform: translateY(5px); } 50% { transform: translateY(-3px); } }
+@keyframes toon-ring { from { opacity: 0.25; transform: translateX(-1px); } to { opacity: 1; transform: translateX(1.5px); } }
+@keyframes toon-hold { 50% { translate: 0 -3px; } }
+@keyframes toon-nod { 0%, 100% { rotate: 7deg; } 50% { rotate: 12deg; } }
+@keyframes toon-zed { 0% { opacity: 0; transform: translate(-3px, 5px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(3px, -4px); } }
+@media (prefers-reduced-motion: reduce) { .runner[data-busy] .mascot *, .runner[data-sleep] .mascot * { animation: none !important; } }
 .runner[data-hop] .mascot { animation: toon-hop 0.6s cubic-bezier(0.3, 0.7, 0.4, 1); }
 /* Tab contents share one cell, so the set leaving and the set arriving overlap instead of stacking */
 .swap { display: grid; }

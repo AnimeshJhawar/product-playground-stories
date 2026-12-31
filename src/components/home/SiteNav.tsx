@@ -25,7 +25,7 @@ type Act = { label: string; done: string; run: () => Promise<boolean> };
 
 export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "light" | "dark"; onFlip: (from: HTMLElement) => void; away?: boolean; act?: Act }) {
   const [acted, setActed] = useState(false);
-  const [current, setCurrent] = useState(away ? "" : "top");
+  const [current, setCurrent] = useState(away ? "wrapped" : "top");
   const address = (id: string) => (away ? (id === "top" ? "/" : `/#${id}`) : `#${id}`);
   const travel = (id: string) => (away ? undefined : (event: React.MouseEvent) => goTo(event, id));
   const [scrolled, setScrolled] = useState(false); // past the top: the bar tightens into a floating pill
@@ -124,6 +124,12 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
             {link.label}
           </a>
         ))}
+        {away && (
+          // On the Agent Wrapped page this is where you are, so it carries the mark.
+          <a data-id="wrapped" href="/agent-wrapped/" aria-current="true">
+            Agent Wrapped
+          </a>
+        )}
         {!away && (
           // Opens over the page, without leaving it: the home page catches the click.
           <a className="nav-wrapped" href="/agent-wrapped/">

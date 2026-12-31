@@ -33,6 +33,15 @@ function Nav() {
   );
 }
 
+// The opening screen stays long enough to be seen, then lifts once the page has loaded.
+const opening = document.getElementById("aw-load");
+if (opening) {
+  const started = performance.now();
+  const lift = () => window.setTimeout(() => (opening.dataset.done = ""), Math.max(0, 900 - (performance.now() - started)));
+  if (document.readyState === "complete") lift();
+  else window.addEventListener("load", lift, { once: true });
+}
+
 // Opened inside the home page's sheet (?embed), the page drops its own header and sign-off, since
 // the home page is still there behind it, and its links leave the sheet for the whole window.
 const embedded = new URLSearchParams(window.location.search).has("embed");
