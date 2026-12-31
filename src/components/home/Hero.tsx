@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Floaters from "./Floaters";
-import { CAPABILITIES } from "./flows";
 import { flyTo, goTo } from "./go";
 
 // The first screen: the motto, finished by a small line that keeps changing; the person saying
@@ -72,7 +71,7 @@ export default function Hero({ photo }: { photo: string }) {
 
       <div className="hero-art" onPointerMove={lean} onPointerLeave={rest}>
         <div className="hero-photo">
-          <img src={photo} alt="Animesh Jhawar speaking at a table" width={1125} height={1125} />
+          <img src={photo} alt="Animesh Jhawar in the hills, looking away to the left, with snow peaks behind" width={634} height={792} />
           <span className="hero-shine" aria-hidden="true" />
         </div>
         <ul className="hero-cards" aria-hidden="true">
@@ -99,16 +98,6 @@ export default function Hero({ photo }: { photo: string }) {
           </a>
         </p>
       </div>
-
-      <ul className="hero-does">
-        {CAPABILITIES.map((entry) => (
-          <li key={entry.id}>
-            <a href="#agents" onClick={(event) => goTo(event, "agents")}>
-              <strong className="v4-display">{entry.name}</strong>
-            </a>
-          </li>
-        ))}
-      </ul>
     </header>
   );
 }

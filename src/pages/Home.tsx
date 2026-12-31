@@ -22,7 +22,7 @@ export default function Home() {
       <ReadingLine mascot />
       <SiteNav theme={theme} onFlip={flip} />
       <Play />
-      <Hero photo="/me.jpg" />
+      <Hero photo="/me-hills.jpg" />
       <Ticker words={["Image ads agent", "Video ads agent", "Keyword research agent", "Sales calling agent", "Cost tracking agent", "SEO pages image generation agent"]} />
       <main id="agents" className="v4-panel v4-dark v4-agents">
         <Floaters count={7} />

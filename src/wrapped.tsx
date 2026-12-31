@@ -2,7 +2,7 @@ import React, { useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import SiteNav from "@/components/home/SiteNav";
 import Play from "@/components/home/Play";
-import { SiteFoot } from "@/components/home/sections";
+import { SiteFoot, ReadingLine } from "@/components/home/sections";
 import { useTheme } from "@/components/home/theme";
 import "@/components/home/home.css";
 
@@ -26,6 +26,7 @@ function Nav() {
   }, [theme]);
   return (
     <>
+      <ReadingLine mascot />
       <SiteNav theme={theme} onFlip={flip} away act={{ label: "Copy the line", done: "Copied", run: copyLine }} />
       <Play away />
     </>
