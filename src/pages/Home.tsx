@@ -3,9 +3,11 @@ import AgentFlow from "@/components/home/AgentFlow";
 import Floaters, { Ticker } from "@/components/home/Floaters";
 import Hero from "@/components/home/Hero";
 import SiteNav from "@/components/home/SiteNav";
+import Play from "@/components/home/Play";
 import { arriveAt, springEnds } from "@/components/home/go";
 import { useTheme } from "@/components/home/theme";
-import { About, Builds, Contact, More, ReadingLine } from "@/components/home/sections";
+import { About, Builds, Contact, More, ReadingLine, SiteFoot } from "@/components/home/sections";
+import WrappedSheet from "@/components/home/WrappedSheet";
 import "@/components/home/home.css";
 
 // The home page: the motto, a run of agents to watch, a wall of every agent, then everything built.
@@ -17,10 +19,11 @@ export default function Home() {
 
   return (
     <div className="v4" data-theme={theme}>
-      <ReadingLine />
+      <ReadingLine mascot />
       <SiteNav theme={theme} onFlip={flip} />
-      <Hero photo="/me.jpg" />
-      <Ticker words={["Image ads", "Video ads", "Keyword research", "Sales calls", "Emails", "Voicemail"]} />
+      <Play />
+      <Hero photo="/me-hills.jpg" />
+      <Ticker words={["Image ads agent", "Video ads agent", "Keyword research agent", "Sales calling agent", "Cost tracking agent", "SEO pages image generation agent"]} />
       <main id="agents" className="v4-panel v4-dark v4-agents">
         <Floaters count={7} />
         <AgentFlow />
@@ -29,6 +32,10 @@ export default function Home() {
       <About />
       <More />
       <Contact />
+      <footer className="foot-reveal">
+        <SiteFoot under />
+      </footer>
+      <WrappedSheet />
     </div>
   );
 }

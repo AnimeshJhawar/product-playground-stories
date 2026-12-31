@@ -1,6 +1,6 @@
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Mic } from "lucide-react";
+import { MicMark } from "./icons";
 import { EXAMPLES, rupees, useCounter } from "./useCounter";
 
 export default function CounterToy() {
@@ -38,7 +38,7 @@ export default function CounterToy() {
               aria-label={listening ? "Stop listening" : "Speak the order"}
               onClick={toggleMic}
             >
-              <Mic size={20} />
+              <MicMark size={20} />
             </button>
           )}
           <button type="submit" className="till-btn">Add to bill</button>

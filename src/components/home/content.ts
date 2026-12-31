@@ -75,6 +75,15 @@ export const builds: Build[] = [
     facts: ["Tokens and cached tokens", "Live model prices", "Estimates labelled"],
   },
   {
+    id: "tools",
+    title: "The small tools my team runs on",
+    where: "Gushwork",
+    year: "2026",
+    mine: false,
+    made: "Internal tools I built along the way, so the work stops living in chat threads.",
+    facts: ["A delivery tracker", "A support desk"],
+  },
+  {
     id: "recap",
     title: "Agent Wrapped: your year with agents as one image",
     where: "My own",
@@ -135,6 +144,33 @@ export const builds: Build[] = [
     mine: false,
     made: "Redesigned the messages an order sends, and the dashboards that watch them.",
     facts: ["₹10L saved a year", "55% fewer messages"],
+  },
+  {
+    id: "personal",
+    title: "Personalising the 1mg app, as a case study",
+    where: "Tata 1mg",
+    mine: false,
+    made: "A case study on showing each person what they are likely to need next.",
+    facts: ["Case study", "Personalisation"],
+    links: [{ label: "Read it", href: "https://drive.google.com/file/d/16_l4Ec_nga0X_BlZDzW3lCQDJR_4jAdu/view?usp=sharing" }],
+  },
+  {
+    id: "crackle",
+    title: "A model that scores app quality for ads",
+    where: "Crackle Technologies",
+    year: "2024",
+    mine: false,
+    made: "As an intern on the founding team, I built a language model that judges app quality.",
+    facts: ["BERT-based model", "+30% ad performance"],
+  },
+  {
+    id: "samsung",
+    title: "Test suites that check an API by themselves",
+    where: "Samsung Research",
+    year: "2023",
+    mine: false,
+    made: "Utilities and test suites that replaced checking API calls by hand.",
+    facts: ["12 test suites", "40+ utilities", "70% faster than by hand"],
   },
 ];
 
@@ -386,10 +422,11 @@ export const educationData = [
 ];
 
 // A card can carry a real photo. Only freely licensed ones. Their credits are listed once, under the cards.
-type LifeItem = { name: string; why: string; image?: string; alt?: string; credit?: string; by?: string };
+// at: where in the picture to centre the crop. link: somewhere to see the thing itself.
+type LifeItem = { name: string; why: string; image?: string; alt?: string; credit?: string; by?: string; at?: string; link?: { href: string; label: string } };
 export const lifeTopics: { title: string; content: { title: string; items: LifeItem[] } }[] = [
   {
-    title: "🎥 Cinema Love",
+    title: "Cinema Love",
     content: {
       title: "Stories That Inspire",
       items: [
@@ -401,38 +438,37 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
     }
   },
   {
-    title: "📚 New-Age Reading",
+    title: "New-Age Reading",
     content: {
       title: "Currently Reading Stack",
       items: [
         { name: "Bhagavad Gita", image: "/life/gita.jpg", alt: "A 19th century illustrated Sanskrit page of the Bhagavad Gita, with Krishna and Arjuna on a chariot", credit: "19th century manuscript, public domain", why: "Timeless lessons on duty, clarity of thought, and decision-making under dilemmas." },
         { name: "Atomic Habits", image: "/life/clear.jpg", alt: "James Clear, the author, speaking", credit: "Photo: James Clear, CC BY-SA 4.0, Wikimedia Commons", why: "Building systems for continuous improvement through small, compounding actions." },
-        { name: "The Power of Your Subconscious Mind", by: "Joseph Murphy", why: "Harnessing inner thought processes to build confidence and focus." },
-        { name: "Hooked", by: "Nir Eyal", why: "Building habit-forming products by understanding human psychology." }
+        { name: "The Power of Your Subconscious Mind", by: "Joseph Murphy", image: "/life/mind.jpg", alt: "A white mural of a figure meditating under a tree, painted on a teal wall", at: "66% 50%", credit: "Photo: Animesh Tiwari, CC BY 3.0, Wikimedia Commons", why: "Harnessing inner thought processes to build confidence and focus." },
+        { name: "Hooked", by: "Nir Eyal", image: "/life/eyal.jpg", alt: "Nir Eyal, the author, speaking on stage", at: "62% 60%", credit: "Photo: Franklin Heijnen, CC BY-SA 2.0, Wikimedia Commons", why: "Building habit-forming products by understanding human psychology." }
       ]
     }
   },
   {
-    title: "🎮 Play & Sports",
+    title: "Play & Sports",
     content: {
       title: "Games & Sports Philosophy",
       items: [
         { name: "Football", image: "/life/football.jpg", alt: "Two football teams lined up before a match", credit: "Photo: Krish Dulal, CC BY-SA 3.0, Wikimedia Commons", why: "Teamwork, strategy, and adapting quickly in dynamic situations." },
         { name: "Gym", image: "/life/gym.jpg", alt: "A lifter on a bench press, seen from above", credit: "Photo: US Marine Corps, public domain", why: "Discipline, consistency, and incremental growth mindset." },
         { name: "Table Tennis", image: "/life/tt.jpg", alt: "Two players in a table tennis match", credit: "Photo: Pierre-Yves Beaudouin, CC BY-SA 3.0, Wikimedia Commons", why: "Quick decision-making under pressure and reflex training." },
-        { name: "Random Insta Ad Games", why: "Exploring quick design psychology – downloading, playing, then deleting reveals user retention challenges." }
+        { name: "Random Insta Ad Games", image: "/life/game.jpg", alt: "Two hands holding a phone sideways, playing a small space game", at: "50% 50%", credit: "Photo: Santeri Viinamäki, CC BY-SA 4.0, Wikimedia Commons", why: "Exploring quick design psychology – downloading, playing, then deleting reveals user retention challenges." }
       ]
     }
   },
   {
-    title: "🎨 Creative Projects",
+    title: "Creative Projects",
     content: {
       title: "Team Building & Events",
       items: [
-        { name: "Swarnleela (Golden Jubilee)", why: "Complex stakeholder management & cultural storytelling." },
-        { name: "50th Birthday Celebration", why: "Personalized experience design & surprise choreography." },
-        { name: "Team Offsites", why: "Building psychological safety and keeping the team connected through creativity." },
-        { name: "Organizing Ideas", why: "Enjoying the process of planning and executing events that keep the team together." }
+        { name: "Swarnleela (Golden Jubilee)", image: "/life/swarnleela.jpg", alt: "Family and guests dancing under flower garlands at the Swarnleela celebration", at: "50% 40%", link: { href: "https://www.youtube.com/watch?v=huVyMp-gROU", label: "Watch the film" }, why: "Complex stakeholder management & cultural storytelling." },
+        { name: "Team Offsites", image: "/life/offsite.jpg", alt: "The Tata 1mg team outdoors at an offsite, holding an offsite banner", at: "50% 50%", why: "Building psychological safety and keeping the team connected through creativity." },
+        { name: "Organizing Ideas", image: "/life/notes.jpg", alt: "A wall covered in coloured sticky notes", at: "50% 50%", credit: "Photo: ProjectManhattan, CC BY-SA 3.0, Wikimedia Commons", why: "Enjoying the process of planning and executing events that keep the team together." }
       ]
     }
   }
@@ -440,28 +476,28 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
 
 export const systems = [
   {
-    title: "Test Before Deciding",
+    title: "Test before deciding",
     short: "Test first",
     description: "No change ships on a hunch. It gets replayed on real cases and compared blind first.",
     diagram: "test-first",
     metrics: ["Replay", "Blind A/B", "Human labels"]
   },
   {
-    title: "Building With AI Agents",
+    title: "Build with AI agents",
     short: "Build with agents",
     description: "I write the spec and review the result. Coding agents do the building in between.",
     diagram: "agents",
     metrics: ["Spec", "Build", "Review"]
   },
   {
-    title: "Cost per Good Result",
+    title: "Cost per good result",
     short: "Cost per result",
     description: "A model is judged on quality and price together, never on either one alone.",
     diagram: "cost",
     metrics: ["Quality", "Price", "Speed"]
   },
   {
-    title: "Discovery That Returns Facts",
+    title: "Discovery that returns facts",
     short: "Fact-first discovery",
     description: "Every customer question must come back with a name, a number, a date or a real instance.",
     diagram: "discovery",

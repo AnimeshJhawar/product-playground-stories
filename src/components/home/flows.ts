@@ -6,6 +6,15 @@
 export type Kind = "lead" | "agent" | "checker" | "code" | "person";
 export const KIND_LABEL: Record<Kind, string> = { lead: "Lead agent", agent: "Agent", checker: "Checker", code: "Plain code", person: "Person" };
 
+// Why a step is done by this kind of worker: the reasoning behind the shape, not the real pipeline.
+export const KIND_WHY: Record<Kind, string> = {
+  lead: "A lead agent plans and hands work out. It does none of the work itself, so it can keep the whole job in view.",
+  agent: "One agent, one narrow job. An agent asked to do everything does each part worse.",
+  checker: "An agent that only judges. Whoever made the work is the worst one to spot what is wrong with it.",
+  code: "Not everything needs AI. Where the right answer is always the same, plain code is cheaper and never has an off day.",
+  person: "A person decides. An agent can be confident and wrong, so nothing leaves without someone looking.",
+};
+
 export type Stage =
   | { kind: "solo"; name: string }
   | { kind: "code"; name: string }

@@ -1,18 +1,32 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Floaters from "./Floaters";
-import { CAPABILITIES } from "./flows";
-import { goTo } from "./go";
+import { flyTo, goTo } from "./go";
 
 // The first screen: the motto, finished by a small line that keeps changing; the person saying
 // it; two of the roles his agents play; and the agents by name, along the bottom.
 
-const OBJECTS = ["agents that do the work.", "products people use."];
+// What I love building, one at a time. Short enough to stay on one line on a phone.
+const OBJECTS = ["agents that do the work.", "products people use.", "the first version myself.", "tools that count every token.", "things a small shop can use."];
 
 const cards = [
-  { kind: "lead", name: "Lead agent", job: "Plans the work and hands it out" },
-  { kind: "checker", name: "Checker", job: "Sends weak work back" },
+  { kind: "lead", name: "Orchestrator", job: "Hands out the work and keeps it all moving" },
+  { kind: "agent", name: "Creative agent", job: "Makes the image and video ads" },
 ] as const;
+
+// The photo and its cards lean toward the pointer, and the cards drift apart a little.
+function lean(event: React.PointerEvent<HTMLElement>) {
+  if (event.pointerType !== "mouse") return;
+  const box = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width - 0.5;
+  const y = (event.clientY - box.top) / box.height - 0.5;
+  event.currentTarget.style.setProperty("--lx", x.toFixed(3));
+  event.currentTarget.style.setProperty("--ly", y.toFixed(3));
+}
+function rest(event: React.PointerEvent<HTMLElement>) {
+  event.currentTarget.style.setProperty("--lx", "0");
+  event.currentTarget.style.setProperty("--ly", "0");
+}
 
 export default function Hero({ photo }: { photo: string }) {
   const calm = useReducedMotion();
@@ -55,9 +69,10 @@ export default function Hero({ photo }: { photo: string }) {
         </span>
       </h1>
 
-      <div className="hero-art">
+      <div className="hero-art" onPointerMove={lean} onPointerLeave={rest}>
         <div className="hero-photo">
-          <img src={photo} alt="Animesh Jhawar speaking at a table" width={1125} height={1125} />
+          <img src={photo} alt="Animesh Jhawar in the hills, looking away to the left, with snow peaks behind" width={634} height={792} />
+          <span className="hero-shine" aria-hidden="true" />
         </div>
         <ul className="hero-cards" aria-hidden="true">
           {cards.map((card) => (
@@ -78,21 +93,11 @@ export default function Hero({ photo }: { photo: string }) {
           <a className="v4-link v4-link-solid" href="#agents" onClick={(event) => goTo(event, "agents")}>
             See the agents
           </a>
-          <a className="v4-link" href="#contact" onClick={(event) => goTo(event, "contact")}>
+          <a className="v4-link" href="#contact" onClick={(event) => flyTo(event, "contact", "Hello.")}>
             Say hello
           </a>
         </p>
       </div>
-
-      <ul className="hero-does">
-        {CAPABILITIES.map((entry) => (
-          <li key={entry.id}>
-            <a href="#agents" onClick={(event) => goTo(event, "agents")}>
-              <strong className="v4-display">{entry.name}</strong>
-            </a>
-          </li>
-        ))}
-      </ul>
     </header>
   );
 }
