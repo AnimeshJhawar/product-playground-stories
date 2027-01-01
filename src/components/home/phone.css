@@ -47,7 +47,4 @@
   .aw .go .acts button:not(.main), .aw .go .acts a { min-height: 2.6rem; padding: 0 0.7rem; font-size: 0.85rem; }
   .aw .go .acts svg { margin-right: 0.35rem; }
 
-  /* 8. The dock: the theme switch stays in it, one tap away, but as a round button the size of
-     its knob, not a wide track, so the dock is still short. */
-  .v4-nav:not([data-away]) .theme-flip { --w: 2.3rem; --h: 2.3rem; margin-left: 0.15rem; box-shadow: none; }
 }

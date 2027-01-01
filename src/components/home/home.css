@@ -78,7 +78,7 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .v4 .v4-link-solid { background: var(--lime); border-color: var(--lime); color: var(--on-lime); }
 .quiet-toggle { margin-top: 0.9rem; padding: 0.3rem 0; font: inherit; font-weight: 600; color: inherit; background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; }
 
-/* Navigation: a bar on wide screens, a dock under the thumb on phones */
+/* Navigation: a bar on wide screens, one fixed row at the top on phones */
 .v4-nav {
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: 0.7rem var(--pad); background: var(--bg); transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
@@ -132,24 +132,19 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .nav-pill { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 999px; background: var(--fg); pointer-events: none; }
 .nav-pill[data-push] { transition: translate 0.5s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.5s cubic-bezier(0.3, 1.3, 0.5, 1); }
 @media (prefers-reduced-motion: reduce) { .nav-pill[data-push] { transition: none; } }
-/* Agent Wrapped in the bar: it opens over the page. On a phone it is a small chip riding on the dock. */
+/* Agent Wrapped in the bar: it opens over the page. On a phone it is in the menu. */
 .v4 .v4-nav-links a.nav-wrapped { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: 0.3rem; white-space: nowrap; box-shadow: inset 0 0 0 1.5px var(--fg); }
 .nav-wrapped small { padding: 0.12rem 0.45rem; border-radius: 999px; background: var(--lime); color: var(--on-lime); font-size: 0.68rem; font-weight: 700; line-height: 1.3; }
 @media (hover: hover) { .v4 .v4-nav-links a.nav-wrapped:hover { background: var(--fg); color: var(--bg); } }
 @media (min-width: 768px) and (max-width: 1099px) { .nav-wrapped-long, .nav-key { display: none; } }
-@media (max-width: 767px) {
-  .v4 .v4-nav-links a.nav-wrapped { margin: 0 0 0 0.15rem; padding: 0.5rem 0.45rem 0.5rem 0.75rem; font-size: 0.82rem; background: transparent; color: var(--bg); box-shadow: inset 0 0 0 1.5px var(--muted); }
-  .nav-wrapped-long { display: none; } /* the bar is narrow: "Wrapped" and its tag are enough */
-}
 /* The phone's menu button, and the menu it opens: a lime circle that grows out of the button
    until it fills the screen, the links arriving one after another, and me popping up to wave. */
 .nav-menu, .menu { display: none; }
 @media (max-width: 767px) {
-  .nav-menu { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.8rem 0.55rem 0.7rem; border: 0; border-radius: 999px; background: var(--bg); color: var(--fg); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: scale 0.45s var(--spring); }
-  .v4 .v4-nav .nav-menu { color: var(--fg); }
+  .nav-menu { order: 2; display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 999px; background: var(--lime); color: var(--on-lime); cursor: pointer; transition: scale 0.45s var(--spring); }
+  .v4 .v4-nav .nav-menu { color: var(--on-lime); }
   .nav-menu:active { scale: 0.92; transition-duration: 0.09s; }
-  @media (max-width: 359px) { .nav-menu-word { display: none; } .nav-menu { padding: 0.6rem 0.7rem; } .v4 .v4-nav-links a { padding-inline: 0.45rem; } }
-  .menu { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; justify-content: flex-start; padding: clamp(4.75rem, 13vh, 7rem) 1.5rem 6.5rem; background: var(--lime); color: var(--on-lime); overflow: hidden; visibility: hidden; clip-path: circle(0 at var(--mx) var(--my)); transition: clip-path 0.5s cubic-bezier(0.7, 0, 0.3, 1), visibility 0s 0.5s; }
+  .menu { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; justify-content: flex-start; padding: clamp(4.75rem, 13vh, 7rem) 1.5rem 3rem; background: var(--lime); color: var(--on-lime); overflow: hidden; visibility: hidden; clip-path: circle(0 at var(--mx) var(--my)); transition: clip-path 0.5s cubic-bezier(0.7, 0, 0.3, 1), visibility 0s 0.5s; }
   .menu[data-open] { visibility: visible; clip-path: circle(150vmax at var(--mx) var(--my)); transition: clip-path 0.7s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s; }
   .menu-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; }
   .v4 .menu-links a { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.1em 0.3em; margin-left: -0.3em; border-radius: 0.28em; color: var(--on-lime); font-size: clamp(2rem, 10.5vw, 2.9rem); line-height: 1.2; text-decoration: none; opacity: 0; translate: 0 1.8rem; transition: opacity 0.2s ease, translate 0.2s ease; }
@@ -158,11 +153,11 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .v4 .menu-links a:active { scale: 0.96; }
   .v4 .menu-links a.menu-wrapped { margin-top: 0.9rem; font-size: clamp(1.25rem, 6vw, 1.6rem); }
   .menu-wrapped small { padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--on-lime); color: var(--lime); font-family: var(--font-body); font-size: 0.72rem; font-weight: 700; }
-  .menu-close { position: absolute; left: var(--bx); top: var(--by); height: var(--bh); display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 0.85rem 0 0.7rem; border: 0; border-radius: 999px; background: var(--on-lime); color: var(--lime); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  .menu-close { position: absolute; right: var(--br); top: var(--by); height: var(--bh); display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 0.85rem 0 0.7rem; border: 0; border-radius: 999px; background: var(--on-lime); color: var(--lime); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
   .v4 .menu .menu-close { color: var(--lime); }
   .menu-close svg { transition: rotate 0.6s var(--spring) 0.15s; rotate: -90deg; }
   .menu[data-open] .menu-close svg { rotate: 0deg; }
-  .menu-toon { position: absolute; right: 1.6rem; bottom: 5.2rem; width: min(92px, 11.5vh); aspect-ratio: 92 / 172; translate: 0 150%; rotate: 8deg; transition: translate 0.25s ease, rotate 0.25s ease; pointer-events: none; }
+  .menu-toon { position: absolute; right: 1.6rem; bottom: 2.6rem; width: min(92px, 11.5vh); aspect-ratio: 92 / 172; translate: 0 150%; rotate: 8deg; transition: translate 0.25s ease, rotate 0.25s ease; pointer-events: none; }
   .menu[data-open] .menu-toon { translate: 0 0; rotate: 0deg; transition: translate 0.75s var(--spring) 0.42s, rotate 0.75s var(--spring) 0.42s; }
   .menu-toon .mascot { position: static; width: 100%; height: 100%; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.14)); }
   .menu[data-open] .menu-toon .mascot-arm.mascot-a { transform-origin: 27.5px 29px; animation: toon-wave 0.34s ease-in-out 0.9s infinite alternate both; } /* from the shoulder, so the hand clears his face */
@@ -170,9 +165,6 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .menu[data-open] .menu-toon .mascot-body { animation: mascot-bob 0.5s ease-in-out 1s infinite; }
 }
 @media (max-width: 767px) and (max-height: 620px) { .menu-toon { display: none; } }
-@media (max-width: 767px) { .menu-theme { align-self: flex-start; margin-top: 1.1rem; padding: 0.55rem 1rem; border: 1.5px solid var(--on-lime); border-radius: 999px; background: none; color: var(--on-lime); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; opacity: 0; transition: opacity 0.2s ease; }
-  .v4 .menu .menu-theme { color: var(--on-lime); }
-  .menu[data-open] .menu-theme { opacity: 1; transition: opacity 0.35s ease 0.6s; } }
 @media (prefers-reduced-motion: reduce) {
   .menu, .menu[data-open], .v4 .menu-links a, .v4 .menu[data-open] .menu-links a, .menu-toon, .menu[data-open] .menu-toon, .menu-close svg { transition: none; }
   .menu[data-open] .menu-toon .mascot * { animation: none; }
@@ -224,37 +216,21 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .curtain-toon .mascot-leg.mascot-b { animation: toon-dangle 0.22s ease-in-out infinite alternate-reverse; }
 @keyframes toon-dangle { from { rotate: -16deg; } to { rotate: 16deg; } }
 @media (max-width: 767px) {
-  .v4 .foot-reveal, .v4 #site-foot { padding-bottom: 6.5rem; }
-  .v4 .hero { padding-top: 5.8rem; } /* room for the dock while it sits at the top */
+  .v4 .hero { padding-top: 4.9rem; } /* room for the bar */
+  /* On a phone the bar is one row fixed to the top: the name, the theme switch, the menu button.
+     It wears the colours of the section under it, and every link is inside the menu. */
   .v4-nav {
-    position: fixed; top: auto; bottom: max(0.75rem, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-    padding: 0.35rem; width: max-content; max-width: calc(100% - 1rem);
-    background: var(--fg); border-radius: 999px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    position: fixed; top: 0; bottom: auto; left: 0; right: 0; width: auto; max-width: none;
+    padding: max(0.55rem, env(safe-area-inset-top)) var(--pad) 0.55rem; background: var(--bg); border-radius: 0; box-shadow: 0 1px 0 transparent;
   }
-  /* On the home page the dock starts at the top of the screen and drops to the thumb once the
-     page moves: it overshoots, squashes as it lands, then settles. */
-  .v4-nav:not([data-away]) { transition: translate 0.85s cubic-bezier(0.3, 1.35, 0.45, 1), background-color 0.35s ease, color 0.35s ease; }
-  .v4-nav:not([data-away])[data-scrolled="false"] { translate: 0 calc(-100dvh + 100% + 1.5rem + env(safe-area-inset-bottom, 0px)); }
-  .v4-nav:not([data-away])[data-scrolled="true"] { animation: dock-land 0.85s cubic-bezier(0.3, 0.7, 0.3, 1); }
-  .v4-nav-name { display: none; }
-  .v4 .v4-nav-links a { color: var(--bg); font-size: 0.82rem; padding: 0.6rem 0.6rem; }
-  .v4 .v4-nav-links > a[data-id]:not([data-id="contact"]) { display: none; } /* the rest are in the menu */
-  .v4 .v4-nav-links a[aria-current="true"] { color: var(--on-lime); }
-  .nav-pill { background: var(--lime); }
-  .v4 .v4-nav-links a:not([aria-current="true"]):hover { background: transparent; }
-  /* On another page the dock is: the menu, that page's one action, the theme switch */
-  .v4 .v4-nav[data-away] .v4-nav-links > a[data-id] { display: none; }
-  /* ...but on a phone that page gets a plain top row instead: the name, and the menu button.
-     Nothing floats over the line people came to copy; the theme switch is inside the menu. */
-  .v4-nav[data-away] { top: 0; bottom: auto; left: 0; right: 0; transform: none; width: auto; max-width: none; padding: 0.6rem var(--pad); background: var(--bg); border-radius: 0; box-shadow: none; }
-  .v4-nav[data-away] .v4-nav-name { display: block; font-size: 1.05rem; }
-  .v4 .v4-nav[data-away] .v4-nav-act, .v4-nav[data-away] .theme-flip { display: none; }
-  .v4 .v4-nav[data-away] .nav-menu { background: var(--fg); color: var(--bg); }
-  .v4-nav-act { display: block; min-width: 8.6rem; padding: 0.6rem 1.1rem; border: 0; border-radius: 999px; background: var(--lime); color: var(--on-lime); font: inherit; font-size: 0.9rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: scale 0.45s var(--spring); }
-  .v4 .v4-nav .v4-nav-act { color: var(--on-lime); } /* the page's own button colours must not win here */
-  .v4-nav-act:active { scale: 0.94; transition-duration: 0.09s; }
-  .theme-flip { --w: 3.6rem; --h: 2.1rem; margin-left: 0.25rem; background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
-  .theme-knob { background: var(--bg); color: var(--fg); }
+  .v4-nav[data-scrolled="true"] { box-shadow: 0 1px 0 var(--rule); }
+  .v4 .v4-nav-name { font-size: 1.05rem; }
+  .v4-nav-links { gap: 0.45rem; }
+  .v4 .v4-nav-links > a, .v4 .v4-nav-links a.nav-wrapped, .v4 .v4-nav .v4-nav-act, .nav-pill { display: none; }
+  .theme-flip { --w: 2.5rem; --h: 2.5rem; --gap: 0px; margin-left: 0; background: transparent; box-shadow: inset 0 0 0 1.5px var(--rule); }
+  .v4-nav .theme-knob, [data-theme="dark"] .v4-nav .theme-knob { translate: 0 0; background: transparent; color: var(--fg); }
+  .v4-nav .theme-flip:active .theme-knob { width: var(--h); translate: 0 0; }
+  .theme-flip:active { scale: 0.9; transition-duration: 0.09s; }
 }
 .reading-line { position: fixed; inset: 0 0 auto 0; height: 4px; background: var(--lime); transform-origin: 0 50%; z-index: 60; }
 
@@ -288,7 +264,6 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 @keyframes wave-b { 0%, 100% { translate: 0 0; } 38% { translate: 0 -0.075em; } 72% { translate: 0 0.015em; } }
 @keyframes brick { from { translate: 0 -115%; rotate: -10deg; } to { translate: 0 0; rotate: 0deg; } }
 .hero-cards li { animation: bob 6s ease-in-out infinite; }
-@keyframes dock-land { 0% { scale: 1; } 35% { scale: 0.9 1.08; } 68% { scale: 1.06 0.92; } 84% { scale: 0.98 1.02; } 100% { scale: 1; } }
 /* Every press sends a ring out from what was pressed. Play.tsx sets data-ping. */
 [data-ping] { animation: ping 0.55s cubic-bezier(0.2, 0.7, 0.3, 1); }
 @keyframes ping { from { outline: 2.5px solid var(--lime); outline-offset: 0; } to { outline: 2.5px solid transparent; outline-offset: 12px; } }
@@ -446,7 +421,7 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 }
 
 /* ---------- The run is pinned while the page scrolls through it ---------- */
-.run { --pin-top: 0.75rem; --pin-height: calc(100svh - 6.5rem); height: calc(var(--ticks) * 11vh + var(--pin-height)); }
+.run { --pin-top: 3.9rem; --pin-height: calc(100svh - 4.6rem); height: calc(var(--ticks) * 11vh + var(--pin-height)); }
 .run-pin { position: sticky; top: var(--pin-top); height: var(--pin-height); display: flex; align-items: flex-start; }
 .run-pin .floor { width: 100%; height: 100%; grid-template-rows: minmax(0, 1fr) auto; }
 .run-pin .graph-wrap { display: flex; flex-direction: column; }
@@ -1145,3 +1120,11 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .note-line { font-size: 0.95rem; color: var(--muted); text-wrap: pretty; }
 .note-go { justify-self: start; font-size: 0.9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
 @media (hover: hover) { .v4 .note:hover { --muted: #3d4a12; background: var(--lime); color: var(--on-lime); translate: 0 -3px; } }
+
+/* ---------- Phone: the footer's keys sit well under the name, not level with it ---------- */
+@media (max-width: 767px) {
+  .v4 .site-links { gap: 0.4rem 0.35rem; }
+  .v4 .site-links a { padding: 0.38rem 0.75rem; font-size: 0.8rem; }
+  .site-links-new small { font-size: 0.62rem; }
+  .site-social a { font-size: 0.88rem; }
+}

@@ -4,7 +4,7 @@ import { goTo } from "./go";
 import Mascot from "./Mascot";
 
 // One set of links, shown two ways by the stylesheet: a tall bar across the top on wide screens
-// that tightens into a floating pill once the page scrolls, and a dock under the thumb on phones. The link for the section on screen is marked.
+// that tightens into a floating pill once the page scrolls, and one fixed row on phones (the name, the theme switch, a menu button). The link for the section on screen is marked.
 
 const LINKS = [
   { id: "top", label: "Home" },
@@ -21,8 +21,8 @@ const OWNER: Record<string, string> = { cast: "agents", more: "about" };
 console.info("%cHello, fellow builder.%c\nYou opened the console, which is what I would have done. Say hi from the Contact section.", "font: 600 16px system-ui; color: #0a0a0a; background: #c8f53b; padding: 4px 10px; border-radius: 6px", "font: 14px system-ui");
 
 // On any other page (`away`), the same links lead back to the home page and its sections.
-// `act` is that page's one action. On a phone it takes the place of the section links in the dock,
-// so the thing the page is for sits under the thumb. It returns whether it worked.
+// `act` is that page's one action, shown in the bar on wide screens only: on a phone the page's
+// own button is already on screen. It returns whether it worked.
 type Act = { label: string; done: string; run: () => Promise<boolean> };
 
 export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "light" | "dark"; onFlip: (from: HTMLElement) => void; away?: boolean; act?: Act }) {
@@ -108,11 +108,13 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
     return () => watch.disconnect();
   }, [spot]);
 
-  // On a phone the bar keeps only what is used most. Everything else is in a menu that opens from
-  // its button as a growing circle, with the small cartoon of me waiting inside.
-  type Box = { x: number; y: number; w: number; h: number };
+  // On a phone the bar is one row at the top: the name, the theme switch and a menu button.
+  // Every link is in the menu, which opens from its button as a growing circle, with the small
+  // cartoon of me waiting inside. r is the button's gap to the right edge: the menu's close
+  // button is wider than it, so it is lined up by that edge and never runs off the screen.
+  type Box = { x: number; y: number; w: number; h: number; r: number };
   const [menu, setMenu] = useState(false);
-  const [from, setFrom] = useState<Box>({ x: 0, y: 0, w: 44, h: 44 });
+  const [from, setFrom] = useState<Box>({ x: 0, y: 0, w: 44, h: 44, r: 16 });
   const [host, setHost] = useState<Element | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const closer = useRef<HTMLButtonElement>(null);
@@ -120,7 +122,7 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
   useEffect(() => setHost(document.querySelector(".v4") ?? document.body), []);
   const openMenu = () => {
     const box = opener.current?.getBoundingClientRect();
-    if (box) setFrom({ x: box.left, y: box.top, w: box.width, h: box.height });
+    if (box) setFrom({ x: box.left, y: box.top, w: box.width, h: box.height, r: Math.max(8, document.documentElement.clientWidth - box.right) });
     setMenu(true);
   };
   const shutMenu = useCallback((refocus = true) => {
@@ -171,7 +173,6 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M4 7.5h16M4 12h16M4 16.5h10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
           </svg>
-          <span className="nav-menu-word">Menu</span>
         </button>
         {pill && <span className="nav-pill" data-push={sliding ? "" : undefined} style={{ translate: `${pill.left}px ${pill.top}px`, width: pill.width, height: pill.height }} aria-hidden="true" />}
         {LINKS.map((link) => (
@@ -238,7 +239,7 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
           aria-label="Menu"
           // @ts-expect-error inert is a real attribute that this React version does not type
           inert={menu ? undefined : ""}
-          style={{ "--mx": `${from.x + from.w / 2}px`, "--my": `${from.y + from.h / 2}px`, "--bx": `${from.x}px`, "--by": `${from.y}px`, "--bh": `${from.h}px` } as React.CSSProperties}
+          style={{ "--mx": `${from.x + from.w / 2}px`, "--my": `${from.y + from.h / 2}px`, "--br": `${from.r}px`, "--by": `${from.y}px`, "--bh": `${from.h}px` } as React.CSSProperties}
         >
           <div className="menu-links">
             {LINKS.map((link, index) => (
@@ -249,19 +250,6 @@ export default function SiteNav({ theme, onFlip, away = false, act }: { theme: "
             <a className="v4-display menu-wrapped" href="/agent-wrapped/" aria-current={away ? "true" : undefined} style={{ "--i": LINKS.length } as React.CSSProperties} onClick={() => shutMenu(false)}>
               Agent Wrapped{!away && <small>new</small>}
             </a>
-            {away && (
-              // This page's top row has no room for the switch, so it lives here.
-              <button
-                type="button"
-                className="menu-theme"
-                onClick={() => {
-                  shutMenu();
-                  if (opener.current) onFlip(opener.current);
-                }}
-              >
-                {theme === "dark" ? "Switch to light" : "Switch to dark"}
-              </button>
-            )}
           </div>
           <span className="menu-toon">
             <Mascot />
