@@ -1060,3 +1060,88 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .next-long { display: none; }
   .next-short { display: inline; }
 }
+
+/* ---------- The step panel under the diagram keeps one height ---------- */
+/* It used to grow and shrink with its words (a one-line title, then a two-line one), so the
+   diagram above it jumped at every step. It is now as tall as its longest step, always. */
+.run-pin .floor-now { height: 17.25rem; min-height: 0; }
+@media (min-width: 700px) { .run-pin .floor-now { height: 19rem; } }
+@media (min-width: 900px) { .run-pin .floor-now { height: 20rem; grid-template-rows: auto auto auto minmax(0, 1fr) auto; align-content: stretch; } }
+
+/* ---------- The sign-off, with depth ---------- */
+/* A floor of lines runs away to a horizon behind the name and rolls slowly toward you. The name
+   is cut as a solid block standing on that floor, and the ways around the site are raised keys
+   that press down. */
+.foot-reveal, .foot-floor { isolation: isolate; }
+:is(.foot-reveal, .foot-floor)::before {
+  content: ""; position: absolute; z-index: -1; left: -60%; right: -60%; top: 16%; bottom: -30%;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.13) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.13) 0 1.5px, transparent 1.5px 64px);
+  transform: perspective(520px) rotateX(64deg); transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%); mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
+  animation: floor-roll 2.6s linear infinite;
+}
+@keyframes floor-roll { to { background-position: 0 0, 0 64px; } }
+/* The horizon: a soft lift of light where the floor ends */
+:is(.foot-reveal, .foot-floor)::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 40%; background: linear-gradient(to bottom, transparent 0, rgba(255, 255, 255, 0.045) 40%, transparent 100%); pointer-events: none; }
+.site-foot { --side: color-mix(in srgb, var(--fg) 52%, var(--bg)); }
+.site-name { padding: 0.2em 0.12em 0.16em 0; }
+.site-name b {
+  text-shadow:
+    0.008em 0.008em 0 var(--side), 0.016em 0.016em 0 var(--side), 0.024em 0.024em 0 var(--side), 0.032em 0.032em 0 var(--side),
+    0.04em 0.04em 0 var(--side), 0.048em 0.048em 0 var(--side), 0.056em 0.056em 0 var(--side), 0.064em 0.064em 0 var(--side),
+    0.1em 0.12em 0.08em color-mix(in srgb, var(--fg) 22%, transparent);
+}
+.v4 .site-links { gap: 0.5rem; }
+.v4 .site-links a { background: var(--fg); color: var(--bg); box-shadow: 0 4px 0 var(--side); transition: translate 0.18s ease, box-shadow 0.18s ease; }
+.v4 .site-links a small { background: var(--bg); color: var(--fg); }
+@media (hover: hover) { .v4 .site-links a:hover { background: var(--fg); color: var(--bg); translate: 0 3px; box-shadow: 0 1px 0 var(--side); } }
+.v4 .site-links a:active { translate: 0 4px; box-shadow: 0 0 0 var(--side); }
+.site-social a { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { :is(.foot-reveal, .foot-floor)::before { animation: none; } }
+
+/* ---------- Say hello: the cartoon is smaller, and reads along while you write ---------- */
+.hello-toon { width: 34px; height: 63.75px; }
+@media (min-width: 900px) { .hello-toon { width: 44px; height: 82.5px; } }
+/* Standing over the field in use: he leans in and looks down at it */
+.hello-toon .mascot { transform-origin: 50% 100%; transition: rotate 0.35s var(--spring); }
+.hello-toon[data-peek] .mascot { rotate: 13deg; }
+.hello-toon[data-peek] .mascot-eye { translate: 0.5px 1.1px; }
+/* Every key: a quick nod, eyes narrowed as if reading */
+.hello-toon[data-peek][data-type] .mascot { animation: hello-nod 0.21s ease-in-out infinite alternate; }
+.hello-toon[data-peek][data-type] .mascot-eye { scale: 1 0.55; }
+@keyframes hello-nod { from { rotate: 13deg; } to { rotate: 20deg; } }
+
+/* ---------- Black in both themes: the agents section and the sign-off ---------- */
+/* These two do not follow the light or dark choice: black ground, white words, green for what matters. */
+.v4 .v4-black, .v4 > .v4-black, .v4 .foot-reveal {
+  --bg: #0a0a0a; --fg: #fff; --muted: #a8a8a8; --rule: #3d3d3d; --card: #1e1e1e; --hi: var(--lime);
+  background: var(--bg); color: var(--fg);
+}
+.foot-floor { position: relative; overflow: hidden; }
+.foot-floor > * { position: relative; }
+/* Quiet on purpose: the name is white with a grey side, the keys are dark, and green is kept
+   for the one new thing. */
+:is(.foot-reveal, .foot-floor) .site-foot { --side: #55554f; }
+:is(.foot-reveal, .foot-floor) .site-name b {
+  text-shadow:
+    0.008em 0.008em 0 var(--side), 0.016em 0.016em 0 var(--side), 0.024em 0.024em 0 var(--side), 0.032em 0.032em 0 var(--side),
+    0.04em 0.04em 0 var(--side), 0.048em 0.048em 0 var(--side), 0.056em 0.056em 0 var(--side), 0.064em 0.064em 0 var(--side),
+    0.09em 0.14em 0.16em rgba(0, 0, 0, 0.7);
+}
+.v4 :is(.foot-reveal, .foot-floor) .site-links a, .v4 :is(.foot-reveal, .foot-floor) .site-links a:hover { background: #1c1c1c; color: #fff; --side: #000; box-shadow: inset 0 0 0 1px #3a3a3a, 0 4px 0 var(--side); }
+.v4 :is(.foot-reveal, .foot-floor) .site-links a:hover { background: #fff; color: #0a0a0a; box-shadow: 0 1px 0 var(--side); }
+.v4 :is(.foot-reveal, .foot-floor) .site-links a small, .v4 :is(.foot-reveal, .foot-floor) .site-links a:hover small { background: var(--lime); color: var(--on-lime); }
+:is(.foot-reveal, .foot-floor) .site-social a { color: #d0d0cc; }
+
+/* ---------- About: things I have written elsewhere ---------- */
+.notes { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 0.75rem; max-width: 34rem; }
+.v4 .note { display: grid; gap: 0.7rem; padding: 1.25rem; border-radius: var(--r); background: var(--card); color: var(--fg); text-decoration: none; transition: background-color 0.3s ease, color 0.3s ease, translate 0.45s var(--spring); }
+.note-from { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; }
+.note-from img { width: 1.15rem; height: 1.15rem; border-radius: 4px; }
+.note-from small { margin-left: auto; font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.note-title { font-size: clamp(1.25rem, 3.6vw, 1.7rem); line-height: 1.08; text-wrap: balance; }
+.note-line { font-size: 0.95rem; color: var(--muted); text-wrap: pretty; }
+.note-go { justify-self: start; font-size: 0.9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
+@media (hover: hover) { .v4 .note:hover { --muted: #3d4a12; background: var(--lime); color: var(--on-lime); translate: 0 -3px; } }

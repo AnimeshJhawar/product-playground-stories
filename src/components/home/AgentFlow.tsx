@@ -24,7 +24,7 @@ function shiftOf(step: Step, half: boolean): { busy: string[]; holder: string; l
         : { busy: crew, holder: crew[0], line: `${stage.group}, several at once` };
     }
     if (half) return { busy: [lead], holder: lead, line: `${stage.lead} collects what came back` };
-    const line = named.length ? `${stage.lead} hands work to ${named.join(", ")}, all at once` : `${stage.lead} runs ${stage.count ?? "several"} at once: ${stage.group?.toLowerCase()}`;
+    const line = named.length ? `${stage.lead} hands work to ${named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}` : named[0]}, all at once` : `${stage.lead} runs ${stage.count ?? "several"} at once: ${stage.group?.toLowerCase()}`;
     return { busy: [lead, ...crew], holder: lead, line };
   }
   if (stage.kind === "pair") {
@@ -261,7 +261,7 @@ export default function AgentFlow() {
                       Back
                     </button>
                     <button type="button" className="v4-run" onClick={() => pick(next, true)}>
-                      <span className="next-long">Next: {CAPABILITIES[next].name.toLowerCase().replace(/ (generation )?agent$/, "")}</span>
+                      <span className="next-long">Next: {CAPABILITIES[next].name.toLowerCase().replace(/ (generation )?agent$/, "").replace(/^seo\b/, "SEO")}</span>
                       <span className="next-short">Next team</span>
                     </button>
                     <button type="button" className="floor-skip" onClick={() => go("start")}>

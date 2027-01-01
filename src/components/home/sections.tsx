@@ -14,7 +14,7 @@ import {
   socialPlatforms,
   systems,
 } from "./content";
-import { builds, dawadaar, type Build, type Project } from "./content";
+import { builds, dawadaar, writing, type Build, type Project } from "./content";
 import { burst } from "./burst";
 import CounterToy from "./CounterToy";
 import HelloToon from "./HelloToon";
@@ -654,6 +654,22 @@ export function About() {
         <Reveal>
           <h2 className="v4-h2">A product manager who builds the first version.</h2>
           <p className="v4-lede about-lede">I talk to customers, write the spec, then build the first version myself with coding agents before engineers take it to production.</p>
+          <ul className="notes" aria-label="Things I have written">
+            {writing.map((note) => (
+              <li key={note.url}>
+                <a className="note" href={note.url} {...outside}>
+                  <span className="note-from">
+                    <img src={note.icon} alt="" loading="lazy" />
+                    {note.where}
+                    <small>{note.when}</small>
+                  </span>
+                  <strong className="note-title v4-display">{note.title}</strong>
+                  <span className="note-line">{note.line}</span>
+                  <span className="note-go">{note.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </Reveal>
         <div className="about-words">
           <h3 className="about-how-title">How I build</h3>
@@ -933,7 +949,7 @@ export function SiteFoot({ away = false, under = false }: { away?: boolean; unde
   }, [under]);
 
   return (
-    <div className="site-foot" ref={foot} data-under={under || undefined}>
+    <div className="site-foot" ref={foot} data-under={under ? "dark" : undefined}>
       {/* The line that clips the name is what gets watched: the letters start hidden, so they could never count as on screen. */}
       <motion.p
         className="site-name v4-display"
@@ -1071,7 +1087,7 @@ export function Contact() {
           Say hello.
         </motion.span>
       </h2>
-      <p className="v4-lede">Happy to talk about AI agents, product work, or pharmacies that still bill on paper.</p>
+      <p className="v4-lede">Happy to talk about AI agents, product work or pharmacies that still bill on paper.</p>
 
       <div className="contact-grid">
         <form ref={form} className="contact-form" noValidate onSubmit={send} data-shake={shake ? (shake % 2 ? "a" : "b") : undefined}>

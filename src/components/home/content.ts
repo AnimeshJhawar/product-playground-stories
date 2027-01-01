@@ -228,7 +228,7 @@ export const experiences: Experience[] = [
     company: "Indian Network for Impact",
     title: "Fellow",
     duration: "2025",
-    summary: "Bridging healthcare & technology for social impact.",
+    summary: "Bridging healthcare and technology for social impact.",
     location: "Remote",
     fullDescription: "Developed Meditally, a POS application designed for rural pharmacies to improve inventory management in underserved healthcare markets. It addresses gaps in pharmaceutical supply chain management in rural India.",
     achievements: [
@@ -245,7 +245,7 @@ export const experiences: Experience[] = [
     company: "Crackle Technologies",
     title: "Product Development Intern",
     duration: "Jan 2024 – May 2024",
-    summary: "Part of the founding team, and developed ML model for ad quality.",
+    summary: "Part of the founding team, and developed an ML model that scores app quality for ads.",
     location: "New Delhi, India",
     fullDescription: "Worked on building data-driven ad-tech solutions by developing a BERT-based machine learning model to evaluate app quality, improving ad performance by 30%. Conducted market analysis of SSPs and DSPs, identified differentiating features, and optimized header bidding strategies to boost revenue by 15%.",
     achievements: [
@@ -283,13 +283,13 @@ export type Project = {
 
 export const caseStudies: Project[] = [
   {
-    name: "Tata 1mg Personalization",
-    impact: "Enhanced personalization for users on the 1mg app to improve user experience and engagement.",
+    name: "Tata 1mg Personalisation",
+    impact: "Enhanced personalisation for users on the 1mg app to improve user experience and engagement.",
     caseStudyLink: "https://drive.google.com/file/d/16_l4Ec_nga0X_BlZDzW3lCQDJR_4jAdu/view?usp=sharing",
   },
   {
     name: "Business Mela Competition by Recruit",
-    impact: "Business opportunities creation and management mechanism for Medium Small Scale Enterprises.",
+    impact: "A mechanism to create and manage business opportunities for small and medium enterprises.",
     caseStudyLink: "#",
   },
   {
@@ -306,8 +306,8 @@ export const caseStudies: Project[] = [
 
 export const awards = [
   {
-    name: "Thinking Competition - First Runner Up",
-    detail: "Issued by Indian Network For Impact",
+    name: "Thinking Competition, First Runner-Up",
+    detail: "Issued by Indian Network for Impact",
     year: "Dec 2024",
   },
    {
@@ -316,8 +316,8 @@ export const awards = [
     year: "Jul 2025",
   },
   {
-    name: "Business Mela Contest Winner",
-    detail: "Issued by Recruit Co.Pvt. Ltd and IIT Delhi",
+    name: "Business Mela Competition Winner",
+    detail: "Issued by Recruit Co. Pvt. Ltd. and IIT Delhi",
     year: "May 2024",
   },
   {
@@ -378,7 +378,7 @@ export const educationData = [
   },
   {
     institution: "Department of Management Studies, IIT Delhi", 
-    degree: "Minor Degree Business Management",
+    degree: "Minor Degree in Business Management",
     duration: "2023-24",
     details: {
       courses: [
@@ -394,7 +394,7 @@ export const educationData = [
   },
   {
     institution: "Kendriya Vidyalaya",
-    degree: "SSC, Class 12", 
+    degree: "HSC, Class 12", 
     duration: "2019",
     details: {
       grade: "95.8%",
@@ -408,7 +408,7 @@ export const educationData = [
   },
   {
     institution: "Kendriya Vidyalaya",
-    degree: "HSC, Class 10",
+    degree: "SSC, Class 10",
     duration: "2017", 
     details: {
       grade: "10/10 CGPA",
@@ -431,9 +431,9 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
       title: "Stories That Inspire",
       items: [
         { name: "KGF 2", image: "/life/yash.jpg", alt: "Yash, the lead actor, at a KGF Chapter 2 promotion in Chennai", credit: "Photo: Silverscreen Media Inc., CC BY-SA 3.0, Wikimedia Commons", why: "How cinema can present a new, larger-than-life immersive world, where every detail is well thought out and creative." },
-        { name: "Money Heist", image: "/life/morte.jpg", alt: "Álvaro Morte, who plays the Professor", credit: "Photo: Pedro J Pacheco, CC BY-SA 4.0, Wikimedia Commons", why: "A masterclass in narrative power – how the director tricks the audience, shifts sympathies, and redefines heroes through screenplay." },
-        { name: "The Social Network", image: "/life/zuck.jpg", alt: "Mark Zuckerberg, whose story the film tells", credit: "Photo: The White House, public domain", why: "Product strategy lessons from Zuck’s journey and execution under pressure." },
-        { name: "Steve Jobs", image: "/life/jobs.jpg", alt: "Steve Jobs holding a phone on stage", credit: "Photo: Matthew Yohe, CC BY-SA 3.0, Wikimedia Commons", why: "Vision meets execution storytelling – shaping ideas into revolutionary products." }
+        { name: "Money Heist", image: "/life/morte.jpg", alt: "Álvaro Morte, who plays the Professor", credit: "Photo: Pedro J Pacheco, CC BY-SA 4.0, Wikimedia Commons", why: "A masterclass in narrative power: how the director tricks the audience, shifts sympathies and redefines heroes through screenplay." },
+        { name: "The Social Network", image: "/life/zuck.jpg", alt: "Mark Zuckerberg, whose story the film tells", credit: "Photo: The White House, public domain", why: "Product strategy lessons from Zuck's journey and execution under pressure." },
+        { name: "Steve Jobs", image: "/life/jobs.jpg", alt: "Steve Jobs holding a phone on stage", credit: "Photo: Matthew Yohe, CC BY-SA 3.0, Wikimedia Commons", why: "Vision meets execution: shaping ideas into revolutionary products." }
       ]
     }
   },
@@ -442,7 +442,7 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
     content: {
       title: "Currently Reading Stack",
       items: [
-        { name: "Bhagavad Gita", image: "/life/gita.jpg", alt: "A 19th century illustrated Sanskrit page of the Bhagavad Gita, with Krishna and Arjuna on a chariot", credit: "19th century manuscript, public domain", why: "Timeless lessons on duty, clarity of thought, and decision-making under dilemmas." },
+        { name: "Bhagavad Gita", image: "/life/gita.jpg", alt: "A 19th-century illustrated Sanskrit page of the Bhagavad Gita, with Krishna and Arjuna on a chariot", credit: "19th-century manuscript, public domain", why: "Timeless lessons on duty, clarity of thought and decision-making under dilemmas." },
         { name: "Atomic Habits", image: "/life/clear.jpg", alt: "James Clear, the author, speaking", credit: "Photo: James Clear, CC BY-SA 4.0, Wikimedia Commons", why: "Building systems for continuous improvement through small, compounding actions." },
         { name: "The Power of Your Subconscious Mind", by: "Joseph Murphy", image: "/life/mind.jpg", alt: "A white mural of a figure meditating under a tree, painted on a teal wall", at: "66% 50%", credit: "Photo: Animesh Tiwari, CC BY 3.0, Wikimedia Commons", why: "Harnessing inner thought processes to build confidence and focus." },
         { name: "Hooked", by: "Nir Eyal", image: "/life/eyal.jpg", alt: "Nir Eyal, the author, speaking on stage", at: "62% 60%", credit: "Photo: Franklin Heijnen, CC BY-SA 2.0, Wikimedia Commons", why: "Building habit-forming products by understanding human psychology." }
@@ -454,9 +454,9 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
     content: {
       title: "Games & Sports Philosophy",
       items: [
-        { name: "Gym", image: "/life/gym.jpg", alt: "A lifter on a bench press, seen from above", credit: "Photo: US Marine Corps, public domain", why: "Discipline, consistency, and incremental growth mindset." },
+        { name: "Gym", image: "/life/gym.jpg", alt: "A lifter on a bench press, seen from above", credit: "Photo: US Marine Corps, public domain", why: "Discipline, consistency and an incremental growth mindset." },
         { name: "Table Tennis", image: "/life/tt.jpg", alt: "Two players in a table tennis match", credit: "Photo: Pierre-Yves Beaudouin, CC BY-SA 3.0, Wikimedia Commons", why: "Quick decision-making under pressure and reflex training." },
-        { name: "Random Insta Ad Games", image: "/life/game.jpg", alt: "Two hands holding a phone sideways, playing a small space game", at: "50% 50%", credit: "Photo: Santeri Viinamäki, CC BY-SA 4.0, Wikimedia Commons", why: "Exploring quick design psychology – downloading, playing, then deleting reveals user retention challenges." }
+        { name: "Random Insta Ad Games", image: "/life/game.jpg", alt: "Two hands holding a phone sideways, playing a small space game", at: "50% 50%", credit: "Photo: Santeri Viinamäki, CC BY-SA 4.0, Wikimedia Commons", why: "Exploring quick design psychology: downloading, playing, then deleting reveals user retention challenges." }
       ]
     }
   },
@@ -465,9 +465,9 @@ export const lifeTopics: { title: string; content: { title: string; items: LifeI
     content: {
       title: "Team Building & Events",
       items: [
-        { name: "Swarnleela (Golden Jubilee)", image: "/life/swarnleela.jpg", alt: "Family and guests dancing under flower garlands at the Swarnleela celebration", at: "50% 40%", link: { href: "https://www.youtube.com/watch?v=huVyMp-gROU", label: "Watch the film" }, why: "Complex stakeholder management & cultural storytelling." },
+        { name: "Swarnleela (Golden Jubilee)", image: "/life/swarnleela.jpg", alt: "Family and guests dancing under flower garlands at the Swarnleela celebration", at: "50% 40%", link: { href: "https://www.youtube.com/watch?v=huVyMp-gROU", label: "Watch the film" }, why: "Complex stakeholder management and cultural storytelling." },
         { name: "Team Offsites", image: "/life/offsite.jpg", alt: "The Tata 1mg team outdoors at an offsite, holding an offsite banner", at: "50% 50%", why: "Building psychological safety and keeping the team connected through creativity." },
-        { name: "Organizing Ideas", image: "/life/notes.jpg", alt: "A wall covered in coloured sticky notes", at: "50% 50%", credit: "Photo: ProjectManhattan, CC BY-SA 3.0, Wikimedia Commons", why: "Enjoying the process of planning and executing events that keep the team together." }
+        { name: "Organising Ideas", image: "/life/notes.jpg", alt: "A wall covered in coloured sticky notes", at: "50% 50%", credit: "Photo: ProjectManhattan, CC BY-SA 3.0, Wikimedia Commons", why: "Enjoying the process of planning and executing events that keep the team together." }
       ]
     }
   }
@@ -525,4 +525,17 @@ export const socialPlatforms = [
     description: 'My code',
     url: 'https://github.com/AnimeshJhawar',
   }
+];
+
+// Things I have written elsewhere, newest first. The words are mine, quoted as posted.
+export const writing = [
+  {
+    where: "LinkedIn",
+    icon: "/favicons/linkedin.ico",
+    when: "Two months into Gushwork",
+    title: "Day 60 of saying Damn almost every single day.",
+    line: "It is also about learning where to add deterministic layers, where to create guardrails, where to trust the model, and where the product needs to take control.",
+    url: "https://www.linkedin.com/feed/update/urn:li:activity:7468973162542813184/",
+    label: "Read the post",
+  },
 ];
