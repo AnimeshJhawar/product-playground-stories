@@ -1060,3 +1060,43 @@ html[data-theme="dark"] body { background: #0a0a0a; }
   .next-long { display: none; }
   .next-short { display: inline; }
 }
+
+/* ---------- The step panel under the diagram keeps one height ---------- */
+/* It used to grow and shrink with its words (a one-line title, then a two-line one), so the
+   diagram above it jumped at every step. It is now as tall as its longest step, always. */
+.run-pin .floor-now { height: 17.25rem; min-height: 0; }
+@media (min-width: 700px) { .run-pin .floor-now { height: 19rem; } }
+@media (min-width: 900px) { .run-pin .floor-now { height: 20rem; grid-template-rows: auto auto auto minmax(0, 1fr) auto; align-content: stretch; } }
+
+/* ---------- The sign-off, with depth ---------- */
+/* A floor of lines runs away to a horizon behind the name and rolls slowly toward you. The name
+   is cut as a solid block standing on that floor, and the ways around the site are raised keys
+   that press down. */
+.foot-reveal { isolation: isolate; }
+.foot-reveal::before {
+  content: ""; position: absolute; z-index: -1; left: -60%; right: -60%; top: 16%; bottom: -30%;
+  background:
+    repeating-linear-gradient(90deg, rgba(10, 10, 10, 0.4) 0 1.5px, transparent 1.5px 64px),
+    repeating-linear-gradient(0deg, rgba(10, 10, 10, 0.4) 0 1.5px, transparent 1.5px 64px);
+  transform: perspective(520px) rotateX(64deg); transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%); mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
+  animation: floor-roll 2.6s linear infinite;
+}
+@keyframes floor-roll { to { background-position: 0 0, 0 64px; } }
+/* The horizon: a soft lift of light where the floor ends */
+.foot-reveal::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 40%; background: linear-gradient(to bottom, transparent 0, rgba(255, 255, 255, 0.32) 40%, transparent 100%); pointer-events: none; }
+.site-foot { --side: color-mix(in srgb, var(--fg) 52%, var(--bg)); }
+.site-name { padding: 0.2em 0.12em 0.16em 0; }
+.site-name b {
+  text-shadow:
+    0.008em 0.008em 0 var(--side), 0.016em 0.016em 0 var(--side), 0.024em 0.024em 0 var(--side), 0.032em 0.032em 0 var(--side),
+    0.04em 0.04em 0 var(--side), 0.048em 0.048em 0 var(--side), 0.056em 0.056em 0 var(--side), 0.064em 0.064em 0 var(--side),
+    0.1em 0.12em 0.08em color-mix(in srgb, var(--fg) 22%, transparent);
+}
+.v4 .site-links { gap: 0.5rem; }
+.v4 .site-links a { background: var(--fg); color: var(--bg); box-shadow: 0 4px 0 var(--side); transition: translate 0.18s ease, box-shadow 0.18s ease; }
+.v4 .site-links a small { background: var(--bg); color: var(--fg); }
+@media (hover: hover) { .v4 .site-links a:hover { background: var(--fg); color: var(--bg); translate: 0 3px; box-shadow: 0 1px 0 var(--side); } }
+.v4 .site-links a:active { translate: 0 4px; box-shadow: 0 0 0 var(--side); }
+.site-social a { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .foot-reveal::before { animation: none; } }
