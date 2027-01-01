@@ -23,13 +23,48 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- The fonts load without holding the page back: on a slow network the first screen is drawn in the device's own font, then swaps. -->
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+    <!-- Before anything else is drawn: the saved light or dark choice, and whether this is the home page (only it gets the outline below). -->
+    <script>(function(){var d=document.documentElement,t="dark";try{var c=localStorage.getItem("theme");if(c==="light"||c==="dark")t=c}catch(e){}d.dataset.theme=t;if(location.pathname==="/")d.dataset.sk=""})();</script>
+    <!-- The outline of the first screen, drawn by the page itself while the script is still on its way. The script replaces it. -->
+    <style>
+      html{background:#0a0a0a}html[data-theme="light"]{background:#f4f4f0}
+      .sk{display:none}
+      html[data-sk] .sk{--f:#fff;--b:#1e1e1e;--r:#3d3d3d;display:block;min-height:100svh;margin:0;padding:1.5rem 1.25rem 0;box-sizing:border-box;color:var(--f);font-family:Unbounded,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+      html[data-theme="light"] .sk{--f:#0a0a0a;--b:#e4e4de;--r:#c4c4be}
+      .sk i{display:block;border-radius:999px;background:var(--b)}
+      .sk-nav{position:fixed;z-index:1;left:50%;top:.6rem;translate:-50% 0;display:flex;align-items:center;gap:.5rem;height:3.25rem;padding:0 .45rem;border-radius:999px;background:var(--f);box-sizing:border-box}
+      .sk-nav b{display:none;font-weight:600;font-size:1.05rem;letter-spacing:-.03em;white-space:nowrap}
+      .sk-nav i{width:4.6rem;height:2.3rem;opacity:.16;background:#808080}
+      .sk-h{margin:7rem 0 1.5rem;font-weight:600;font-size:clamp(3.3rem,15.5vw,12rem);line-height:.86;letter-spacing:-.045em}
+      .sk-h em{font-style:normal;color:#c8f53b}html[data-theme="light"] .sk-h em{color:inherit}
+      .sk-art{width:250px;max-width:100%;margin:0 auto;aspect-ratio:1;border-radius:22px;background:var(--b)}
+      .sk-lines{display:grid;gap:.6rem;margin:1.5rem 0}.sk-lines i{height:.9rem}
+      .sk-btns{display:flex;gap:.6rem}.sk-btns i{width:9.5rem;height:3rem}.sk-btns i:first-child{background:#c8f53b}
+      .sk-art,.sk-lines i{background-image:linear-gradient(100deg,transparent 30%,rgba(128,128,128,.22) 50%,transparent 70%);background-size:220% 100%;animation:sk 1.3s linear infinite}
+      @keyframes sk{from{background-position:120% 0}to{background-position:-100% 0}}
+      @media (min-width:768px){
+        html[data-sk] .sk{padding:6.5rem 5rem 0}
+        .sk-nav{top:.75rem;left:5vw;right:5vw;translate:none;gap:.9rem;height:3.5rem;padding:0;background:transparent}
+        .sk-nav b{display:block;margin-right:auto;font-size:1.25rem}.sk-nav i{background:var(--b);opacity:1}
+      }
+      @media (min-width:1100px){
+        html[data-sk] .sk{padding:9.7rem 5vw 0}
+        .sk-hero{display:grid;grid-template-columns:minmax(0,1fr) 24.4vw;gap:0 3rem;align-items:start}
+        .sk-h{margin-top:0;grid-column:1;font-size:9.8vw}.sk-art{grid-column:2;grid-row:1 / span 3;width:100%;aspect-ratio:4/5;margin-top:.5rem}
+        .sk-lines{max-width:34rem}
+      }
+      @media (prefers-reduced-motion:reduce){.sk-art,.sk-lines i{animation:none}}
+    </style>
     <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/agent-wrapped/"},"eagerness":"moderate"}]}</script>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="sk" role="status" aria-label="Loading"><div class="sk-nav" aria-hidden="true"><b>Animesh Jhawar</b><i></i><i></i><i></i><i></i></div><div class="sk-hero" aria-hidden="true"><p class="sk-h">I love<br><em>building</em></p><div class="sk-art"></div><div class="sk-lines"><i></i><i></i><i style="width:60%"></i></div><div class="sk-btns"><i></i><i></i></div></div></div></div>
+    <noscript><p style="padding:1.5rem;font-family:system-ui;color:#808080">This site needs JavaScript to run. You can reach me at the links on my GitHub profile.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

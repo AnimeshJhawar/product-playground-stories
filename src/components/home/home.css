@@ -1100,3 +1100,15 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .v4 .site-links a:active { translate: 0 4px; box-shadow: 0 0 0 var(--side); }
 .site-social a { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .foot-reveal::before { animation: none; } }
+
+/* ---------- Say hello: the cartoon is smaller, and reads along while you write ---------- */
+.hello-toon { width: 34px; height: 63.75px; }
+@media (min-width: 900px) { .hello-toon { width: 44px; height: 82.5px; } }
+/* Standing over the field in use: he leans in and looks down at it */
+.hello-toon .mascot { transform-origin: 50% 100%; transition: rotate 0.35s var(--spring); }
+.hello-toon[data-peek] .mascot { rotate: 13deg; }
+.hello-toon[data-peek] .mascot-eye { translate: 0.5px 1.1px; }
+/* Every key: a quick nod, eyes narrowed as if reading */
+.hello-toon[data-peek][data-type] .mascot { animation: hello-nod 0.21s ease-in-out infinite alternate; }
+.hello-toon[data-peek][data-type] .mascot-eye { scale: 1 0.55; }
+@keyframes hello-nod { from { rotate: 13deg; } to { rotate: 20deg; } }
