@@ -11,7 +11,7 @@ import "@/components/home/themes.css";
 // The Agent Wrapped page is plain HTML. This gives it the site's own header, theme switch and
 // sign-off, the same components the home page draws, so the two can never drift apart.
 
-// The dock's button presses the page's own copy button, so there is one way of copying, not two.
+// The bar's button presses the page's own copy button, so there is one way of copying, not two.
 async function copyLine() {
   const button = document.getElementById("copy");
   if (!button) return false;
