@@ -27,3 +27,18 @@
 /* 6. The projects wall follows the page colour now (it no longer flips), so it paints the page
    colour itself: without this the sign-off that waits under the page shows through it. */
 .deck { background: var(--bg); }
+
+/* 7. The agents section when it is black (it flips to black on the light page). Everything in it
+   was the same black: the page, the diagram's board and every box on the board, so the diagram
+   read as thin outlines floating in a void, and the waiting lines and small labels were faint.
+   Three steps of grey now, as on the light version: page, then board, then boxes. Waiting lines
+   and the small labels are lifted so the whole route can be read before it runs. */
+.v4[data-theme="light"] .v4-agents { --muted: #bdbdbd; }
+.v4[data-theme="light"] .v4-agents .floor { background: #141414; border-color: #4a4a4a; }
+.v4[data-theme="light"] .v4-agents .graph-wrap,
+.v4[data-theme="light"] .v4-agents .floor-now { border-color: #4a4a4a; }
+.v4[data-theme="light"] .v4-agents .graph { --rule: #6a6a6a; }
+.v4[data-theme="light"] .v4-agents .gnode:not([data-state="busy"]) { --bg: #242424; }
+.v4[data-theme="light"] .v4-agents .gstop { --bg: #242424; }
+.v4[data-theme="light"] .v4-agents .floor-now { background: #1b1b1b; }
+.v4[data-theme="light"] .v4-agents .cap { box-shadow: inset 0 0 0 1.5px #3d3d3d; }
