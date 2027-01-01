@@ -526,3 +526,16 @@ export const socialPlatforms = [
     url: 'https://github.com/AnimeshJhawar',
   }
 ];
+
+// Things I have written elsewhere, newest first. The words are mine, quoted as posted.
+export const writing = [
+  {
+    where: "LinkedIn",
+    icon: "/favicons/linkedin.ico",
+    when: "Two months into Gushwork",
+    title: "Day 60 of saying Damn almost every single day.",
+    line: "It is also about learning where to add deterministic layers, where to create guardrails, where to trust the model, and where the product needs to take control.",
+    url: "https://www.linkedin.com/feed/update/urn:li:activity:7468973162542813184/",
+    label: "Read the post",
+  },
+];

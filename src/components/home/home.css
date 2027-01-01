@@ -1132,3 +1132,14 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .v4 :is(.foot-reveal, .foot-floor) .site-links a, .v4 :is(.foot-reveal, .foot-floor) .site-links a:hover { background: var(--lime); color: var(--on-lime); --side: #6f8a17; }
 .v4 :is(.foot-reveal, .foot-floor) .site-links a small { background: var(--on-lime); color: var(--lime); }
 :is(.foot-reveal, .foot-floor) .site-social a { color: #fff; }
+
+/* ---------- About: things I have written elsewhere ---------- */
+.notes { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 0.75rem; max-width: 34rem; }
+.v4 .note { display: grid; gap: 0.7rem; padding: 1.25rem; border-radius: var(--r); background: var(--card); color: var(--fg); text-decoration: none; transition: background-color 0.3s ease, color 0.3s ease, translate 0.45s var(--spring); }
+.note-from { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; }
+.note-from img { width: 1.15rem; height: 1.15rem; border-radius: 4px; }
+.note-from small { margin-left: auto; font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.note-title { font-size: clamp(1.25rem, 3.6vw, 1.7rem); line-height: 1.08; text-wrap: balance; }
+.note-line { font-size: 0.95rem; color: var(--muted); text-wrap: pretty; }
+.note-go { justify-self: start; font-size: 0.9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
+@media (hover: hover) { .v4 .note:hover { --muted: #3d4a12; background: var(--lime); color: var(--on-lime); translate: 0 -3px; } }
