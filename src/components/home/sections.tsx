@@ -933,7 +933,7 @@ export function SiteFoot({ away = false, under = false }: { away?: boolean; unde
   }, [under]);
 
   return (
-    <div className="site-foot" ref={foot} data-under={under || undefined}>
+    <div className="site-foot" ref={foot} data-under={under ? "dark" : undefined}>
       {/* The line that clips the name is what gets watched: the letters start hidden, so they could never count as on screen. */}
       <motion.p
         className="site-name v4-display"
@@ -1071,7 +1071,7 @@ export function Contact() {
           Say hello.
         </motion.span>
       </h2>
-      <p className="v4-lede">Happy to talk about AI agents, product work, or pharmacies that still bill on paper.</p>
+      <p className="v4-lede">Happy to talk about AI agents, product work or pharmacies that still bill on paper.</p>
 
       <div className="contact-grid">
         <form ref={form} className="contact-form" noValidate onSubmit={send} data-shake={shake ? (shake % 2 ? "a" : "b") : undefined}>

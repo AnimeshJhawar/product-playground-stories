@@ -25,8 +25,8 @@ export default function Home() {
       <SiteNav theme={theme} onFlip={flip} />
       <Play />
       <Hero photo="/me-hills.jpg" />
-      <Ticker words={["Image ads agent", "Video ads agent", "Keyword research agent", "Sales calling agent", "Cost tracking agent", "SEO pages image generation agent"]} />
-      <main id="agents" className="v4-panel v4-dark v4-agents">
+      <Ticker words={["Image ads agent", "Video ads agent", "Keyword research agent", "Sales calling agent", "Cost tracking agent", "Website image generation agent"]} />
+      <main id="agents" className="v4-panel v4-black v4-agents" data-under="dark">
         <Floaters count={7} />
         <AgentFlow />
       </main>

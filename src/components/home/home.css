@@ -1072,19 +1072,19 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 /* A floor of lines runs away to a horizon behind the name and rolls slowly toward you. The name
    is cut as a solid block standing on that floor, and the ways around the site are raised keys
    that press down. */
-.foot-reveal { isolation: isolate; }
-.foot-reveal::before {
+.foot-reveal, .foot-floor { isolation: isolate; }
+:is(.foot-reveal, .foot-floor)::before {
   content: ""; position: absolute; z-index: -1; left: -60%; right: -60%; top: 16%; bottom: -30%;
   background:
-    repeating-linear-gradient(90deg, rgba(10, 10, 10, 0.4) 0 1.5px, transparent 1.5px 64px),
-    repeating-linear-gradient(0deg, rgba(10, 10, 10, 0.4) 0 1.5px, transparent 1.5px 64px);
+    repeating-linear-gradient(90deg, rgba(200, 245, 59, 0.34) 0 1.5px, transparent 1.5px 64px),
+    repeating-linear-gradient(0deg, rgba(200, 245, 59, 0.34) 0 1.5px, transparent 1.5px 64px);
   transform: perspective(520px) rotateX(64deg); transform-origin: 50% 0;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%); mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
   animation: floor-roll 2.6s linear infinite;
 }
 @keyframes floor-roll { to { background-position: 0 0, 0 64px; } }
 /* The horizon: a soft lift of light where the floor ends */
-.foot-reveal::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 40%; background: linear-gradient(to bottom, transparent 0, rgba(255, 255, 255, 0.32) 40%, transparent 100%); pointer-events: none; }
+:is(.foot-reveal, .foot-floor)::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 40%; background: linear-gradient(to bottom, transparent 0, rgba(200, 245, 59, 0.14) 40%, transparent 100%); pointer-events: none; }
 .site-foot { --side: color-mix(in srgb, var(--fg) 52%, var(--bg)); }
 .site-name { padding: 0.2em 0.12em 0.16em 0; }
 .site-name b {
@@ -1099,7 +1099,7 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 @media (hover: hover) { .v4 .site-links a:hover { background: var(--fg); color: var(--bg); translate: 0 3px; box-shadow: 0 1px 0 var(--side); } }
 .v4 .site-links a:active { translate: 0 4px; box-shadow: 0 0 0 var(--side); }
 .site-social a { font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .foot-reveal::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :is(.foot-reveal, .foot-floor)::before { animation: none; } }
 
 /* ---------- Say hello: the cartoon is smaller, and reads along while you write ---------- */
 .hello-toon { width: 34px; height: 63.75px; }
@@ -1112,3 +1112,23 @@ html[data-theme="dark"] body { background: #0a0a0a; }
 .hello-toon[data-peek][data-type] .mascot { animation: hello-nod 0.21s ease-in-out infinite alternate; }
 .hello-toon[data-peek][data-type] .mascot-eye { scale: 1 0.55; }
 @keyframes hello-nod { from { rotate: 13deg; } to { rotate: 20deg; } }
+
+/* ---------- Black in both themes: the agents section and the sign-off ---------- */
+/* These two do not follow the light or dark choice: black ground, white words, green for what matters. */
+.v4 .v4-black, .v4 > .v4-black, .v4 .foot-reveal {
+  --bg: #0a0a0a; --fg: #fff; --muted: #a8a8a8; --rule: #3d3d3d; --card: #1e1e1e; --hi: var(--lime);
+  background: var(--bg); color: var(--fg);
+}
+.foot-floor { position: relative; overflow: hidden; }
+.foot-floor > * { position: relative; }
+/* The name is white, cut with a green side; the keys are green. */
+:is(.foot-reveal, .foot-floor) .site-foot { --side: #8fb020; }
+:is(.foot-reveal, .foot-floor) .site-name b {
+  text-shadow:
+    0.008em 0.008em 0 var(--side), 0.016em 0.016em 0 var(--side), 0.024em 0.024em 0 var(--side), 0.032em 0.032em 0 var(--side),
+    0.04em 0.04em 0 var(--side), 0.048em 0.048em 0 var(--side), 0.056em 0.056em 0 var(--side), 0.064em 0.064em 0 var(--side),
+    0 0.16em 0.5em rgba(200, 245, 59, 0.22);
+}
+.v4 :is(.foot-reveal, .foot-floor) .site-links a, .v4 :is(.foot-reveal, .foot-floor) .site-links a:hover { background: var(--lime); color: var(--on-lime); --side: #6f8a17; }
+.v4 :is(.foot-reveal, .foot-floor) .site-links a small { background: var(--on-lime); color: var(--lime); }
+:is(.foot-reveal, .foot-floor) .site-social a { color: #fff; }

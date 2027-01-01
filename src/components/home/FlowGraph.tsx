@@ -419,7 +419,7 @@ export default function FlowGraph({ id, steps, at, half, finished, calm, scale, 
                   )}
                   {gives && (
                     <div>
-                      <dt>Hands on</dt>
+                      <dt>Hands over</dt>
                       <dd>{gives}</dd>
                     </div>
                   )}

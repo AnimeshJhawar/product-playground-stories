@@ -55,7 +55,7 @@ export default function CounterToy() {
             ? "Listening…"
             : heard && (
                 <>
-                  {heard.said && <>Heard “{heard.said}”. </>}
+                  {heard.said && <>Heard "{heard.said}". </>}
                   <strong>{heard.note}</strong>
                 </>
               )}
